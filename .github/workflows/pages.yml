@@ -3,6 +3,8 @@ name: Help and privacy pages
 on:
   push: { branches: [main], paths: ['docs/**', '.github/workflows/pages.yml'] }
   workflow_dispatch:
+  # GitHub's own publisher puts up the whole repository when Pages is set to "Deploy from a branch". This follows it and puts the right pages back.
+  workflow_run: { workflows: ['pages build and deployment'], types: [completed] }
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages }
 jobs:
