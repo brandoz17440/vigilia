@@ -34,7 +34,7 @@ ON YOUR IPHONE
 • Roster pictures: a tidy image of a week, a month, or up to a year to send to anyone
 
 VIGILIA PLUS
-One payment of A$0.99. No subscription.
+One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
@@ -53,7 +53,7 @@ A vigilia was one of the four watches the Romans split the night into.
 
 **App privacy questions** Answer “No, we do not collect data from this app”.
 
-**Copyright** 2027, then your legal name.
+**Copyright** 2026, then your legal name.
 
 **Content rights** No third-party content. The two typefaces, Barlow and IBM Plex Sans, are under the SIL Open Font License, which allows this.
 
