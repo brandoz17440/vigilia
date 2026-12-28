@@ -38,7 +38,7 @@ You need no Mac. GitHub builds, signs and uploads the app.
 **In GitHub**
 
 9. Add the four secrets the letters app uses to this repository: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`. Type them into GitHub yourself, and never into a chat.
-10. Actions, “Vigilia, upload to Apple”, Run workflow.
+10. Actions, “Vigilia, upload to Apple”, Run workflow. It checks the keys and the steps above with Apple first, and says what to fix.
 
 **Then**
 

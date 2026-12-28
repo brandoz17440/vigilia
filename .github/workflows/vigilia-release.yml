@@ -4,15 +4,15 @@ name: Vigilia, upload to Apple
 on: { workflow_dispatch: { inputs: { version: { description: 'Version number shown in the App Store', default: '1.0', required: true } } } }
 permissions: { contents: read }
 jobs:
+  check:
+    uses: ./.github/workflows/vigilia-keys.yml
+    secrets: inherit
   upload:
+    needs: check
     runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Check the secrets
-        env: { A: '${{ secrets.APPLE_TEAM_ID }}', B: '${{ secrets.ASC_KEY_ID }}', C: '${{ secrets.ASC_ISSUER_ID }}', D: '${{ secrets.ASC_PRIVATE_KEY }}' }
-        run: |
-          for v in "APPLE_TEAM_ID=$A" "ASC_KEY_ID=$B" "ASC_ISSUER_ID=$C" "ASC_PRIVATE_KEY=$D"; do [ -n "${v#*=}" ] || { echo "::error::The secret ${v%%=*} is missing. See ios/README.md."; exit 1; }; done
       - run: brew install xcodegen
       - run: cd ios && xcodegen generate
       - name: Archive
