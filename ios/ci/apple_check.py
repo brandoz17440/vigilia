@@ -34,12 +34,14 @@ def shape():
         elif 'END PRIVATE KEY' not in key: fix('ASC_PRIVATE_KEY has no "-----END PRIVATE KEY-----" line. Copy everything in the .p8 file, including the first and last lines.')
         else: fix('ASC_PRIVATE_KEY is damaged. Open the .p8 file again, select all, copy, and paste it over the old value.')
 
-def get(path, k, individual=False, **q):
+def get(path, k, individual=False, **q): return send('GET', path, k, individual=individual, **q)
+def send(method, path, k, body=None, individual=False, **q):
     now = int(time.time()); claims = {'iat': now - 10, 'exp': now + 600, 'aud': 'appstoreconnect-v1', **({'sub': 'user'} if individual else {'iss': issuer.strip()})}
-    r = urllib.request.Request(API + path + ('?' + urllib.parse.urlencode(q) if q else ''), headers={'Authorization': 'Bearer ' + jwt.encode(claims, k, algorithm='ES256', headers={'kid': key_id.strip()})})
-    for n in range(3):
+    r = urllib.request.Request(API + path + ('?' + urllib.parse.urlencode(q) if q else ''), method=method, data=json.dumps(body).encode() if body else None,
+        headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + jwt.encode(claims, k, algorithm='ES256', headers={'kid': key_id.strip()})})
+    for n in range(1 if method == 'POST' else 3):   # a repeated POST could make a second certificate
         try:
-            with urllib.request.urlopen(r, timeout=30) as a: return a.status, json.load(a)
+            with urllib.request.urlopen(r, timeout=60) as a: t = a.read(); return a.status, json.loads(t) if t.strip() else {}
         except urllib.error.HTTPError as e:
             if e.code < 500 and e.code != 429: 
                 try: return e.code, json.load(e)
