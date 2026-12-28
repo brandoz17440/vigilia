@@ -21,7 +21,7 @@ You need no Mac. GitHub builds, signs and uploads the app.
 **In your Apple Developer account**, https://developer.apple.com/account
 
 3. Under Identifiers, press + and choose **App Groups**. Register `group.io.github.brandoz17440.vigilia`.
-4. Press + again, choose **App IDs**, then App. Register these two. Tick **App Groups** on each, press Configure, and choose the group from step 3.
+4. Press + again, choose **App IDs**, then App. Register these two. Tick **App Groups** on each. Once both are registered, open each one again, press **Configure** beside App Groups, tick the group from step 3, then Continue, Assign, Done. Ticking App Groups alone isn’t enough.
    - `io.github.brandoz17440.vigilia`
    - `io.github.brandoz17440.vigilia.widgets`
 

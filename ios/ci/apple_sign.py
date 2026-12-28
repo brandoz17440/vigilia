@@ -35,7 +35,7 @@ def make(out):
         if code != 201: stop(f'Apple didn’t make the {short} profile: {code} {why(p)}')
         made('profiles', p['data']['id']); raw = base64.b64decode(p['data']['attributes']['profileContent']); a = raw.index(b'<?xml'); info = plistlib.loads(raw[a:raw.index(b'</plist>', a) + 8])
         if GROUP not in info['Entitlements'].get('com.apple.security.application-groups', []):
-            bare.append(i); print(f'::error::{i} has App Groups ticked, but no group chosen. In developer.apple.com/account, open Identifiers, then that ID, press Configure beside App Groups, tick the Vigilia group, press Continue and Save.'); continue
+            bare.append(i); print(f'::error::{i} has App Groups ticked, but no group chosen. In developer.apple.com/account, open Identifiers, then that ID, press Configure beside App Groups, tick the Vigilia group, then Continue, Assign, Done.'); continue
         print('OK      ' + i + ' has its App Group')
         open(os.path.join(out, info['UUID'] + '.mobileprovision'), 'wb').write(raw); names[i] = name; team = info['TeamIdentifier'][0]
     if bare: sys.exit(1)
