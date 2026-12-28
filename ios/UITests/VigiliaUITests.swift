@@ -22,6 +22,13 @@ final class VigiliaUITests: XCTestCase {
 
     func test1SettingUpFromNothing() {
         start("-fresh"); shot("first-run")
+        // The optional tour: practise a pattern, put leave on a day, and finish by starting the real set-up
+        tap("See how it works"); XCTAssertTrue(sees("Start with your shifts")); sleep(1); shot("tour-1"); tap("Next")
+        XCTAssertTrue(sees("Tap out one cycle")); for v in ["Day", "Day", "Night", "Off", "Off"] { app.webViews.buttons[v].firstMatch.tap() }
+        XCTAssertTrue(sees("5-day cycle")); sleep(1); shot("tour-2"); tap("Next")
+        XCTAssertTrue(sees("Change a day")); button(": Night").tap(); XCTAssertTrue(sees("1 day of leave")); sleep(1); shot("tour-3"); tap("Next")
+        XCTAssertTrue(sees("Let your iPhone keep watch")); sleep(1); shot("tour-4"); tap("Set up my roster")
+        XCTAssertTrue(app.webViews.textFields["Name"].firstMatch.waitForExistence(timeout: 12), "the tour should lead into adding a name"); tap("Cancel"); sleep(1)
         tap("Add name")
         let name = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(name.waitForExistence(timeout: 12), "Add name didn’t open");  name.tap(); sleep(1)
         name.typeText("Sam"); shot("keyboard-name")

@@ -324,7 +324,7 @@ function setupProgress() {
 }
 function setupCard(sp) {
   return `<section class="card">
-    <h2 class="h">Set up your roster</h2>
+    <div class="sechead"><h2 class="h">Set up your roster</h2><button type="button" class="btn sm" data-action="tour">See how it works</button></div>
     <ol class="steps">
       <li class="${sp.people ? 'done' : ''}"><div><strong>Add your name</strong><span>It heads your calendar and your roster pictures.</span></div>
         ${sp.people ? '' : '<button type="button" class="btn sm primary" data-action="add-person">Add name</button>'}</li>
@@ -724,7 +724,7 @@ function renderSheet() {
   if (!sheet) return;
   const panel = $('#sheet-panel');
   const top = panel.scrollTop;
-  const fn = { day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
+  const fn = { tour: sheetTour, day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
   panel.innerHTML = fn(sheet);
   panel.scrollTop = top;
 }
@@ -1141,6 +1141,8 @@ document.addEventListener('click', e => {
     case 'note-cancel': closeNote(); break;
     case 'note-save': saveNoteEdit(); break;
     case 'note-del': finishNote(noteEdit.key, ''); break;
+    case 'tour': openTour(); break;
+    case 'tour-next': case 'tour-back': case 'tour-add': case 'tour-fill': case 'tour-clear': case 'tour-day': case 'tour-end': tourAction(a, el); break;
     case 'plus': needPlus(el.dataset.why || 'compare'); break;
     case 'plus-buy': buyPlus(); break;
     case 'plus-restore': restorePlus(); break;

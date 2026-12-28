@@ -59,6 +59,7 @@ function aboutCard() {
       <h2 class="h">About</h2>
       ${Native.plus ? `<p class="plusline">${TICK} Vigilia Plus is unlocked</p>` : lockedRow('compare', 'What’s in Vigilia Plus')}
       <div class="rows">
+        <button type="button" class="row" data-action="tour"><span class="grow">See how Vigilia works</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="plus-restore"><span class="grow">Restore purchase</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <a class="row" href="https://brandoz17440.github.io/vigilia/privacy.html"><span class="grow">Privacy policy</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
         <a class="row" href="https://brandoz17440.github.io/vigilia/"><span class="grow">Help and support</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
