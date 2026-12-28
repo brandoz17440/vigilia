@@ -1,0 +1,22 @@
+# Publishes the help and privacy pages in docs/ to https://brandoz17440.github.io/vigilia/
+name: Help and privacy pages
+on:
+  push: { branches: [main], paths: ['docs/**', '.github/workflows/pages.yml'] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs }
+      - id: out
+        uses: actions/deploy-pages@v4
+      - name: Check both pages open
+        run: |
+          for p in "" privacy.html; do for n in 1 2 3 4 5 6; do C=$(curl -s -o /tmp/p -w '%{http_code}' "${{ steps.out.outputs.page_url }}$p"); [ "$C" = 200 ] && break; sleep 10; done; echo "/$p $C $(grep -o '<title>.*</title>' /tmp/p)"; [ "$C" = 200 ] || exit 1; done
