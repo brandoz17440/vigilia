@@ -56,13 +56,18 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         var home = Self.home
         #if DEBUG
         if let h = TestSetup.value("hash"), let u = URL(string: home.absoluteString + "#" + h) { home = u }
-        if let js = TestSetup.value("js") { DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.tell(js) } }
+        if let js = TestSetup.value("js") { runWhenReady(js) }
         #endif
         web.load(URLRequest(url: home))
     }
     // iOS ends a web view's process when memory runs short; start it again from what was saved
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
 
+    #if DEBUG
+    private func runWhenReady(_ js: String, after wait: Double = 4) {   // a slow Mac can take longer than that to draw the page
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if self.ready { self.tell(js) } else { self.runWhenReady(js, after: 1) } }
+    }
+    #endif
     private func tell(_ code: String, _ args: [String: Any] = [:]) {
         guard ready else { return }
         web.callAsyncJavaScript(code, arguments: args, in: nil, in: .page)

@@ -18,6 +18,11 @@ final class VigiliaUITests: XCTestCase {
     private func button(_ t: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", t)).firstMatch }
     private func tap(_ t: String, _ line: UInt = #line) { let b = button(t); XCTAssertTrue(b.waitForExistence(timeout: 12), "no “\(t)” button", line: line); b.tap() }
     private func tab(_ t: String, _ line: UInt = #line) { let l = app.webViews.links[t].firstMatch; XCTAssertTrue(l.waitForExistence(timeout: 12), "no “\(t)” tab", line: line); l.tap(); sleep(1) }
+    /// Taps a box and waits for the keyboard before typing, which a slow Mac can take a few seconds to bring up
+    private func type(_ text: String, into box: XCUIElement, _ line: UInt = #line) {
+        for _ in 1...3 { box.tap(); if app.keyboards.firstMatch.waitForExistence(timeout: 6) { break } }
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard didn’t come up", line: line); sleep(1); box.typeText(text)
+    }
     private func sees(_ t: String, _ s: TimeInterval = 12) -> Bool { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "(elementType == %d OR elementType == %d) AND label CONTAINS[c] %@", XCUIElement.ElementType.staticText.rawValue, XCUIElement.ElementType.button.rawValue, t)).firstMatch.waitForExistence(timeout: s) }
 
     func test1SettingUpFromNothing() {
@@ -30,12 +35,12 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(sees("Let your iPhone keep watch")); sleep(1); shot("tour-4"); tap("Set up my roster")
         XCTAssertTrue(app.webViews.textFields["Name"].firstMatch.waitForExistence(timeout: 12), "the tour should lead into adding a name"); tap("Cancel"); sleep(1)
         tap("Add name")
-        let name = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(name.waitForExistence(timeout: 12), "Add name didn’t open");  name.tap(); sleep(1)
-        name.typeText("Sam"); shot("keyboard-name")
+        let name = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(name.waitForExistence(timeout: 12), "Add name didn’t open"); sleep(1)
+        type("Sam", into: name); shot("keyboard-name")
         XCTAssertTrue(name.isHittable, "the name box is hidden by the keyboard")
         if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
         tap("Save"); sleep(1)
-        tap("Add type"); let t = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(t.waitForExistence(timeout: 8)); sleep(1); t.tap(); t.typeText("Night"); shot("keyboard-type")
+        tap("Add type"); let t = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(t.waitForExistence(timeout: 8)); sleep(1); type("Night", into: t); shot("keyboard-type")
         if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
         tap("Save"); sleep(1); shot("after-type")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup")
@@ -80,7 +85,7 @@ final class VigiliaUITests: XCTestCase {
     func test6ImportingFromTheWebVersion() {
         let file = ##"{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"v":1,"people":[{"id":"j","name":"Jordan"},{"id":"a","name":"Alex"}],"types":[{"id":"n","name":"Night","label":"N","color":"#6b42b8","start":"21:00","off":false,"len":10,"rules":[]},{"id":"l","name":"Annual Leave","label":"AL","color":"#1f8a52","start":"","off":false,"len":null,"rules":[]}],"patterns":{"a":[{"id":"p","start":"2026-12-01","slots":["n"]}],"j":[{"id":"q","start":"2026-12-01","slots":["off"]}]},"overrides":{},"notes":{},"settings":{"weekStart":1}}}"##
         start("-fresh", "-js", "window.Vigilia.file(JSON.stringify(\(file)))")
-        XCTAssertTrue(sees("Which one is you?", 20)); XCTAssertFalse(button("Unlock").exists, "importing should be free"); sleep(1)
+        XCTAssertTrue(sees("Which one is you?", 40)); XCTAssertFalse(button("Unlock").exists, "importing should be free"); sleep(1)
         app.webViews.buttons["Alex"].firstMatch.tap(); sleep(1); shot("web-import"); app.webViews.buttons["Import"].firstMatch.tap()
         XCTAssertTrue(sees("Roster imported")); XCTAssertTrue(sees(": Night 2100-0700"), "the calendar should be Alex’s"); sleep(1); shot("web-imported")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup"); XCTAssertTrue(sees("Alex"), "should still be there after a restart"); XCTAssertTrue(sees("Annual Leave"))
