@@ -47,13 +47,14 @@ jobs:
             codesign -d --entitlements - --xml "$p" 2>/dev/null > /tmp/e.plist
             grep -q "group.io.github.brandoz17440.vigilia" /tmp/e.plist || { echo "::error::$(basename "$p") lost its App Group"; exit 1; }
             [ "$(/usr/libexec/PlistBuddy -c 'Print :get-task-allow' /tmp/e.plist 2>/dev/null)" != true ] || { echo "::error::$(basename "$p") is a test build"; exit 1; }
-            echo "$(basename "$p"): signed, App Group in place, build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$p/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$p/Info.plist"))"
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily' "$p/Info.plist" | tr -dc '0-9')" = 1 ] || { echo "::error::$(basename "$p") isn’t iPhone only"; exit 1; }
+            echo "$(basename "$p"): signed, iPhone only, App Group in place, build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$p/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$p/Info.plist"))"
           done
       - name: Upload
         run: |
           umask 077; D="$HOME/.appstoreconnect/private_keys"; mkdir -p "$D"; trap 'rm -rf "$D"' EXIT; printf '%s\n' "$ASC_PRIVATE_KEY" | tr -d '\r' > "$D/AuthKey_$ASC_KEY_ID.p8"
           R=0; xcrun altool --upload-app -t ios -f "$RUNNER_TEMP/out/Vigilia.ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > /tmp/alt 2>&1 || R=$?
-          grep -iE "error|warning|succe|uploaded" /tmp/alt | sed -E 's/[[:alnum:]._+-]+@[[:alnum:].-]+/[email]/g; s/[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/[id]/g' | cut -c1-600 | head -20
+          grep -iE "error|warn|succe|upload|invalid|missing" /tmp/alt | sed -E 's/[[:alnum:]._+-]+@[[:alnum:].-]+/[email]/g; s/[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/[id]/g' | cut -c1-900 | head -30
           [ $R = 0 ] && ! grep -qiE "UPLOAD FAILED|Failed to upload" /tmp/alt || { echo "::error::Apple didn’t take the upload"; exit 1; }
       - name: Tidy up if something failed
         if: failure() || cancelled()
