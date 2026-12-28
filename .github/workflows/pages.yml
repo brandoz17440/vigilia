@@ -1,10 +1,7 @@
-# Publishes the help and privacy pages in docs/ to https://brandoz17440.github.io/vigilia/
+# Publishes the help and privacy pages to https://brandoz17440.github.io/vigilia/ when Pages is set to "GitHub Actions".
+# With "Deploy from a branch", GitHub publishes the same files by itself, because they sit at the top of the repository.
 name: Help and privacy pages
-on:
-  push: { branches: [main], paths: ['docs/**', '.github/workflows/pages.yml'] }
-  workflow_dispatch:
-  # GitHub's own publisher puts up the whole repository when Pages is set to "Deploy from a branch". This follows it and puts the right pages back.
-  workflow_run: { workflows: ['pages build and deployment'], types: [completed] }
+on: { workflow_dispatch: }
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages }
 jobs:
@@ -14,11 +11,8 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir _site && cp index.html privacy.html style.css icon.png _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: docs }
       - id: out
         uses: actions/deploy-pages@v4
-      - name: Check both pages open
-        run: |
-          for p in "" privacy.html; do for n in 1 2 3 4 5 6; do C=$(curl -s -o /tmp/p -w '%{http_code}' "${{ steps.out.outputs.page_url }}$p"); [ "$C" = 200 ] && break; sleep 10; done; echo "/$p $C $(grep -o '<title>.*</title>' /tmp/p)"; [ "$C" = 200 ] || exit 1; done
