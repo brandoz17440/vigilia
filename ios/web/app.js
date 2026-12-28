@@ -66,6 +66,8 @@ function labelOf(t) {
 function blankState() {
   return { v: 1, people: [], types: [], patterns: {}, overrides: {}, notes: {}, settings: { weekStart: 1 } };
 }
+// The web version had no leave setting: it went by the name
+const isLeave = t => typeof t.leave === 'boolean' ? t.leave : /^(annual|long service) leave$/i.test(String(t.name || '').trim());
 function normalise(raw) {
   const s = blankState();
   if (!raw || typeof raw !== 'object') return s;
@@ -74,8 +76,7 @@ function normalise(raw) {
   if (Array.isArray(d.types)) s.types = d.types.filter(t => t && typeof t.id === 'string').map(t => ({
     id: t.id, name: String(t.name || 'Shift').slice(0, 30), label: String(t.label || '').slice(0, 5),
     color: safeColor(t.color), start: /^\d{2}:\d{2}$/.test(t.start || '') ? t.start : '',
-    off: !!t.off || t.leave === true,
-    leave: typeof t.leave === 'boolean' ? t.leave : /^(annual|long service) leave$/i.test(String(t.name || '').trim()),
+    off: !!t.off || isLeave(t), leave: isLeave(t),
     len: (typeof t.len === 'number' && t.len > 0 && t.len <= 24) ? t.len : null,
     rules: Array.isArray(t.rules) ? t.rules
       .filter(r => r && Array.isArray(r.days) && /^\d{2}:\d{2}$/.test(r.start || ''))
@@ -1154,6 +1155,7 @@ document.addEventListener('click', e => {
     case 'file-open': openFile(); break;
     case 'in-add': incomingAdd(); break;
     case 'in-replace': incomingReplace(); break;
+    case 'in-me': incomingMe(el.dataset.id); break;
     case 'remind-toggle': toggleRemind(); break;
     case 'open-settings': Native.send({ t: 'settings' }); break;
     case 'look-theme': case 'look-accent': case 'look-set': case 'look-photo': case 'look-photo-clear': case 'look-icon': case 'look-reset': lookAction(a, el); break;
@@ -1188,7 +1190,7 @@ document.addEventListener('click', e => {
     case 'pat-clear': sheet.draft.slots = []; sheet.sel = null; renderSheet(); break;
     case 'pat-save': savePattern(); break;
     case 'pat-delete': deletePattern(); break;
-    case 'confirm-yes': { const fn = sheet.onYes, msg = sheet.yes === 'Replace' ? 'Backup restored' : 'Deleted'; closeSheet(); fn(); commit(msg); break; }
+    case 'confirm-yes': { const fn = sheet.onYes, msg = sheet.done || (sheet.yes === 'Replace' ? 'Backup restored' : 'Deleted'); closeSheet(); fn(); commit(msg); break; }
   }
 });
 

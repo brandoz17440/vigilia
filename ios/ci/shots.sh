@@ -31,4 +31,8 @@ pop file-plus "Vigilia.file(FILE);" -withplus
 printf '%s' "$FILE" > "/tmp/Riley roster.vigilia"
 shot x 5 -fresh -demo one; C=$(xcrun simctl get_app_container "$DEV" $ID data); cp "/tmp/Riley roster.vigilia" "$C/Documents/r.vigilia" 2>/dev/null || { mkdir -p "$C/Documents"; cp "/tmp/Riley roster.vigilia" "$C/Documents/r.vigilia"; }
 xcrun simctl openurl "$DEV" "file://$C/Documents/r.vigilia"; sleep 9; xcrun simctl io "$DEV" screenshot --type=png $OUT/opened-file.png 2>/dev/null
+# a backup from the web version, which is plain .json
+shot x 5 -fresh; C=$(xcrun simctl get_app_container "$DEV" $ID data); mkdir -p "$C/Documents"
+printf '%s' '{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"people":[{"id":"r","name":"Riley"},{"id":"a","name":"Alex"}],"types":[{"id":"x","name":"Day","label":"D","color":"#2563c9","start":"06:00","len":12}],"patterns":{"r":[{"start":"2026-12-01","slots":["x","x","off","off"]}]}}}' > "$C/Documents/roster-backup-2026-12-28.json"
+xcrun simctl openurl "$DEV" "file://$C/Documents/roster-backup-2026-12-28.json"; sleep 9; xcrun simctl io "$DEV" screenshot --type=png $OUT/opened-web-backup.png 2>/dev/null
 rm -f $OUT/warm.png $OUT/x.png

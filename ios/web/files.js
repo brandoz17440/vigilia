@@ -1,5 +1,6 @@
 'use strict';
-/* Backups and shared rosters. Making and using both is Vigilia Plus; anyone can open a file to see what's in it. */
+/* Backups and shared rosters. Making and using both is Vigilia Plus; anyone can open a file to see what's in it.
+   Importing from the older web version is free, so its backups skip the purchase. */
 const fileName = s => String(s).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Roster';
 
 function filesCard() {
@@ -55,7 +56,10 @@ function readFile(text) {
   }
   const d = o.data && (o.app === 'vigilia' || o.app === 'shift-roster') ? o.data : o;
   if (!Array.isArray(d.people) || !Array.isArray(d.types)) throw new Error('not a roster');
-  return { kind: 'backup', data: normalise(d), when };
+  const data = normalise(d), web = o.app === 'shift-roster';
+  // The web version never recorded whose phone it was on. Start with the first person and let them say.
+  if (web && !data.settings.me && data.people.length) data.settings.me = data.people[0].id;
+  return { kind: 'backup', web, data, when };
 }
 async function openFile() {
   let r = null;
@@ -78,13 +82,17 @@ function sheetIncoming(s) {
     if (pid) strip = weekStrip(pid);
   } finally { state = real; }
   const n = f.data.people.length, notes = Object.keys(f.data.notes).length;
+  const changed = Object.values(f.data.overrides).reduce((sum, m) => sum + Object.keys(m).length, 0);
   const sub = f.when ? `Saved ${fmtLong(f.when)}` : '';
-  const head = f.kind === 'roster' ? sheetHead(`${esc(f.data.people[0].name)}’s roster`, sub) : sheetHead('Vigilia backup', sub);
-  const facts = f.kind === 'roster' ? '' : `<p style="margin:0">${n} ${n === 1 ? 'person' : 'people'}, ${plural(f.data.types.length, 'shift type')}, ${plural(notes, 'note')}.</p>`;
+  const head = f.kind === 'roster' ? sheetHead(`${esc(f.data.people[0].name)}’s roster`, sub) : sheetHead(f.web ? 'Backup from the web version' : 'Vigilia backup', sub);
+  const facts = f.kind === 'roster' ? '' : `<p style="margin:0">${n} ${n === 1 ? 'person' : 'people'}, ${plural(f.data.types.length, 'shift type')}, ${plural(changed, 'changed day')}, ${plural(notes, 'note')}.</p>`;
+  const who = !f.web || n < 2 ? '' : `<div class="field"><span class="lbl">Which one is you?</span>
+      <div class="chips" role="group" aria-label="Which one is you?">${f.data.people.map(p => `<button type="button" class="chip" data-action="in-me" data-id="${esc(p.id)}" aria-pressed="${p.id === pid}">${esc(p.name)}</button>`).join('')}</div>
+      <small class="muted">Widgets and reminders follow this person.${Native.plus ? '' : ' Everyone else comes across too, and shows once you unlock Vigilia Plus.'}</small></div>`;
   const clash = f.kind === 'roster' && Native.plus && state.people.some(p => p.name.toLowerCase() === s.name.trim().toLowerCase());
-  const body = `${facts}${strip ? `<div class="field"><span class="lbl">Next two weeks${f.kind === 'backup' ? ` · ${esc(f.data.people.find(p => p.id === pid).name)}` : ''}</span><div class="strip-wrap">${strip}</div></div>` : ''}
+  const body = `${facts}${who}${strip ? `<div class="field"><span class="lbl">Next two weeks${f.kind === 'backup' ? ` · ${esc(f.data.people.find(p => p.id === pid).name)}` : ''}</span><div class="strip-wrap">${strip}</div></div>` : ''}
     ${types ? `<div class="tchips">${types}</div>` : ''}`;
-  if (!Native.plus) return `${head}${body}
+  if (!Native.plus && !f.web) return `${head}${body}
     <p class="hint">Unlock Vigilia Plus to ${f.kind === 'roster' ? 'add this roster and compare it with yours' : 'restore this backup'}.</p>
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Not now</button><button type="button" class="btn primary" data-action="${f.kind === 'roster' ? 'in-add' : 'in-replace'}">${LOCK} Unlock</button></div>`;
   if (f.kind === 'roster') return `${head}${body}
@@ -92,8 +100,8 @@ function sheetIncoming(s) {
       ${clash ? '<small class="muted">You already have someone with this name. Adding replaces their roster with this one.</small>' : ''}${s.err ? `<small class="err">${esc(s.err)}</small>` : ''}</div>
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="in-add">${clash ? 'Replace roster' : 'Add to my rosters'}</button></div>`;
   return `${head}${body}
-    <p class="hint">Restoring replaces everything in Vigilia on this iPhone.</p>
-    <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="in-replace">Restore</button></div>`;
+    ${isBlank() ? '' : `<p class="hint">${f.web ? 'Importing' : 'Restoring'} replaces everything in Vigilia on this iPhone.</p>`}
+    <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="in-replace">${f.web ? 'Import' : 'Restore'}</button></div>`;
 }
 function weekStrip(pid) {
   const s = keyToNum(todayKey());
@@ -127,8 +135,25 @@ function incomingAdd() {
   commit(there ? `${name} updated` : `${name} added`);
   if (crew().length > 1) location.hash = 'compare';
 }
+const isBlank = () => !state.people.length && !state.types.length && !Object.keys(state.notes).length;
+function incomingMe(id) {
+  sheet.file.data.settings.me = id;
+  renderSheet();
+}
+function importWeb(data) {
+  state = data;
+  Object.assign(ui, { person: null, patPerson: null, a: meId(), b: null });
+  saveUI();
+  location.hash = 'calendar';
+}
 function incomingReplace() {
   const s = sheet;
+  if (s.file.web) {
+    const go = () => importWeb(s.file.data);
+    if (isBlank()) { closeSheet(); go(); commit('Roster imported'); return; }
+    openSheet({ kind: 'confirm', title: 'Replace everything?', yes: 'Replace', done: 'Roster imported', body: 'The rosters, shift types and notes in Vigilia on this iPhone will be replaced with the ones from the web version.', onYes: go });
+    return;
+  }
   if (!Native.plus) { needPlus('backup', () => openSheet(s)); return; }
   openSheet({ kind: 'confirm', title: 'Replace everything?', yes: 'Replace', body: 'The rosters, shift types and notes in Vigilia on this iPhone will be replaced with this backup.',
     onYes: () => { state = s.file.data; } });

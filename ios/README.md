@@ -57,5 +57,7 @@ You need no Mac. GitHub builds, signs and uploads the app.
 | `ci/` | Icons, photographs, and the stand-in signature that keeps the App Group |
 | `Vigilia.storekit` | Apple’s test store, for the purchase tests |
 
+Backups from the older web version (`roster-backup-….json`, marked `"app": "shift-roster"`) import without Vigilia Plus. `readFile` in `web/files.js` tells the two kinds apart.
+
 The page works out the next 400 days and hands them to the app, so the widgets and reminders always match the calendar.
 Pushing a change in `ios/` to `main` builds and tests everything. Photographs land on the `ios-shots` branch.

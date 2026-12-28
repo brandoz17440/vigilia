@@ -61,6 +61,10 @@ targets:
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.brandoz17440.vigilia.roster]
+          - CFBundleTypeName: Roster backup from the web version   # so its share sheet offers Vigilia
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json]
   VigiliaWidgets:
     type: app-extension
     platform: iOS
