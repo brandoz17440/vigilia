@@ -33,3 +33,14 @@ jobs:
           <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
           X
           xcodebuild -exportArchive -archivePath ios/build/Vigilia.xcarchive -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath "$P" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Say why, if Apple refused
+        if: failure()
+        env: { TEAM: '${{ secrets.APPLE_TEAM_ID }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
+        run: |
+          set +e; python3 ios/ci/why.py "$(dirname "$(getconf DARWIN_USER_TEMP_DIR)x")"
+          echo; echo "This Mac's clock: $(date -u)"; echo "Apple's clock:    $(curl -sI https://api.appstoreconnect.apple.com/v1/apps | grep -i '^date' | tr -d '\r')"; xcodebuild -version | tr '\n' ' '; which openssl; openssl version
+          umask 077; D="$HOME/.appstoreconnect/private_keys"; mkdir -p "$D"; P="$D/AuthKey_$KEY_ID.p8"; trap 'rm -rf "$D"' EXIT; printf '%s\n' "$KEY" | tr -d '\r' > "$P"; echo "Key file: $(wc -l < "$P") lines, first line $(head -1 "$P")"
+          echo; echo "The key as it was pasted, signing only, no upload:"
+          sed 's#<string>upload</string>#<string>export</string>#' "$RUNNER_TEMP/export.plist" > "$RUNNER_TEMP/export2.plist"; rm -rf "$RUNNER_TEMP/out2"
+          xcodebuild -exportArchive -archivePath ios/build/Vigilia.xcarchive -exportOptionsPlist "$RUNNER_TEMP/export2.plist" -exportPath "$RUNNER_TEMP/out2" -allowProvisioningUpdates -authenticationKeyPath "$P" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" 2>&1 | grep -E "error|EXPORT"
+          echo; echo "Apple's other upload tool:"; xcrun altool --list-providers --apiKey "$KEY_ID" --apiIssuer "$ISSUER" > /tmp/alt 2>&1; echo "finished with $?"; grep -ioE "error[^,;]{0,160}|status[^,;]{0,40}" /tmp/alt | sed -E 's/[[:alnum:]._+-]+@[[:alnum:].-]+/[email]/g' | grep -v "$TEAM" | head -5
