@@ -27,7 +27,7 @@ def make(out):
     made('certificates', c['data']['id'])
     with open(os.open(os.path.join(out, 'key.pem'), os.O_WRONLY | os.O_CREAT, 0o600), 'wb') as f: f.write(own.private_bytes(S.Encoding.PEM, S.PrivateFormat.TraditionalOpenSSL, S.NoEncryption()))
     cert = x509.load_der_x509_certificate(base64.b64decode(c['data']['attributes']['certificateContent'])); open(os.path.join(out, 'cert.pem'), 'wb').write(cert.public_bytes(S.Encoding.PEM))
-    names = {}
+    names, bare = {}, []
     for i, short in ((A.APP, 'app'), (A.WIDGETS, 'widgets')):
         name = f"Vigilia upload {os.environ.get('GITHUB_RUN_ID', '0')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')} {short}"
         code, p = A.send('POST', '/v1/profiles', k, {'data': {'type': 'profiles', 'attributes': {'name': name, 'profileType': 'IOS_APP_STORE'}, 'relationships': {
@@ -35,8 +35,10 @@ def make(out):
         if code != 201: stop(f'Apple didn’t make the {short} profile: {code} {why(p)}')
         made('profiles', p['data']['id']); raw = base64.b64decode(p['data']['attributes']['profileContent']); a = raw.index(b'<?xml'); info = plistlib.loads(raw[a:raw.index(b'</plist>', a) + 8])
         if GROUP not in info['Entitlements'].get('com.apple.security.application-groups', []):
-            stop(f'{i} has App Groups ticked, but no group chosen. In developer.apple.com/account, open Identifiers, then that ID, press Configure beside App Groups, tick the Vigilia group, press Continue and Save.')
+            bare.append(i); print(f'::error::{i} has App Groups ticked, but no group chosen. In developer.apple.com/account, open Identifiers, then that ID, press Configure beside App Groups, tick the Vigilia group, press Continue and Save.'); continue
+        print('OK      ' + i + ' has its App Group')
         open(os.path.join(out, info['UUID'] + '.mobileprovision'), 'wb').write(raw); names[i] = name; team = info['TeamIdentifier'][0]
+    if bare: sys.exit(1)
     plistlib.dump({'method': 'app-store-connect', 'destination': 'export', 'signingStyle': 'manual', 'signingCertificate': 'Apple Distribution', 'teamID': team, 'provisioningProfiles': names, 'manageAppVersionAndBuildNumber': False}, open(os.path.join(out, 'export.plist'), 'wb'))
     print('Apple made a certificate and two profiles, and both profiles carry the App Group')
 

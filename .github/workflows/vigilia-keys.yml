@@ -12,3 +12,9 @@ jobs:
       - name: Ask Apple
         env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
         run: /tmp/v/bin/python ios/ci/apple_check.py
+      # Only a profile shows whether a group was chosen, so this makes a pair and deletes them. Uploads do the same later on, so they skip it here.
+      - name: Check the App Group
+        if: github.workflow == 'Vigilia, check the Apple keys'
+        env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
+        run: |
+          umask 077; S="$RUNNER_TEMP/sign"; R=0; /tmp/v/bin/python ios/ci/apple_sign.py make "$S" || R=$?; /tmp/v/bin/python ios/ci/apple_sign.py clean "$S"; rm -rf "$S"; exit $R
