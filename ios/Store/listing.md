@@ -11,6 +11,8 @@ Rotating shifts and days off
 **Promotional text** (170 at most)
 Build your pattern once and see every shift for years. Get reminded before each one, put your week on the Home Screen, and send your roster as a clean picture.
 
+**Header** `creative/header.png` and **Search Results** `creative/search.png`, both drawn by `../ci/header.py`. **Screenshots** `screenshots/1.png` to `6.png`, in that order.
+
 **Keywords** (100 bytes at most)
 calendar,rota,fifo,nurse,police,ambulance,night,work,schedule,pattern,swing,leave,planner,rotation
 
