@@ -77,8 +77,9 @@ def guide(n): _, _, x, y, w, h = SAFE[n]; return f'<div style="position:absolute
 if __name__ == '__main__':
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome')); cal = calendar(b); sheet = tiles(b)
+        # The App Store mirrors the header's top edge behind the status bar, and puts buttons in both top corners: keep the moon central
         art = {
-            'header': (590, '<style>h1{left:0;right:0;top:250px;text-align:center;font-size:126px;text-shadow:0 4px 40px rgba(8,13,32,.5)} .moon{left:1360px;top:70px;width:150px}</style>' + MOON + '<h1>Every shift,<br>for years ahead</h1>'),
+            'header': (590, '<style>h1{left:0;right:0;top:250px;text-align:center;font-size:126px;text-shadow:0 4px 40px rgba(8,13,32,.5)} .moon{left:892px;top:70px;width:136px}</style>' + MOON + '<h1>Every shift,<br>for years ahead</h1>'),
             'search': (925, f'<style>h1{{left:418px;top:398px;font-size:150px;text-shadow:0 4px 40px rgba(8,13,32,.5)}} .moon{{left:424px;top:225px;width:120px}} .card{{left:916px;top:384px;width:586px}}</style>{MOON}<h1>Set your<br>pattern<br>once</h1><img class=card src="data:image/png;base64,{cal}">'),
         }
         for n, (horizon, inner) in art.items():
