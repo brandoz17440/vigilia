@@ -35,7 +35,7 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(name.isHittable, "the name box is hidden by the keyboard")
         if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
         tap("Save"); sleep(1)
-        tap("Add type"); let t = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(t.waitForExistence(timeout: 8)); t.tap(); t.typeText("Night"); shot("keyboard-type")
+        tap("Add type"); let t = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(t.waitForExistence(timeout: 8)); sleep(1); t.tap(); t.typeText("Night"); shot("keyboard-type")
         if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
         tap("Save"); sleep(1); shot("after-type")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup")
@@ -80,7 +80,7 @@ final class VigiliaUITests: XCTestCase {
     func test6ImportingFromTheWebVersion() {
         let file = #"{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"v":1,"people":[{"id":"j","name":"Jordan"},{"id":"a","name":"Alex"}],"types":[{"id":"n","name":"Night","label":"N","color":"#6b42b8","start":"21:00","off":false,"len":10,"rules":[]},{"id":"l","name":"Annual Leave","label":"AL","color":"#1f8a52","start":"","off":false,"len":null,"rules":[]}],"patterns":{"a":[{"id":"p","start":"2026-12-01","slots":["n"]}],"j":[{"id":"q","start":"2026-12-01","slots":["off"]}]},"overrides":{},"notes":{},"settings":{"weekStart":1}}}"#
         start("-fresh", "-js", "window.Vigilia.file(JSON.stringify(\(file)))")
-        XCTAssertTrue(sees("Which one is you?", 20)); XCTAssertFalse(button("Unlock").exists, "importing should be free")
+        XCTAssertTrue(sees("Which one is you?", 20)); XCTAssertFalse(button("Unlock").exists, "importing should be free"); sleep(1)
         app.webViews.buttons["Alex"].firstMatch.tap(); sleep(1); shot("web-import"); app.webViews.buttons["Import"].firstMatch.tap()
         XCTAssertTrue(sees("Roster imported")); XCTAssertTrue(sees(": Night 2100-0700"), "the calendar should be Alex’s"); sleep(1); shot("web-imported")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup"); XCTAssertTrue(sees("Alex"), "should still be there after a restart"); XCTAssertTrue(sees("Annual Leave"))
