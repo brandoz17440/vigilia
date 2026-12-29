@@ -1,3 +1,5 @@
-ios/build/
-ios/Vigilia.xcodeproj/
 *.whl
+.DS_Store
+__pycache__/
+ios/Vigilia.xcodeproj/
+ios/build/

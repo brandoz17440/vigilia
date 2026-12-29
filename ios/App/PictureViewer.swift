@@ -49,9 +49,9 @@ final class PictureViewer: UIPageViewController, UIPageViewControllerDataSource,
     @objc private func swipedDown() { if page?.zoomed != true { dismiss(animated: true) } }
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool { true }
 
-    private func page(_ i: Int) -> Page? { files.indices.contains(i) ? Page(files[i], i) : nil }
-    func pageViewController(_: UIPageViewController, viewControllerBefore v: UIViewController) -> UIViewController? { (v as? Page).flatMap { page($0.index - 1) } }
-    func pageViewController(_: UIPageViewController, viewControllerAfter v: UIViewController) -> UIViewController? { (v as? Page).flatMap { page($0.index + 1) } }
+    private func leaf(_ i: Int) -> Page? { files.indices.contains(i) ? Page(files[i], i) : nil }
+    func pageViewController(_: UIPageViewController, viewControllerBefore v: UIViewController) -> UIViewController? { (v as? Page).flatMap { leaf($0.index - 1) } }
+    func pageViewController(_: UIPageViewController, viewControllerAfter v: UIViewController) -> UIViewController? { (v as? Page).flatMap { leaf($0.index + 1) } }
     func pageViewController(_: UIPageViewController, didFinishAnimating _: Bool, previousViewControllers _: [UIViewController], transitionCompleted _: Bool) { recount() }
 
     private final class Page: UIViewController, UIScrollViewDelegate {
