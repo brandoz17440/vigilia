@@ -21,7 +21,7 @@ enum TestSetup {
     }
     static func prepare() {
         let args = ProcessInfo.processInfo.arguments, d = UserDefaults.standard
-        if args.contains("-fresh") { SavedItems.shared.replaceAll([:]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear(); NotePictures.clear(); SkyArt.clear() }
+        if args.contains("-fresh") { SavedItems.shared.replaceAll([:]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear(); NotePictures.clear(); if args.contains("-widgets") { SkyArt.clear() } }
         if let n = value("demo") {
             var s = ["roster": demo(two: n == "two", pictures: args.contains("-withpictures"))]
             if let l = value("lookjson") { s["look"] = l }

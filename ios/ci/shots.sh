@@ -5,7 +5,8 @@ DEV=$1; APP=$2; OUT=/tmp/vigilia; ID=io.github.brandoz17440.vigilia; mkdir -p $O
 xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl uninstall "$DEV" $ID; xcrun simctl install "$DEV" "$APP" || exit 1
 FILE='{"app":"vigilia","kind":"roster","version":1,"exported":"2027-01-02T00:00:00Z","person":"Riley","types":[{"id":"x","name":"Day","label":"D","color":"#2563c9","start":"06:00","len":12}],"patterns":[{"start":"2026-12-01","slots":["x","x","x","x","off","off","off","off"]}],"overrides":{}}'
-shot() { local n=$1 s=$2; shift 2; xcrun simctl terminate "$DEV" $ID 2>/dev/null; xcrun simctl launch "$DEV" $ID "$@" >/dev/null || exit 1; sleep "$s"; xcrun simctl io "$DEV" screenshot --type=png "$OUT/$n.png" 2>/dev/null; }
+most() { perl -e 'alarm shift; exec @ARGV' "$@"; }   # most SECONDS command: gives up rather than hang
+shot() { local n=$1 s=$2 at=$SECONDS; shift 2; most 60 xcrun simctl terminate "$DEV" $ID 2>/dev/null; most 120 xcrun simctl launch "$DEV" $ID "$@" >/dev/null || { echo "$n: did not open"; return 1; }; sleep "$s"; most 60 xcrun simctl io "$DEV" screenshot --type=png "$OUT/$n.png" 2>/dev/null; echo "$n $((SECONDS - at))s"; }
 shot warm 12 -fresh
 # at HHMM: the status bar and the app's own sky both show this time
 at() { T=$1; xcrun simctl status_bar "$DEV" override --time "$((10#${1:0:2})):${1:2:2}"; }

@@ -1,4 +1,4 @@
-# Builds the iPhone app, tests it on a simulated iPhone and keeps photographs of it on the ios-shots branch.
+# Builds the iPhone app, tests it on a simulated iPhone and keeps photographs of it on the ios-shots branch, and what the tests saw on ios-tests.
 name: Vigilia, test
 on:
   push: { branches: [main], paths: ['ios/**', '.github/workflows/vigilia-test.yml'] }
@@ -8,7 +8,7 @@ concurrency: { group: vigilia-test, cancel-in-progress: true }
 jobs:
   test:
     runs-on: macos-26-intel   # the Apple silicon Macs can be hours away; these are free too
-    timeout-minutes: 100
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -20,15 +20,39 @@ jobs:
           cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -configuration Debug -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd build-for-testing > /tmp/vigilia/build.log 2>&1; R=$?
           grep -E "error|warning: |BUILD" /tmp/vigilia/build.log | sort -u | head -60; exit $R
       - name: Test
+        timeout-minutes: 75
         run: |
           set +e; xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 test-without-building > /tmp/vigilia/test.log 2>&1; R=$?
           grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" /tmp/vigilia/test.log | head -80; exit $R
-      - name: Photograph it
+      - name: Keep the photographs and logs
         if: always()
-        run: bash ios/ci/shots.sh "$DEV" ios/build/dd/Build/Products/Debug-iphonesimulator/Vigilia.app
+        run: |
+          set +e; cd /tmp/vigilia; tail -c 400000 test.log > t 2>/dev/null && mv t test.log
+          for f in *.png; do case $f in store-*) ;; *) sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f";; esac; done
+          git init -q -b ios-tests . && git config http.postBuffer 157286400 && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
+          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-tests && exit 0; sleep 10; done; exit 1
+  photographs:   # on a Mac of its own, so a slow one can't cost both
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: cd ios && xcodegen generate
+      - name: Build
+        run: |
+          set +e; mkdir -p /tmp/vigilia; xcodebuild -version
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro Max|iPhone 16 Pro Max" | head -1 | grep -oE "[0-9A-F-]{36}"); echo "DEV=$DEV" >> "$GITHUB_ENV"
+          cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -configuration Debug -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd build-for-testing > /tmp/vigilia/build.log 2>&1; R=$?
+          grep -E "error|warning: |BUILD" /tmp/vigilia/build.log | sort -u | head -60; exit $R
+      - name: Photograph it
+        timeout-minutes: 55
+        run: |
+          xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
+          bash ios/ci/shots.sh "$DEV" ios/build/dd/Build/Products/Debug-iphonesimulator/Vigilia.app
       - name: Archive the App Store build
         if: always()
         run: |
