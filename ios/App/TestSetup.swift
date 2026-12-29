@@ -54,10 +54,13 @@ enum TestSetup {
             let g = CGGradient(colorsSpace: nil, colors: (green ? ["#0e3b3f", "#3f8a78", "#e9e3b4"] : ["#1b2654", "#c4577a", "#f6b26b"]).map { UIColor(hex: $0)!.cgColor } as CFArray, locations: [0, 0.6, 1])!
             c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 2600), options: [])
             UIColor(hex: "#fff0d2")!.setFill(); c.cgContext.fillEllipse(in: CGRect(x: 720, y: 1040, width: 260, height: 260))
-            for (i, shade) in (green ? ["#2c6a62", "#174a4c", "#0b2f35"] : ["#8d4a78", "#4c2f68", "#1c1f48"]).enumerated() {
-                let y = 1390 + CGFloat(i) * 150, p = UIBezierPath(); p.move(to: CGPoint(x: 0, y: y))
-                p.addCurve(to: CGPoint(x: 1200, y: y - 60), controlPoint1: CGPoint(x: 380, y: y - 230 + CGFloat(i) * 190), controlPoint2: CGPoint(x: 780, y: y + 170 - CGFloat(i) * 200))
-                p.addLine(to: CGPoint(x: 1200, y: 2600)); p.addLine(to: CGPoint(x: 0, y: 2600)); UIColor(hex: shade)!.setFill(); p.fill()
+            let shades = green ? ["#2c6a62", "#174a4c", "#0b2f35"] : ["#8d4a78", "#4c2f68", "#1c1f48"]
+            for i in 0..<3 {
+                let n = CGFloat(i), y: CGFloat = 1390 + n * 150, p = UIBezierPath()
+                p.move(to: CGPoint(x: 0, y: y))
+                p.addCurve(to: CGPoint(x: 1200, y: y - 60), controlPoint1: CGPoint(x: 380, y: y - 230 + n * 190), controlPoint2: CGPoint(x: 780, y: y + 170 - n * 200))
+                p.addLine(to: CGPoint(x: 1200, y: 2600)); p.addLine(to: CGPoint(x: 0, y: 2600))
+                UIColor(hex: shades[i])!.setFill(); p.fill()
             }
         }
     }
