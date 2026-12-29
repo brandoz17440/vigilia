@@ -8,14 +8,15 @@ const LOOKS = [
   { id: 'cockcrow', name: 'Cockcrow', light: P('#f8efe9', '#fffdfb', '#2b1a16', '#755b53', '#ead9cf', '#ad4126'), dark: P('#1a1210', '#251a17', '#f6e9e3', '#b39b92', '#40302b', '#f08a66') },
   { id: 'morning', name: 'Morning', light: P('#eaf3f3', '#ffffff', '#0f2326', '#4d686b', '#cfe0e1', '#0e6a73'), dark: P('#0a1516', '#122123', '#e2f1f1', '#8fabad', '#22383a', '#5cc4cd') },
   { id: 'gum', name: 'Gum leaf', light: P('#eef2ea', '#fdfefb', '#1a2318', '#56664f', '#d6dfd0', '#3a6632'), dark: P('#0f150e', '#182017', '#e7efe3', '#97a891', '#2b3728', '#8fc27f') },
-  { id: 'ink', name: 'Ink', light: P('#f4f4f2', '#ffffff', '#111111', '#5d5d5a', '#dcdcd8', '#111111'), dark: P('#000000', '#0f0f0f', '#f2f2f0', '#9a9a96', '#2c2c2a', '#f2f2f0') }
+  { id: 'ink', name: 'Ink', light: P('#f4f4f2', '#ffffff', '#111111', '#5d5d5a', '#dcdcd8', '#111111'), dark: P('#000000', '#0f0f0f', '#f2f2f0', '#9a9a96', '#2c2c2a', '#f2f2f0') },
+  { id: 'philosophical', name: 'Philosophical', light: P('#eef1f2', '#fdfdfb', '#1b2430', '#56636f', '#d8dee1', '#3c566f'), dark: P('#0c1220', '#151d30', '#e9edf5', '#98a4bb', '#27314a', '#b9c8dc') }
 ];
 const ACCENTS = ['#1d5b8c', '#0e6a73', '#3a6632', '#96610a', '#ad4126', '#b8235a', '#6b42b8', '#5b6472'];
 const SHAPES = [['soft', 'Soft'], ['square', 'Square'], ['round', 'Round'], ['minimal', 'Minimal']];
 const SIZES = [['compact', 'Compact'], ['regular', 'Regular'], ['tall', 'Tall']];
 const FONTS = [['signal', 'Signal'], ['system', 'San Francisco'], ['rounded', 'Rounded'], ['serif', 'New York'], ['mono', 'Mono']];
 const ICONS = [['', 'Night'], ['Dawn', 'Dawn'], ['Day', 'Day'], ['Dusk', 'Dusk'], ['Ink', 'Ink']];
-const PLAIN = { theme: 'vigilia', accent: '', photo: false, blur: 4, dim: 45, shape: 'soft', size: 'regular', font: 'signal' };
+const PLAIN = { theme: 'vigilia', accent: '', photo: false, blur: 4, dim: 45, shape: 'soft', size: 'regular', font: 'signal', who: 'spirit', sex: 'm' };
 const KEY_LOOK = 'look';
 let look = { ...PLAIN };
 
@@ -31,11 +32,14 @@ function cleanLook(o) {
   if (has(SHAPES, o.shape)) n.shape = o.shape;
   if (has(SIZES, o.size)) n.size = o.size;
   if (has(FONTS, o.font)) n.font = o.font;
+  if (Object.keys(Figures.names).includes(o.who)) n.who = o.who;
+  if (o.sex === 'f' || o.sex === 'm') n.sex = o.sex;
   return n;
 }
 function loadLook() { try { look = cleanLook(JSON.parse(Native.get(KEY_LOOK) || 'null')); } catch (_) { look = { ...PLAIN }; } }
 // People without Plus can try a look on the Customise screen; it goes back when they leave.
 const shownLook = () => (Native.plus || currentView() === 'look') ? look : PLAIN;
+const isScene = (l = shownLook()) => l.theme === 'philosophical';   // the one theme with a picture of its own
 const isDark = () => ui.theme === 'dark' || (ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -58,9 +62,9 @@ function applyLook() {
   const l = shownLook(), root = document.documentElement, p = palette(l);
   root.dataset.appTheme = isDark() ? 'dark' : 'light';
   for (const [k, v] of [['bg', p.bg], ['surface', p.surface], ['ink', p.ink], ['muted', p.muted], ['line', p.line], ['accent', p.accent], ['accent-ink', p.accentInk]]) root.style.setProperty('--' + k, v);
-  const lift = ui.home === 'first' && !isDark() && !(l.photo && Native.plus && Native.photo > 0);   // a white page with tinted cards under the sky
+  const lift = (ui.home === 'first' || isScene(l)) && !isDark() && !(l.photo && Native.plus && Native.photo > 0);   // a white page with tinted cards under the sky
   root.style.setProperty('--page', lift ? p.surface : p.bg); root.style.setProperty('--card', lift ? p.bg : p.surface);
-  root.dataset.shape = l.shape; root.dataset.size = l.size; root.dataset.font = l.font;
+  root.dataset.shape = l.shape; root.dataset.size = l.size; root.dataset.font = isScene(l) && l.font === 'signal' ? 'sage' : l.font; root.toggleAttribute('data-scene', isScene(l));
   const photo = l.photo && Native.plus && Native.photo > 0;
   root.classList.toggle('has-photo', photo);
   const el = $('#photo');
@@ -86,6 +90,7 @@ function viewLook() {
       <div class="swatches"><button type="button" class="swatch" data-action="look-accent" data-v="" style="background:${base.accent}" aria-label="Theme colour" aria-pressed="${!look.accent}"></button>
         ${ACCENTS.filter(c => c !== base.accent).map(c => `<button type="button" class="swatch" data-action="look-accent" data-v="${c}" style="background:${c}" aria-label="Accent ${c}" aria-pressed="${look.accent === c}"></button>`).join('')}
         <span class="swatch custom" aria-pressed="${!!custom}"><input type="color" id="look-accent" value="${look.accent || base.accent}" aria-label="Your own accent colour"></span></div></section>
+    ${isScene(look) ? figureCard() : ''}
     <section class="card"><h3 class="h sm">Background photo</h3>
       ${look.photo && Native.photo ? `<div class="slide"><label for="look-blur">Blur</label><input type="range" id="look-blur" min="0" max="20" value="${look.blur}"></div>
         <div class="slide"><label for="look-dim">Fade</label><input type="range" id="look-dim" min="0" max="85" value="${look.dim}"></div>

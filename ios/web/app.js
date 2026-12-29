@@ -667,7 +667,7 @@ function viewSetup() {
     ${remindCard()}
     <section class="card">
       <h2 class="h">Appearance</h2>
-      ${homePicker()}${look.photo && Native.plus && Native.photo ? '<p class="hint">Your background photo takes the place of the sky.</p>' : ''}
+      ${homePicker()}${look.photo && Native.plus && Native.photo ? '<p class="hint">Your background photo takes the place of the sky.</p>' : isScene() ? '<p class="hint">Philosophical always shows its own scene.</p>' : ''}
       <div class="sechead wrap"><span>Light or dark</span>
         <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) =>
           `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div>

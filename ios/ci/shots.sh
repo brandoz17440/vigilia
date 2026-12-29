@@ -17,6 +17,10 @@ shot look-minimal 6 -fresh -demo two -withplus -lookjson '{"theme":"gum","shape"
 shot look-serif 6 -fresh -demo two -withplus -lookjson '{"theme":"cockcrow","font":"serif","size":"tall"}'
 shot look-mono 6 -fresh -demo two -withplus -lookjson '{"theme":"ink","font":"mono","shape":"square","size":"compact"}' -uijson '{"theme":"dark"}'
 shot setup 6 -fresh -demo two -withplus -hash setup
+shot figure 6 -fresh -demo two -withplus -lookjson '{"theme":"philosophical"}'
+shot figure-dark 6 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"police","sex":"f"}' -uijson '{"theme":"dark"}'
+shot figure-pick 8 -fresh -demo one -withplus -hash look -lookjson '{"theme":"philosophical","who":"nurse","sex":"m"}' -js "0;document.querySelector('.figures').scrollIntoView({block:'center'});"
+shot simple-two 6 -fresh -demo two -withplus -uijson '{"home":"simple"}'
 shot widgets 5 -widgets
 xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
 # every popup, to see that its buttons are there

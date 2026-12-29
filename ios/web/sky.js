@@ -21,6 +21,7 @@ const SKIES = {   // top, where the words sit, horizon, far hills, near hills
 };
 const TINTS = { evening: '#7d2f66', midnight: '#1b2a63', cockcrow: '#9c3f24', morning: '#0b6670', gum: '#35602c', ink: '' };
 function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark()) {
+  if (isScene(l)) return sceneColours(phase, dark);
   const tint = l.accent || TINTS[l.theme], grey = l.theme === 'ink' && !l.accent;
   let c = SKIES[phase].map((v, i) => {
     if (grey) { const y = rgb(v).reduce((s, n, j) => s + n * [0.3, 0.59, 0.11][j], 0); return hex([y, y, y]); }
@@ -101,15 +102,15 @@ function heroFor(view) {
 
 /* ---------- Drawing it ---------- */
 let drawnNow = '', drawnSky = '', sentBar = '';
-const showsSky = () => ui.home === 'first' && !document.documentElement.classList.contains('has-photo');
+const showsSky = () => (ui.home === 'first' || isScene()) && !document.documentElement.classList.contains('has-photo');
 function renderTop() {
   const view = currentView(), n = heroFor(view), root = document.documentElement, sky = showsSky();
   root.dataset.home = sky ? 'first' : 'simple';
   const html = `${n.label ? `<p class="nl">${esc(n.label)}</p>` : ''}<h2 class="nt${n.wide ? ' wide' : ''}">${esc(n.title)}</h2>${n.detail ? `<p class="nd">${esc(n.detail)}</p>` : ''}${n.more ? `<p class="nd">${esc(n.more)}</p>` : ''}`;
   if (html !== drawnNow) { drawnNow = html; $('#now').innerHTML = html; $('#now').className = n.small ? 'small' : ''; }
-  const phase = phaseNow(), c = skyColours(phase), art = sky ? skySVG(phase, c, n.small) : '';
+  const phase = phaseNow(), c = skyColours(phase), l = shownLook(), art = !sky ? '' : isScene(l) ? sceneSVG(phase, c, n.small, l.who, l.sex) : skySVG(phase, c, n.small);
   if (art !== drawnSky) { drawnSky = art; $('#sky').innerHTML = art; }
-  $('#sky').style.background = sky ? skyCSS(c) : '';
+  $('#sky').style.background = !sky ? '' : isScene(l) ? sceneCSS(c) : skyCSS(c);
   $('#mark').innerHTML = markSVG();
   const list = crew(), pick = view === 'calendar' && list.length > 1;
   $('#who').innerHTML = pick ? `<select id="who-pick" aria-label="Whose roster">${list.map(p => `<option value="${esc(p.id)}"${p.id === activePerson() ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
