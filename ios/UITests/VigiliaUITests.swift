@@ -87,7 +87,7 @@ final class VigiliaUITests: XCTestCase {
         // Not start(): the import covers the page, so its buttons can be out of reach by the time the test looks
         app.launchArguments = ["-fresh", "-js", "window.Vigilia.file(JSON.stringify(\(file)))"]; app.launch()
         XCTAssertTrue(sees("Which one is you?", 60)); XCTAssertFalse(button("Unlock").exists, "importing should be free"); sleep(1)
-        app.webViews.buttons["Alex"].firstMatch.tap(); sleep(1); shot("web-import"); app.webViews.buttons["Import"].firstMatch.tap()
+        app.webViews.switches["Alex"].firstMatch.tap(); sleep(1); shot("web-import"); app.webViews.buttons["Import"].firstMatch.tap()
         XCTAssertTrue(sees("Roster imported")); XCTAssertTrue(sees(": Night 2100-0700"), "the calendar should be Alex’s"); sleep(1); shot("web-imported")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup"); XCTAssertTrue(sees("Alex"), "should still be there after a restart"); XCTAssertTrue(sees("Annual Leave"))
     }

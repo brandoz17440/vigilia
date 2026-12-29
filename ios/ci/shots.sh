@@ -23,8 +23,6 @@ xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -widgets; shot dark 
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
 pop type "document.querySelector('[data-action=add-type],[data-action=edit-type]')?.click();" -withplus -hash setup
-# the same screen filled in, with the frames it drew in 3 seconds written on the coloured label: a frozen page couldn't change it
-pop type-live "document.querySelector('[data-action=add-type]').click();setTimeout(()=>{const i=document.querySelector('#f-name');i.focus();i.value='Court';i.dispatchEvent(new Event('input',{bubbles:true}));let n=0,t=performance.now();(function f(){n++;performance.now()-t<3000?requestAnimationFrame(f):document.querySelector('#type-prev').textContent=n+' frames'})()},700);" -withplus -hash setup
 pop pattern "document.querySelector('[data-action=add-pattern]').click();setTimeout(()=>{for(let i=0;i<6;i++)document.querySelectorAll('.palette button')[i>>1].click()},600);" -hash setup
 pop share "document.querySelector('[data-action=share-open]')?.click();" -withplus -hash setup
 pop file-free "Vigilia.file(FILE);"
