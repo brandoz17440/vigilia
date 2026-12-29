@@ -4,7 +4,7 @@ import UIKit
 import WidgetKit
 
 /// Test builds only; none of this is in the App Store build.
-/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster. `-lookjson <json>` sets a style. `-widgets` draws every widget.
+/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster, `-withpictures` with pictures on its notes. `-lookjson <json>` sets a style. `-widgets` draws every widget.
 /// `-withplus` pretends Vigilia Plus is bought. `-hash <screen>` opens a screen, `-js <code>` runs a script once it's open.
 enum TestSetup {
     static var plus: Bool { ProcessInfo.processInfo.arguments.contains("-withplus") }
@@ -16,9 +16,9 @@ enum TestSetup {
     }
     static func prepare() {
         let args = ProcessInfo.processInfo.arguments, d = UserDefaults.standard
-        if args.contains("-fresh") { SavedItems.shared.replaceAll([:]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear() }
+        if args.contains("-fresh") { SavedItems.shared.replaceAll([:]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear(); NotePictures.clear() }
         if let n = value("demo") {
-            var s = ["roster": demo(two: n == "two")]
+            var s = ["roster": demo(two: n == "two", pictures: args.contains("-withpictures"))]
             if let l = value("lookjson") { s["look"] = l }
             if let u = value("uijson") { s["ui"] = u }
             SavedItems.shared.replaceAll(s)
@@ -26,7 +26,7 @@ enum TestSetup {
         if args.contains("-withphoto") { _ = BackgroundPhoto.save(sky()) }
     }
     /// Invented people, and dates that follow today so the pictures always look current
-    static func demo(two: Bool) -> String {
+    static func demo(two: Bool, pictures: Bool = false) -> String {
         let cal = Roster.calendar, today = cal.startOfDay(for: .now)
         func key(_ n: Int) -> String { let c = cal.dateComponents([.year, .month, .day], from: cal.date(byAdding: .day, value: n, to: today)!); return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!) }
         func type(_ id: String, _ name: String, _ label: String, _ color: String, _ start: String, _ len: Any, off: Bool = false) -> [String: Any] { ["id": id, "name": name, "label": label, "color": color, "start": start, "len": len, "off": off, "leave": off, "rules": [[String: Any]]()] }
@@ -41,11 +41,12 @@ enum TestSetup {
             "notes": [key(3): "Swap with Sam, start 0800", key(8): "Dinner with Jordan"], "settings": ["weekStart": 1]
         ]
         if two { s["patterns"] = ["a": [["id": "p", "start": key(-41), "slots": cycle]], "j": [["id": "q", "start": key(-39), "slots": cycle]]]; s["overrides"] = ["a": mine, "j": theirs] }
+        if pictures { s["pics"] = [key(3): [sky(), sky(true)].compactMap(NotePictures.save), key(12): [sky(true)].compactMap(NotePictures.save)] }
         return String(data: try! JSONSerialization.data(withJSONObject: s), encoding: .utf8)!
     }
-    private static func sky() -> UIImage {
+    private static func sky(_ green: Bool = false) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 2600)).image { c in
-            let g = CGGradient(colorsSpace: nil, colors: [UIColor(hex: "#1b2654")!.cgColor, UIColor(hex: "#c4577a")!.cgColor, UIColor(hex: "#f6b26b")!.cgColor] as CFArray, locations: [0, 0.6, 1])!
+            let g = CGGradient(colorsSpace: nil, colors: (green ? ["#0e3b3f", "#3f8a78", "#e9e3b4"] : ["#1b2654", "#c4577a", "#f6b26b"]).map { UIColor(hex: $0)!.cgColor } as CFArray, locations: [0, 0.6, 1])!
             c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 2600), options: [])
         }
     }

@@ -95,6 +95,7 @@ function togetherNow() {
   return { label: `Off together in ${MONTH_FULL[ui.m]}`, title: `${n} day${n === 1 ? '' : 's'}`, detail: run ? `Next: ${fmtLong(numToKey(run.start))}` : 'None in the next 26 weeks' };
 }
 function heroFor(view) {
+  if (view === 'notes') { const k = noteKeys().filter(x => x >= todayKey()); return k.length ? { label: 'Notes', title: `${k.length} coming up`, detail: `Next: ${whenOn(keyToNum(k[0]), keyToNum(todayKey()))}, ${whenNote(k[0])}`.replace(/: (today|tomorrow), .*/, ': $1') } : { label: 'Notes', title: 'Nothing coming up', wide: true }; }
   if (view === 'setup') return { title: 'Setup', small: true };
   if (view === 'compare') return Native.plus && crew().length > 1 ? togetherNow() : { label: 'Compare', title: 'See when you’re both off', wide: true };
   return nowFor(activePerson());

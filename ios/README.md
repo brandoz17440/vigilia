@@ -4,7 +4,7 @@ A shift roster calendar. Free, with one purchase: Vigilia Plus.
 
 | Free | Vigilia Plus, A$0.99 once |
 | --- | --- |
-| Calendar, patterns, shift types, notes, leave list | Add other people and compare rosters |
+| Calendar, patterns, shift types, notes with pictures, leave list | Add other people and compare rosters |
 | Shift reminders | Compare leave |
 | Home Screen and Lock Screen widgets | Send a roster to someone, back up and restore |
 | Roster pictures: week, month, 3, 6 or 12 months | Themes, photo background, calendar styles, fonts, app icons |

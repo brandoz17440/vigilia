@@ -50,6 +50,45 @@ final class ShopTests: XCTestCase {
     }
 }
 
+/// Pictures on notes: kept small, put in backups, and cleared out only once nothing has used them for a week.
+final class NotePictureTests: XCTestCase {
+    override func setUp() { NotePictures.clear() }
+    override func tearDown() { NotePictures.clear() }
+    private func picture(_ w: CGFloat = 3000, _ h: CGFloat = 1200) -> UIImage {
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).image { c in UIColor.systemTeal.setFill(); c.fill(CGRect(x: 0, y: 0, width: w, height: h)) }
+    }
+    private func there(_ id: String) -> Bool { FileManager.default.fileExists(atPath: NotePictures.file(id).path) }
+
+    func testSavingMakesASmallerCopy() throws {
+        let id = try XCTUnwrap(NotePictures.save(picture()))
+        XCTAssertTrue(NotePictures.valid(id))
+        let kept = try XCTUnwrap(UIImage(contentsOfFile: NotePictures.file(id).path))
+        XCTAssertEqual(kept.size.width * kept.scale, 1600); XCTAssertEqual(kept.size.height * kept.scale, 640)
+    }
+    func testNamesCantReachOtherFiles() { for bad in ["../saved", "a/b", "ABCDEFGHIJ", "short", "", "aaaaaaaa.jpg"] { XCTAssertFalse(NotePictures.valid(bad), bad) } }
+
+    func testABackupCarriesItsPictures() throws {
+        let a = try XCTUnwrap(NotePictures.save(picture(400, 300))), b = try XCTUnwrap(NotePictures.save(picture(300, 400)))
+        let json = #"{"app":"vigilia","kind":"backup","version":1,"data":{"notes":{"2027-01-01":"Café “swap”"},"pics":{"2027-01-01":["\#(a)","\#(b)"]},"types":[{"len":null}]}}"#
+        let file = NotePictures.pack(json, [a, b, "../saved", "missingmissing"])
+        NotePictures.clear(); XCTAssertFalse(there(a))
+        let text = try XCTUnwrap(NotePictures.unpack(file))
+        XCTAssertTrue(there(a)); XCTAssertTrue(there(b)); XCTAssertFalse(text.contains("pictures"))
+        let was = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary, now = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? NSDictionary
+        XCTAssertEqual(was, now, "everything else in the backup should come back unchanged")
+    }
+    func testABackupWithoutPicturesIsUntouched() {
+        let json = #"{"app":"vigilia","data":{}}"#
+        XCTAssertEqual(String(data: NotePictures.pack(json, []), encoding: .utf8), json); XCTAssertEqual(NotePictures.unpack(Data(json.utf8)), json)
+    }
+    func testOnlyOldUnusedPicturesAreCleared() throws {
+        let used = try XCTUnwrap(NotePictures.save(picture(50, 50))), spare = try XCTUnwrap(NotePictures.save(picture(50, 50)))
+        NotePictures.keep([used]); XCTAssertTrue(there(spare), "Undo may still need it")
+        NotePictures.keep([used], now: .now.addingTimeInterval(8 * 86_400)); XCTAssertTrue(there(used)); XCTAssertFalse(there(spare))
+    }
+}
+
 /// Dates, shifts past midnight, and reminders.
 final class RosterTests: XCTestCase {
     private let r = Roster(from: "2026-12-27", who: "Alex", weekStart: 1, dark: false,

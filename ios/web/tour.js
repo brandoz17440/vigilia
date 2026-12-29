@@ -23,7 +23,7 @@ const TOUR = [
     <p>Swapped a shift or booked leave? Tap that day and pick what changed. The pattern carries on around it.</p>
     <p class="tourcount" role="status">${s.leave.size ? `<strong>${s.leave.size} day${s.leave.size === 1 ? '' : 's'} of leave.</strong> Tap one again to put the shift back` : '<strong>Try it:</strong> tap a day to put leave on it'}</p>
     ${tourGrid(s, true)}
-    <p class="muted">On your own calendar you can also add a note, or fill a whole block of leave at once.</p>` },
+    <p class="muted">On your own calendar you can also add a note, with pictures if they help, or fill a whole block of leave at once.</p>` },
   { title: 'Let your iPhone keep watch', body: () => `
     <div class="tournote" role="img" aria-label="A reminder that reads: Night at 2100, starts in 2 hours"><img src="icons/Night.png" alt=""><span><strong>Night at 2100</strong><span>Starts in 2 hours</span></span></div>
     <ul class="tourlist">

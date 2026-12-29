@@ -12,7 +12,7 @@ const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const DAY_MS = 86400000;
 const KEY_DATA = 'roster';
 const KEY_UI = 'ui';
-const VIEWS = ['calendar', 'compare', 'setup'];   // the three tabs; 'look' opens from Setup
+const VIEWS = ['calendar', 'notes', 'compare', 'setup'];   // the four tabs; 'look' opens from Setup
 const MAX_SLOTS = 120;
 const THEMES = [['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']];
 const MAX_RANGE = 366;
@@ -64,8 +64,9 @@ function labelOf(t) {
 
 /* ---------- State ---------- */
 function blankState() {
-  return { v: 1, people: [], types: [], patterns: {}, overrides: {}, notes: {}, settings: { weekStart: 1 } };
+  return { v: 1, people: [], types: [], patterns: {}, overrides: {}, notes: {}, pics: {}, settings: { weekStart: 1 } };
 }
+const isPic = id => typeof id === 'string' && /^[a-z0-9]{8,40}$/.test(id);   // a note's picture, by name
 // The web version had no leave setting: it went by the name
 const isLeave = t => typeof t.leave === 'boolean' ? t.leave : /^(annual|long service) leave$/i.test(String(t.name || '').trim());
 function normalise(raw) {
@@ -105,6 +106,12 @@ function normalise(raw) {
       if (isKey(k) && typeof d.notes[k] === 'string' && d.notes[k].trim()) s.notes[k] = d.notes[k].slice(0, 500);
     }
   }
+  if (d.pics && typeof d.pics === 'object') {
+    for (const k of Object.keys(d.pics)) {
+      const list = isKey(k) && Array.isArray(d.pics[k]) ? [...new Set(d.pics[k].filter(isPic))].slice(0, 4) : [];
+      if (list.length) s.pics[k] = list;
+    }
+  }
   if (d.settings && (d.settings.weekStart === 0 || d.settings.weekStart === 1)) s.settings.weekStart = d.settings.weekStart;
   if (d.settings && s.people.some(p => p.id === d.settings.me)) s.settings.me = d.settings.me;
   return s;
@@ -112,7 +119,7 @@ function normalise(raw) {
 
 let state = blankState();
 const now = new Date();
-const ui = { person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
+const ui = { person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
 let sheet = null;
 let noteEdit = null; // { mode: 'add' | 'edit', key, text, err, prefilled } while the note card is open
 
@@ -236,14 +243,15 @@ function loadUI() {
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
     if (u.home === 'simple') ui.home = 'simple';
     if (isKey(u.lastBackup)) ui.lastBackup = u.lastBackup;
-    if (typeof u.notesCollapsed === 'boolean') ui.notesCollapsed = u.notesCollapsed;
+    for (const k of ['noteNext', 'noteLine']) if (typeof u[k] === 'boolean') ui[k] = u[k];
+    if (u.noteStyle === 'line') ui.noteStyle = 'line';
     if (typeof u.leaveCollapsed === 'boolean') ui.leaveCollapsed = u.leaveCollapsed;
     if (u.remind && LEADS.some(([v]) => v === u.remind.lead)) ui.remind = { on: !!u.remind.on, lead: u.remind.lead };
   } catch (_) { /* start with the defaults */ }
 }
 function saveUI() {
   const { person, a, b, patPerson, theme, home, remind } = ui;
-  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, lastBackup: ui.lastBackup || null, notesCollapsed: !!ui.notesCollapsed, leaveCollapsed: !!ui.leaveCollapsed }));
+  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leaveCollapsed: !!ui.leaveCollapsed }));
 }
 // Every change goes through commit(): it remembers the state before the change so the toast's Undo can put it back.
 let lastSaved = null, undoSnap = null, toastTimer = null;
@@ -286,7 +294,11 @@ function init() {
   loadUI();
   loadLook();
   applyLook();
-  try { state = normalise(JSON.parse(Native.get(KEY_DATA) || 'null')); } catch (_) { state = blankState(); }
+  const kept = Native.get(KEY_DATA);
+  try {
+    state = normalise(JSON.parse(kept || 'null'));
+    if (kept) Native.send({ t: 'note-keep', ids: Object.values(state.pics).flat() });   // lets the app clear out pictures no note has used for a week
+  } catch (_) { state = blankState(); }
   lastSaved = JSON.stringify(state);
   render();
   sendRoster();
@@ -308,7 +320,7 @@ function render() {
     if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('.tabs nav').style.setProperty('--i', VIEWS.indexOf(tab));
-  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : viewCalendar();
+  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'notes' ? viewNotes() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : viewCalendar();
   renderTop();
 }
 function monthBar() {
@@ -364,7 +376,7 @@ function viewCalendar() {
     if (c.key === tk) cls.push('today');
     if (r.overridden) cls.push('ov');
     if (shared) cls.push('shared');
-    const note = state.notes[c.key];
+    const note = hasNote(c.key);
     const label = `${fmtLong(c.key)}: ${describe(r.val, c.key)}${r.overridden ? ', changed from pattern' : ''}${shared ? ', both off with ' + partnerName : ''}${note ? ', has a note' : ''}`;
     const st = t ? startFor(t, c.key) : '';
     const lab = t ? labelOf(t) : '';
@@ -377,7 +389,7 @@ function viewCalendar() {
       <button type="button" class="btn sm primary" data-action="add-pattern" data-pid="${esc(pid)}" ${state.types.length ? '' : 'disabled'}>Build pattern</button></div>`);
   }
   parts.push(daysOffCard(pid));
-  parts.push(notesPanel());
+  parts.push(calendarNotes());
   parts.push(leavePanel(pid));
   const legend = [];
   for (const t of state.types) {
@@ -388,38 +400,6 @@ function viewCalendar() {
   if (legend.length) parts.push(`<section class="card tight"><h3 class="h sm">${MONTH_FULL[ui.m]} totals</h3><ul class="legend">${legend.join('')}</ul></section>`);
   parts.push(`<p class="hint marklegend"><span>Tap a day to change its shift or add a note. Swipe the calendar to change month.</span><span class="item">${OV_MARK}Changed from pattern</span><span class="item">${NOTE_MARK}Has a note</span>${partner ? `<span class="item">${SHARED_MARK}Both off with ${esc(partnerName)}</span>` : ''}</p>`);
   return parts.join('');
-}
-// Upcoming notes panel: today onwards, any month. Past notes keep their calendar icon but leave this list.
-function noteCardHTML(ne) {
-  const isAdd = ne.mode === 'add';
-  const had = !isAdd && !!state.notes[ne.key];
-  const clash = isAdd && isKey(ne.key) && state.notes[ne.key];
-  return `<div class="nchead"><h2 class="h sm">${had ? 'Edit note' : 'Add note'}</h2>${isAdd ? '' : `<span>${fmtLong(ne.key)}</span>`}</div>
-    ${isAdd ? `<input class="input" type="date" id="ne-date" data-field="ne-date" aria-label="Date" min="${todayKey()}" value="${esc(ne.key || '')}">` : ''}
-    <textarea class="input" id="ne-text" data-field="ne-text" rows="3" maxlength="500" aria-label="Note" placeholder="e.g. Swap with Sam, start 0800">${esc(ne.text || '')}</textarea>
-    <small class="muted" id="ne-hint">${clash ? NOTE_CLASH : ''}</small>
-    <p class="err" id="ne-err" role="alert" style="margin:0"></p>
-    <div class="actions">${had ? '<button type="button" class="btn danger" data-action="note-del">Delete</button><span class="spacer"></span>' : ''}
-      <button type="button" class="btn" data-action="note-cancel">Cancel</button><button type="button" class="btn primary" data-action="note-save">Save</button></div>`;
-}
-const NOTE_CLASH = 'This date already has a note. Saving replaces it with the text above.';
-function notesPanel() {
-  const tk = todayKey();
-  const keys = Object.keys(state.notes).filter(k => k >= tk).sort();
-  const open = !ui.notesCollapsed;
-  const head = `<div class="sechead">
-      <button type="button" class="panelhead" data-action="notes-toggle" aria-expanded="${open}" aria-controls="notes-body">
-        <span class="h sm">Upcoming notes</span><span class="count">${keys.length}</span>
-        <span class="fold${open ? ' open' : ''}" aria-hidden="true">${ICON_DOWN}</span>
-      </button>
-      ${open ? '<button type="button" class="btn sm" data-action="note-add">Add note</button>' : ''}
-    </div>`;
-  if (!open) return `<section class="card tight">${head}</section>`;
-  const rows = keys.map(k => `<button type="button" class="noterow" data-action="note-edit" data-key="${k}" aria-label="${fmtLong(k)}: ${esc(state.notes[k])}. Edit note"><span class="nd">${k === tk ? 'Today' : fmtShort(k)}</span><span class="nt">${esc(state.notes[k])}</span><span class="pen" aria-hidden="true">${ICON_EDIT}</span></button>`).join('');
-  return `<section class="card tight">${head}<div class="panelbody" id="notes-panelbody">
-    <div id="notes-body" class="notes">${rows || '<p class="muted" style="margin:0">No upcoming notes.</p>'}</div>
-    <p class="hint">Tap a note to edit it. Notes leave this list once their day has passed and stay on the calendar day.</p>
-  </div></section>`;
 }
 // Upcoming leave: blocks of consecutive days on shift types that count as leave, for the selected person.
 // With Vigilia Plus each block is compared with every other person: days both on leave, and days they are otherwise off.
@@ -514,52 +494,6 @@ function leavePanel(pid) {
     ${rows ? `<p class="hint">${others.length ? `${esc(person.name)}’s leave, picked at the top of the calendar. Each block shows how the other rosters line up. ` : ''}Tap a block to jump to it.</p>` : ''}
   </div></section>`;
 }
-// The note card sits at the top of the screen, clear of the keyboard, so nothing on the page has to scroll.
-let noteCloseTimer = null;
-function openNote(ne) {
-  noteEdit = ne;
-  clearTimeout(noteCloseTimer);
-  const wrap = $('#noted');
-  $('#notecard').innerHTML = noteCardHTML(ne);
-  wrap.classList.remove('out');
-  wrap.hidden = false;
-  wrap.classList.add('in');
-  const ta = $('#ne-text');
-  // Focus inside the tap so the keyboard opens
-  try { ta.focus({ preventScroll: true }); } catch (_) { ta.focus(); }
-  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (_) { /* ignore */ }
-}
-function closeNote() {
-  noteEdit = null;
-  const wrap = $('#noted'), card = $('#notecard');
-  if (wrap.hidden) return;
-  if (card.contains(document.activeElement)) document.activeElement.blur();
-  wrap.classList.remove('in');
-  wrap.classList.add('out');
-  clearTimeout(noteCloseTimer);
-  noteCloseTimer = setTimeout(() => { wrap.hidden = true; wrap.classList.remove('out'); card.innerHTML = ''; }, reduceMotion() ? 0 : 170);
-}
-function finishNote(key, text) {
-  const had = !!state.notes[key];
-  setNote(key, text);
-  closeNote();
-  if (!text && !had) return;
-  commit(text ? 'Note saved' : 'Note removed');
-  if (sheet && (sheet.kind === 'day' || sheet.kind === 'cday')) renderSheet();
-  const row = document.querySelector(`.noterow[data-key="${key}"]`);
-  if (row && text && !reduceMotion()) { row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1500); }
-}
-function saveNoteEdit() {
-  const ne = noteEdit;
-  const text = String(ne.text || '').trim();
-  const fail = msg => { $('#ne-err').textContent = msg; };
-  if (ne.mode === 'add') {
-    if (!isKey(ne.key)) return fail('Pick a date.');
-    if (ne.key < todayKey()) return fail('Pick today or a later date. Tap a past day on the calendar to note it.');
-    if (!text) return fail('Type a note first.');
-  }
-  finishNote(ne.key, text);
-}
 // The person whose days off are matched on the Calendar: the other half of the Compare pair.
 function partnerFor(pid) {
   if (crew().length < 2) return null;
@@ -595,7 +529,7 @@ function compareBody() {
     if (!c.inMonth) cls.push('out');
     if (c.key === tk) cls.push('today');
     if (both) cls.push('both');
-    const note = state.notes[c.key];
+    const note = hasNote(c.key);
     const label = `${fmtLong(c.key)}. ${pa.name}: ${describe(ra.val, c.key)}. ${pb.name}: ${describe(rb.val, c.key)}.${both ? ' Both off.' : ''}${note ? ' Has a note.' : ''}`;
     return `<button type="button" class="${cls.join(' ')}" data-action="cday" data-key="${c.key}" aria-label="${esc(label)}"><span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}</span></span>${blockHTML(ra.val, 'sm')}${blockHTML(rb.val, 'sm')}</button>`;
   }).join('');
@@ -665,6 +599,7 @@ function viewSetup() {
       ${patternBlock}
     </section>
     ${remindCard()}
+    ${noteChoices()}
     <section class="card">
       <h2 class="h">Appearance</h2>
       ${homePicker()}${look.photo && Native.plus && Native.photo ? '<p class="hint">Your background photo takes the place of the sky.</p>' : isScene() ? '<p class="hint">Philosophical always shows its own scene.</p>' : ''}
@@ -762,10 +697,6 @@ function sheetDay(s) {
       ${s.err ? `<small class="err">${esc(s.err)}</small>` : ''}
     </div>
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="day-save">Save</button></div>`;
-}
-function noteRow(key) {
-  const n = state.notes[key];
-  return `<button type="button" class="daynote" data-action="note-edit" data-key="${key}">${NOTE_MARK}<span class="nt${n ? '' : ' muted'}">${n ? esc(n) : 'Add a note for this date'}</span><span class="pen" aria-hidden="true">${ICON_EDIT}</span></button>`;
 }
 function sheetCDay(s) {
   const [a, b] = comparePair();
@@ -920,10 +851,6 @@ function saveDay() {
   closeSheet();
   commit(end === s.key ? 'Day updated' : `${keyToNum(end) - keyToNum(s.key) + 1} days updated`);
 }
-function setNote(key, text) {
-  const t = String(text || '').trim().slice(0, 500);
-  if (t) state.notes[key] = t; else delete state.notes[key];
-}
 function openType(id) {
   const t = id ? typeById(id) : null;
   const used = new Set(state.types.map(x => x.color));
@@ -1076,7 +1003,7 @@ function goMonth(y, m) {
 }
 // Minimise or open a panel with a height glide; the chevron turns with it.
 function togglePanel(which) {
-  const key = which === 'notes' ? 'notesCollapsed' : 'leaveCollapsed';
+  const key = which + 'Collapsed';
   const set = collapsed => { ui[key] = collapsed; saveUI(); render(); };
   const body = document.getElementById(which + '-panelbody');
   const fold = document.querySelector(`[data-action="${which}-toggle"] .fold`);
@@ -1131,16 +1058,7 @@ document.addEventListener('click', e => {
     case 'add-pattern': openPattern(el.dataset.pid || activePerson(), null); break;
     case 'edit-pattern': openPattern(el.dataset.pid, el.dataset.sid); break;
     case 'leave-toggle': togglePanel('leave'); break;
-    case 'notes-toggle': togglePanel('notes'); break;
-    case 'note-add': {
-      const k = todayKey();
-      const existing = state.notes[k];
-      openNote({ mode: 'add', key: k, text: existing || '', prefilled: !!existing }); break;
-    }
-    case 'note-edit': openNote({ mode: 'edit', key: el.dataset.key, text: state.notes[el.dataset.key] || '' }); break;
-    case 'note-cancel': closeNote(); break;
-    case 'note-save': saveNoteEdit(); break;
-    case 'note-del': finishNote(noteEdit.key, ''); break;
+    case 'note-add': case 'note-edit': case 'note-cancel': case 'note-save': case 'note-del': case 'note-pic-add': case 'note-pic-show': case 'note-pic-del': case 'note-past': case 'note-style': case 'note-choice': noteAction(a, el); break;
     case 'tour': openTour(); break;
     case 'tour-next': case 'tour-back': case 'tour-add': case 'tour-fill': case 'tour-clear': case 'tour-day': case 'tour-end': tourAction(a, el); break;
     case 'plus': needPlus(el.dataset.why || 'compare'); break;
@@ -1197,18 +1115,7 @@ document.addEventListener('input', e => {
   if (e.target.id && e.target.id.startsWith('look-')) { lookInput(e.target, false); return; }
   const f = e.target.dataset && e.target.dataset.field;
   if (f === 'ne-text' && noteEdit) { noteEdit.text = e.target.value; noteEdit.prefilled = false; return; }
-  if (f === 'ne-date' && noteEdit) {
-    const v = e.target.value;
-    noteEdit.key = v;
-    const err = $('#ne-err'); if (err) err.textContent = '';
-    const existing = isKey(v) ? state.notes[v] : undefined;
-    const ta = $('#ne-text');
-    if (existing && (!String(noteEdit.text || '').trim() || noteEdit.prefilled)) { noteEdit.text = existing; noteEdit.prefilled = true; if (ta) ta.value = existing; }
-    else if (!existing && noteEdit.prefilled) { noteEdit.text = ''; noteEdit.prefilled = false; if (ta) ta.value = ''; }
-    const hint = $('#ne-hint');
-    if (hint) hint.textContent = existing ? NOTE_CLASH : '';
-    return;
-  }
+  if (f === 'ne-date' && noteEdit) { noteDateChanged(e.target.value); return; }
   if (!f || !sheet) return;
   const v = e.target.value;
   if (sheet.kind === 'type') {

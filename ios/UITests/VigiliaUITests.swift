@@ -81,6 +81,21 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(sees("Remind me before each shift")); shot("reminders")
     }
 
+    /// The Notes tab: finding a note, writing one, and putting a picture on it from the phone's photos
+    func test8NotesAndPictures() {
+        start("-fresh", "-demo", "one", "-withpictures"); shot("notes-calendar"); tab("Notes"); XCTAssertTrue(sees("Swap with Sam")); XCTAssertTrue(sees("Dinner with Jordan")); shot("notes-cards")
+        app.webViews.switches["Timeline"].firstMatch.tap(); sleep(1); shot("notes-timeline"); app.webViews.switches["Cards"].firstMatch.tap(); sleep(1)
+        button("Swap with Sam").tap(); XCTAssertTrue(button("Remove picture 2").waitForExistence(timeout: 10)); sleep(1); shot("notes-edit")
+        button("Open picture 1").tap(); sleep(3); shot("notes-picture")
+        let done = app.navigationBars.buttons["Done"].firstMatch, close = app.navigationBars.buttons.firstMatch; if done.waitForExistence(timeout: 6) { done.tap() } else { close.tap() }
+        tap("Cancel"); sleep(1); button("Dinner with Jordan").tap(); tap("Add pictures"); sleep(5); shot("notes-picker")
+        let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS[c] 'photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 40), "no photos to pick from"); photo.tap()
+        let add = app.buttons["Add"].firstMatch; if add.waitForExistence(timeout: 5) { add.tap() }
+        XCTAssertTrue(button("Remove picture 1").waitForExistence(timeout: 30), "the picture should be on the note"); sleep(1); shot("notes-picked"); button("Save").tap(); sleep(1)
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Notes"); XCTAssertTrue(button("Dinner with Jordan, picture").waitForExistence(timeout: 10), "the picture should still be there after a restart"); shot("notes-restart")
+    }
+
     /// First light to begin with, Simple when asked for, and it stays that way
     func test7SwitchingBetweenTheTwoLooks() {
         start("-fresh", "-demo", "one"); shot("first-light"); tab("Setup")

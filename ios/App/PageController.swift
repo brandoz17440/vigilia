@@ -1,3 +1,5 @@
+import PhotosUI
+import QuickLook
 import SafariServices
 import UIKit
 import UniformTypeIdentifiers
@@ -14,6 +16,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private var waitingFile: String?
     private var lightBar = false
     private let tick = UISelectionFeedbackGenerator()
+    private var showing: [Picture] = []                  // the note's pictures that are open full screen
     private var picked: ((Any?, String?) -> Void)?       // the page's question that a picker is answering
 
     override var preferredStatusBarStyle: UIStatusBarStyle { lightBar ? .lightContent : .darkContent }
@@ -86,14 +89,17 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
 
     func open(_ url: URL) {
         guard url.isFileURL else { return }
-        let text = Self.read(url) ?? ""
-        if ready { tell("window.Vigilia.file(t)", ["t": text]) } else { waitingFile = text }
+        Self.read(url) { text in if self.ready { self.tell("window.Vigilia.file(t)", ["t": text ?? ""]) } else { self.waitingFile = text ?? "" } }
     }
-    private static func read(_ url: URL) -> String? {
+    /// Reads away from the screen's own thread: a backup with pictures in it can be large
+    private static func read(_ url: URL, _ done: @escaping (String?) -> Void) {
         let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 5_000_000 else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
+        DispatchQueue.global(qos: .userInitiated).async {
+            var text: String?
+            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 400_000_000, let d = try? Data(contentsOf: url) { text = NotePictures.unpack(d) }
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            DispatchQueue.main.async { done(text) }
+        }
     }
 
     // MARK: links out
@@ -140,6 +146,16 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         case "image":
             guard let s = m["data"] as? String, let n = m["name"] as? String, let d = Data(base64Encoded: s) else { return reply(nil, "No picture") }
             share(n, d, reply)
+        case "backup":
+            guard let s = m["text"] as? String, let n = m["name"] as? String else { return reply(false, nil) }
+            let ids = m["ids"] as? [String] ?? []
+            DispatchQueue.global(qos: .userInitiated).async { let d = NotePictures.pack(s, ids); DispatchQueue.main.async { self.share(n, d, reply) } }
+        case "note-pick": pickNotePictures(m["max"] as? Int ?? 1, reply)
+        case "note-show": showNotePictures(m["ids"] as? [String] ?? [], m["i"] as? Int ?? 0); reply(true, nil)
+        case "note-keep":
+            let used = Set(m["ids"] as? [String] ?? [])
+            DispatchQueue.global(qos: .utility).async { NotePictures.keep(used) }
+            reply(true, nil)
         case "open": pickFile(reply)
         case "photo": pickPhoto(reply)
         case "photo-clear": BackgroundPhoto.clear(); reply(true, nil)
@@ -184,11 +200,35 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         p.presentationController?.delegate = self
         present(p, animated: true)
     }
+    private func pickNotePictures(_ most: Int, _ reply: @escaping (Any?, String?) -> Void) {
+        answer(nil)
+        picked = reply
+        // Apple's own picker again, so still no access to the library
+        var c = PHPickerConfiguration()
+        c.filter = .images
+        c.selectionLimit = max(1, min(4, most))
+        c.preferredAssetRepresentationMode = .compatible
+        let p = PHPickerViewController(configuration: c)
+        p.delegate = self
+        present(p, animated: true)
+    }
+    private func showNotePictures(_ ids: [String], _ index: Int) {
+        let there = ids.filter { NotePictures.valid($0) && FileManager.default.fileExists(atPath: NotePictures.file($0).path) }
+        guard !there.isEmpty else { return }
+        showing = there.enumerated().map { Picture(NotePictures.file($1), there.count == 1 ? "Picture" : "Picture \($0 + 1) of \(there.count)") }
+        let q = QLPreviewController()
+        q.dataSource = self
+        q.currentPreviewItemIndex = max(0, min(there.count - 1, index))
+        present(q, animated: true)
+    }
     fileprivate func answer(_ v: Any?) { let r = picked; picked = nil; r?(v, nil) }
 }
 
 extension PageController: UIDocumentPickerDelegate {
-    func documentPicker(_ p: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { answer(urls.first.map { Self.read($0) ?? "" }) }
+    func documentPicker(_ p: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let u = urls.first else { return answer(nil) }
+        Self.read(u) { self.answer($0 ?? "") }
+    }
     func documentPickerWasCancelled(_ p: UIDocumentPickerViewController) { answer(nil) }
 }
 extension PageController: UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate {
@@ -202,6 +242,31 @@ extension PageController: UIImagePickerControllerDelegate, UINavigationControlle
     }
     func imagePickerControllerDidCancel(_ p: UIImagePickerController) { p.dismiss(animated: true); answer(0) }
     func presentationControllerDidDismiss(_ c: UIPresentationController) { answer(0) }
+}
+
+extension PageController: PHPickerViewControllerDelegate, QLPreviewControllerDataSource {
+    func picker(_ p: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        p.dismiss(animated: true)
+        Task { @MainActor in
+            var ids: [String] = [], failed = 0
+            for r in results {   // one at a time: full-size photos take a lot of memory
+                if let id = await Self.keep(r.itemProvider) { ids.append(id) } else { failed += 1 }
+            }
+            answer(["ids": ids, "failed": failed] as [String: Any])
+        }
+    }
+    private static func keep(_ item: NSItemProvider) async -> String? {
+        guard item.canLoadObject(ofClass: UIImage.self) else { return nil }
+        return await withCheckedContinuation { c in
+            item.loadObject(ofClass: UIImage.self) { o, _ in autoreleasepool { c.resume(returning: (o as? UIImage).flatMap(NotePictures.save)) } }
+        }
+    }
+    func numberOfPreviewItems(in _: QLPreviewController) -> Int { showing.count }
+    func previewController(_: QLPreviewController, previewItemAt i: Int) -> QLPreviewItem { showing[i] }
+}
+private final class Picture: NSObject, QLPreviewItem {
+    let previewItemURL: URL?, previewItemTitle: String?
+    init(_ url: URL, _ title: String) { previewItemURL = url; previewItemTitle = title }
 }
 
 /// The content controller holds its handler strongly; this keeps the two from holding each other.

@@ -7,11 +7,7 @@ enum BackgroundPhoto {
     static var stamp: Int { FileManager.default.fileExists(atPath: file.path) ? UserDefaults.standard.integer(forKey: "photo") : 0 }
 
     static func save(_ image: UIImage) -> Int {
-        let most: CGFloat = 2000, k = min(1, most / max(image.size.width * image.scale, image.size.height * image.scale))
-        let size = CGSize(width: (image.size.width * image.scale * k).rounded(), height: (image.size.height * image.scale * k).rounded())
-        let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        let small = UIGraphicsImageRenderer(size: size, format: f).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        guard let d = small.jpegData(compressionQuality: 0.82), (try? d.write(to: file, options: .atomic)) != nil else { return -1 }
+        guard let d = image.smaller(most: 2000, quality: 0.82), (try? d.write(to: file, options: .atomic)) != nil else { return -1 }
         let now = Int(Date().timeIntervalSince1970)
         UserDefaults.standard.set(now, forKey: "photo")
         return now

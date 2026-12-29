@@ -8,7 +8,7 @@ function filesCard() {
       <h2 class="h">Share and back up</h2>
       <div class="rows">
         <button type="button" class="row" data-action="share-open">${Native.plus ? '' : LOCK}<span class="grow">Send a roster to someone<small>They can open it in Vigilia and compare.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
-        <button type="button" class="row" data-action="backup">${Native.plus ? '' : LOCK}<span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, shift types and notes in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
+        <button type="button" class="row" data-action="backup">${Native.plus ? '' : LOCK}<span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, shift types, notes and pictures in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="file-open"><span class="grow">Open a roster or backup<small>From Files, Messages or an email.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
       </div>
       <p class="hint">Your roster is also part of your iPhone’s own iCloud backup, if you have that switched on.</p>
@@ -17,7 +17,7 @@ function filesCard() {
 async function shareBackup() {
   const json = JSON.stringify({ app: 'vigilia', kind: 'backup', version: 1, exported: new Date().toISOString(), data: state });
   let ok = false;
-  try { ok = await Native.call({ t: 'file', name: `Vigilia backup ${todayKey()}.vigilia`, text: json }) === true; } catch (_) { /* nothing was shared */ }
+  try { ok = await Native.call({ t: 'backup', name: `Vigilia backup ${todayKey()}.vigilia`, text: json, ids: Object.values(state.pics).flat() }) === true; } catch (_) { /* nothing was shared */ }
   if (ok) { ui.lastBackup = todayKey(); saveUI(); render(); showToast('Backup shared', false); }
 }
 function openShare() {
@@ -81,11 +81,11 @@ function sheetIncoming(s) {
     types = state.types.map(t => `<span class="tchip">${blockHTML(t.id, 'sm')}${esc(t.name)}</span>`).join('');
     if (pid) strip = weekStrip(pid);
   } finally { state = real; }
-  const n = f.data.people.length, notes = Object.keys(f.data.notes).length;
+  const n = f.data.people.length, notes = new Set([...Object.keys(f.data.notes), ...Object.keys(f.data.pics)]).size, photos = Object.values(f.data.pics).flat().length;
   const changed = Object.values(f.data.overrides).reduce((sum, m) => sum + Object.keys(m).length, 0);
   const sub = f.when ? `Saved ${fmtLong(f.when)}` : '';
   const head = f.kind === 'roster' ? sheetHead(`${esc(f.data.people[0].name)}’s roster`, sub) : sheetHead(f.web ? 'Backup from the web version' : 'Vigilia backup', sub);
-  const facts = f.kind === 'roster' ? '' : `<p style="margin:0">${n} ${n === 1 ? 'person' : 'people'}, ${plural(f.data.types.length, 'shift type')}, ${plural(changed, 'changed day')}, ${plural(notes, 'note')}.</p>`;
+  const facts = f.kind === 'roster' ? '' : `<p style="margin:0">${n} ${n === 1 ? 'person' : 'people'}, ${plural(f.data.types.length, 'shift type')}, ${plural(changed, 'changed day')}, ${plural(notes, 'note')}${photos ? `, ${plural(photos, 'picture')}` : ''}.</p>`;
   const who = !f.web || n < 2 ? '' : `<div class="field"><span class="lbl">Which one is you?</span>
       <div class="chips" role="group" aria-label="Which one is you?">${f.data.people.map(p => `<button type="button" class="chip" data-action="in-me" data-id="${esc(p.id)}" aria-pressed="${p.id === pid}">${esc(p.name)}</button>`).join('')}</div>
       <small class="muted">Widgets and reminders follow this person.${Native.plus ? '' : ' Everyone else comes across too, and shows once you unlock Vigilia Plus.'}</small></div>`;
@@ -135,7 +135,7 @@ function incomingAdd() {
   commit(there ? `${name} updated` : `${name} added`);
   if (crew().length > 1) location.hash = 'compare';
 }
-const isBlank = () => !state.people.length && !state.types.length && !Object.keys(state.notes).length;
+const isBlank = () => !state.people.length && !state.types.length && !noteKeys().length;
 function incomingMe(id) {
   sheet.file.data.settings.me = id;
   renderSheet();

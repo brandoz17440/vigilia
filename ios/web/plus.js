@@ -77,7 +77,7 @@ function comparePreview() {
   if (!mine) { demo.people = [{ id: '_me', name: 'You' }]; demo.patterns = { _me: [{ id: 'p', start, slots: ['_d', '_d', '_n', '_n', 'off', 'off', 'off', 'off'] }] }; }
   demo.people = [demo.people.find(p => p.id === me), { id: '_sam', name: 'Sam' }];
   demo.patterns._sam = [{ id: 's', start, slots: ['off', 'off', '_d', '_d', '_d', '_n', '_n', 'off', 'off', 'off'] }];
-  demo.notes = {};
+  demo.notes = {}; demo.pics = {};
   let html = '';
   try { state = demo; Native.plus = true; ui.a = me; ui.b = '_sam'; html = compareBody(); }
   finally { state = real; Native.plus = plus; ui.a = a; ui.b = b; }

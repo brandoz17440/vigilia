@@ -26,7 +26,8 @@ YOUR ROSTER
 • Different start times on chosen days, such as a later start on Fridays
 • Change a single day, or a whole block of leave, without breaking the pattern
 • New roster coming? Add it with a start date and the old one hands over by itself
-• Notes on any date, and a list of your upcoming leave
+• Notes on any date, with pictures, in a tab of their own
+• A list of your upcoming leave
 
 ON YOUR IPHONE
 • Reminders before each shift, from 30 minutes to a day ahead
