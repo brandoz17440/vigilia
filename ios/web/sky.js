@@ -1,0 +1,153 @@
+'use strict';
+/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free; the choice is ui.home. */
+const HOMES = [['first', 'First light', 'A sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar']];
+const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * k)); };
+
+const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ---------- Time of day ---------- */
+// The Romans split the night, sunset to sunrise, into four watches. Vigilia keeps them at 1800, 2100, 0000 and 0300.
+const WATCHES = ['Evening', 'Midnight', 'Cockcrow', 'Morning'];
+const hourNow = (d = new Date()) => d.getHours() + d.getMinutes() / 60;
+const watchNow = (h = hourNow()) => h >= 21 ? 1 : h >= 18 ? 0 : h < 3 ? 2 : h < 6 ? 3 : -1;
+const phaseNow = (h = hourNow()) => h < 5 || h >= 19.5 ? 'night' : h < 7.5 ? 'dawn' : h < 17 ? 'day' : 'dusk';
+
+/* ---------- Colours ---------- */
+const SKIES = {   // top, where the words sit, horizon, far hills, near hills
+  dawn: ['#273a70', '#6f5a86', '#f3b98d', '#4b4a7c', '#2b3160'],
+  day: ['#1c4a86', '#356fa8', '#c9d3da', '#3d6590', '#27486f'],
+  dusk: ['#1d2457', '#74426f', '#f0a274', '#47386a', '#272a55'],
+  night: ['#060a1c', '#141d4a', '#43366f', '#1b2350', '#111838']
+};
+const TINTS = { evening: '#7d2f66', midnight: '#1b2a63', cockcrow: '#9c3f24', morning: '#0b6670', gum: '#35602c', ink: '' };
+function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark()) {
+  const tint = l.accent || TINTS[l.theme], grey = l.theme === 'ink' && !l.accent;
+  let c = SKIES[phase].map((v, i) => {
+    if (grey) { const y = rgb(v).reduce((s, n, j) => s + n * [0.3, 0.59, 0.11][j], 0); return hex([y, y, y]); }
+    return tint ? mix(v, tint, [0.66, 0.6, 0.2, 0.6, 0.62][i]) : v;
+  });
+  if (dark && phase !== 'night') c = c.map(v => mix(v, '#060a18', 0.3));
+  // White words have to read on the top two
+  for (const i of [0, 1]) for (let k = 0; k < 14 && contrast(c[i], '#ffffff') < 5; k++) c[i] = mix(c[i], '#000000', 0.07);
+  return c;
+}
+const skyCSS = c => `linear-gradient(${c[0]} 0%, ${c[1]} 70%, ${c[2]} 97%)`;
+const STARS = Array.from({ length: 34 }, (_, i) => { const a = Math.sin(i * 91.7) * 43758.5, b = Math.sin(i * 47.3) * 12543.1; return [(a - Math.floor(a)) * 402, (b - Math.floor(b)) * 190 + 6, 0.6 + (i % 4) * 0.25, 0.35 + (i % 5) * 0.12]; });
+// The sun crosses the right of the sky by day and the moon by night, clear of the words
+function skySVG(phase, c, small, h = hourNow()) {
+  const night = phase === 'night', from = night ? 19.5 : 5, span = night ? 9.5 : 14.5;
+  const k = Math.min(1, Math.max(0, ((h - from + 24) % 24) / span)), x = 298 + k * 44, y = 152 - Math.sin(k * Math.PI) * 26 + (phase === 'dawn' || phase === 'dusk' ? 14 : 0);
+  const orb = night ? `<g transform="translate(${x} ${y}) rotate(-35)"><path fill="#f6e6c0" d="M8.5 -20.300A22 22 0 1 0 8.5 20.300A18.8 18.8 0 1 1 8.5 -20.300z"/></g>`
+    : `<circle cx="${x}" cy="${y}" r="44" fill="#fff2d6" opacity=".18"/><circle cx="${x}" cy="${y}" r="24" fill="${phase === 'day' ? '#fff2d6' : '#ffe2b8'}"/>`;
+  return `<svg viewBox="0 0 402 300" preserveAspectRatio="xMidYMax slice">${night ? `<g fill="#fff">${STARS.map(s => `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${s[2]}" opacity="${s[3].toFixed(2)}"/>`).join('')}</g>` : ''}${small ? '' : orb}
+    <path fill="${c[3]}" d="M-60 252C60 224 128 242 206 230S352 206 462 230V300H-60z"/><path fill="${c[4]}" d="M-60 272C84 250 158 268 238 254S372 246 462 258V300H-60z"/></svg>`;
+}
+
+/* ---------- Emblem: the four watches round a moon, or a sun by day, as on the app icon ---------- */
+function markSVG(watch = watchNow()) {
+  const arc = i => { const p = a => `${(20 + 15.5 * Math.cos(a)).toFixed(2)} ${(20 + 15.5 * Math.sin(a)).toFixed(2)}`, s = -Math.PI / 2 + i * Math.PI / 2, g = 0.27; return `<path d="M${p(s + g)}A15.5 15.5 0 0 1 ${p(s + Math.PI / 2 - g)}"${i === watch ? ' class="lit"' : ''}/>`; };
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><g class="arcs">${[0, 1, 2, 3].map(arc).join('')}</g>${watch < 0 ? '<circle class="core" cx="20" cy="20" r="6"/>' : '<path class="core" transform="translate(19.3 20.7) rotate(-35)" d="M2.9 -6.900A7.5 7.5 0 1 0 2.9 6.900A6.4 6.4 0 1 1 2.9 -6.900z"/>'}</svg>`;
+}
+
+/* ---------- What you're on now ---------- */
+const clockNow = () => { const d = new Date(); return keyToNum(todayKey()) * 1440 + d.getHours() * 60 + d.getMinutes(); };
+const lasts = m => { m = Math.max(1, m); const h = Math.floor(m / 60), r = m % 60; return [h ? h + ' h' : '', r ? r + ' min' : ''].filter(Boolean).join(' '); };
+const shiftName = t => /^(day|night|afternoon|morning|evening|early|late|twilight)$/i.test(t.name.trim()) ? t.name.trim() + ' shift' : t.name;
+function workOn(pid, num) {   // the shift that starts on a date, in minutes, or null for a day off
+  const key = numToKey(num), v = resolve(pid, key).val, t = v && v !== 'off' ? typeById(v) : null;
+  if (!t || t.off) return null;
+  const st = startFor(t, key), from = st ? num * 1440 + +st.slice(0, 2) * 60 + +st.slice(3, 5) : null;
+  return { t, num, st, from, to: st && t.len ? from + Math.round(t.len * 60) : null };
+}
+const clock = m => fmtTime(`${String(Math.floor(m % 1440 / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+function whenOn(num, today) {
+  const k = numToKey(num), d = num - today;
+  return d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 7 ? DAY_FULL[keyDate(k).getUTCDay()] : fmtShort(k);
+}
+function nextWork(pid, now, today) {
+  for (let n = today; n < today + 400; n++) { const w = workOn(pid, n); if (w && (w.from === null ? n > today : w.from > now)) return w; }
+  return null;
+}
+function nowFor(pid) {
+  if (!pid) return { label: 'Welcome', title: 'Every shift, for years ahead', wide: true };
+  const name = personById(pid).name, who = s => pid === meId() ? s : `${name}: ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+  if (!hasPattern(pid)) return { label: 'Your roster', title: name, detail: 'No pattern yet' };
+  const now = clockNow(), today = keyToNum(todayKey()), next = nextWork(pid, now, today);
+  const then = next ? `Next: ${shiftName(next.t)}, ${whenOn(next.num, today)}${next.st ? ' ' + fmtTime(next.st) : ''}` : 'Nothing rostered after this';
+  for (const n of [today, today - 1]) {
+    const w = workOn(pid, n);
+    if (w && w.to && w.from <= now && now < w.to) return { label: who('On now'), title: shiftName(w.t), detail: `Until ${clock(w.to)}, ${lasts(w.to - now)} to go`, more: then };
+  }
+  const t = workOn(pid, today);
+  if (t && t.from !== null && t.from > now) return { label: who(`Starts in ${lasts(t.from - now)}`), title: shiftName(t.t), detail: `Today ${timeRange(t.st, t.t.len).replace('-', ' to ')}` };
+  if (t && !t.to) return { label: who('Today'), title: shiftName(t.t), detail: then };
+  if (t) return next ? { label: who('Done for today, next up'), title: shiftName(next.t), detail: `${whenOn(next.num, today).replace(/^./, c => c.toUpperCase())}${next.st ? ' ' + timeRange(next.st, next.t.len).replace('-', ' to ') : ''}` } : { label: who('Today'), title: 'Done for today', detail: then };
+  const v = resolve(pid, todayKey()).val, off = v && v !== 'off' ? typeById(v) : null;
+  return { label: who('Today'), title: off ? off.name : v === 'off' ? 'Day off' : 'Nothing set', detail: then };
+}
+function togetherNow() {
+  const [a, b] = comparePair(), run = sharedRuns(a, b, todayKey(), 182)[0];
+  const n = monthCells(ui.y, ui.m).filter(c => c.inMonth && isOff(resolve(a, c.key).val) && isOff(resolve(b, c.key).val)).length;
+  return { label: `Off together in ${MONTH_FULL[ui.m]}`, title: `${n} day${n === 1 ? '' : 's'}`, detail: run ? `Next: ${fmtLong(numToKey(run.start))}` : 'None in the next 26 weeks' };
+}
+function heroFor(view) {
+  if (view === 'setup') return { title: 'Setup', small: true };
+  if (view === 'compare') return Native.plus && crew().length > 1 ? togetherNow() : { label: 'Compare', title: 'See when you’re both off', wide: true };
+  return nowFor(activePerson());
+}
+
+/* ---------- Drawing it ---------- */
+let drawnNow = '', drawnSky = '', sentBar = '';
+const showsSky = () => ui.home === 'first' && !document.documentElement.classList.contains('has-photo');
+function renderTop() {
+  const view = currentView(), n = heroFor(view), root = document.documentElement, sky = showsSky();
+  root.dataset.home = sky ? 'first' : 'simple';
+  const html = `${n.label ? `<p class="nl">${esc(n.label)}</p>` : ''}<h2 class="nt${n.wide ? ' wide' : ''}">${esc(n.title)}</h2>${n.detail ? `<p class="nd">${esc(n.detail)}</p>` : ''}${n.more ? `<p class="nd">${esc(n.more)}</p>` : ''}`;
+  if (html !== drawnNow) { drawnNow = html; $('#now').innerHTML = html; $('#now').className = n.small ? 'small' : ''; }
+  const phase = phaseNow(), c = skyColours(phase), art = sky ? skySVG(phase, c, n.small) : '';
+  if (art !== drawnSky) { drawnSky = art; $('#sky').innerHTML = art; }
+  $('#sky').style.background = sky ? skyCSS(c) : '';
+  $('#mark').innerHTML = markSVG();
+  const list = crew(), pick = view === 'calendar' && list.length > 1;
+  $('#who').innerHTML = pick ? `<select id="who-pick" aria-label="Whose roster">${list.map(p => `<option value="${esc(p.id)}"${p.id === activePerson() ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
+  document.documentElement.style.setProperty('--hero', $('#hero').offsetHeight + 'px');
+  topBar();
+}
+// The bar at the very top is clear over the sky, and turns solid once the page has slid up under it
+function topBar() {
+  const y = Math.max(0, window.scrollY), hero = $('#hero'), sky = showsSky(), past = y > hero.offsetHeight - 26;
+  $('#now').style.opacity = sky ? Math.max(0, 1 - y / 150).toFixed(2) : '';
+  document.documentElement.classList.toggle('past', past);
+  const over = sky && !past, bar = { t: 'bar', light: over || isDark(), bg: sky && y < 8 ? skyColours()[0] : getComputedStyle(document.documentElement).getPropertyValue('--page').trim() }, key = JSON.stringify(bar);
+  if (key !== sentBar) { sentBar = key; Native.send(bar); }
+}
+window.addEventListener('scroll', topBar, { passive: true });
+document.addEventListener('change', e => { if (e.target.id !== 'who-pick') return; ui.person = e.target.value; saveUI(); render(); popGrid(); });
+setInterval(() => { if (!document.hidden && document.activeElement !== $('#who-pick')) renderTop(); }, 20000);
+
+/* ---------- Choosing between the two ---------- */
+function homePicker() {
+  const c = skyColours('day', PLAIN, false);
+  const mini = v => `<span class="mini ${v}" aria-hidden="true"><i class="mt"${v === 'first' ? ` style="background:${skyCSS(c)}"` : ''}><b></b><b></b>${v === 'first' ? '<u></u>' : ''}</i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('')}</i></span>`;
+  return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${ui.home === v}">${mini(v)}<span><strong>${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
+}
+function setHome(v) {
+  ui.home = v === 'simple' ? 'simple' : 'first'; saveUI(); Native.send({ t: 'tick' }); applyLook(); render();
+  const b = $(`[data-action="home"][data-v="${ui.home}"]`); if (b) b.focus({ preventScroll: true });
+}
+
+/* ---------- The next days off ---------- */
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+function daysOffCard(pid) {
+  if (!hasPattern(pid)) return '';
+  const today = keyToNum(todayKey()), off = n => isOff(resolve(pid, numToKey(n)).val), now = clockNow();
+  if (off(today)) return '';
+  let s = today + 1, shifts = 0;
+  while (s < today + 120 && !off(s)) { const w = workOn(pid, s); if (w) shifts++; s++; }
+  const t = workOn(pid, today); if (t && t.from !== null && t.from > now) shifts++;
+  if (s >= today + 120) return '';
+  let e = s; while (e < s + 90 && off(e + 1)) e++;
+  const n = e - s + 1, k = numToKey(s), day = x => DAY_FULL[keyDate(numToKey(x)).getUTCDay()];
+  return `<button type="button" class="card offcard" data-action="jump" data-key="${k}"><span class="od"><b>${+k.slice(8)}</b>${MON[+k.slice(5, 7) - 1]}</span>
+    <span class="ot"><strong>${COUNT[n] || n} day${n === 1 ? '' : 's'} off</strong><small>${n === 1 ? day(s) : n < 8 ? `${day(s)} to ${day(e)}` : `Until ${fmtShort(numToKey(e))}`}, ${shifts ? `after ${shifts} more shift${shifts === 1 ? '' : 's'}` : 'after this shift'}</small></span></button>`;
+}

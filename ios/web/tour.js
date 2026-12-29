@@ -29,7 +29,7 @@ const TOUR = [
     <ul class="tourlist">
       <li><strong>Reminders</strong><span>In Setup, turn on Shift reminders and pick how early.</span></li>
       <li><strong>Widgets</strong><span>Hold an empty spot on your Home Screen, tap Edit or the plus sign, then search for Vigilia.</span></li>
-      <li><strong>Pictures</strong><span>Tap Picture at the top to send someone your week, your month or your year.</span></li>
+      <li><strong>Pictures</strong><span>Tap the share button at the top to send someone your week, your month or your year.</span></li>
     </ul>
     <p class="muted">You can open this again from Setup, under About.</p>` }
 ];

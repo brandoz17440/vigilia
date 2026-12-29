@@ -112,7 +112,7 @@ function normalise(raw) {
 
 let state = blankState();
 const now = new Date();
-const ui = { person: null, a: null, b: null, patPerson: null, theme: 'auto', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
+const ui = { person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
 let sheet = null;
 let noteEdit = null; // { mode: 'add' | 'edit', key, text, err, prefilled } while the note card is open
 
@@ -234,6 +234,7 @@ function loadUI() {
     const u = JSON.parse(Native.get(KEY_UI) || '{}');
     for (const k of ['person', 'a', 'b', 'patPerson']) if (typeof u[k] === 'string') ui[k] = u[k];
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
+    if (u.home === 'simple') ui.home = 'simple';
     if (isKey(u.lastBackup)) ui.lastBackup = u.lastBackup;
     if (typeof u.notesCollapsed === 'boolean') ui.notesCollapsed = u.notesCollapsed;
     if (typeof u.leaveCollapsed === 'boolean') ui.leaveCollapsed = u.leaveCollapsed;
@@ -241,8 +242,8 @@ function loadUI() {
   } catch (_) { /* start with the defaults */ }
 }
 function saveUI() {
-  const { person, a, b, patPerson, theme, remind } = ui;
-  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, remind, lastBackup: ui.lastBackup || null, notesCollapsed: !!ui.notesCollapsed, leaveCollapsed: !!ui.leaveCollapsed }));
+  const { person, a, b, patPerson, theme, home, remind } = ui;
+  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, lastBackup: ui.lastBackup || null, notesCollapsed: !!ui.notesCollapsed, leaveCollapsed: !!ui.leaveCollapsed }));
 }
 // Every change goes through commit(): it remembers the state before the change so the toast's Undo can put it back.
 let lastSaved = null, undoSnap = null, toastTimer = null;
@@ -308,13 +309,15 @@ function render() {
   });
   $('.tabs nav').style.setProperty('--i', VIEWS.indexOf(tab));
   $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : viewCalendar();
+  renderTop();
 }
 function monthBar() {
+  const t = new Date();
   return `<div class="monthbar">
-    <button type="button" class="iconbtn" data-action="prev" aria-label="Previous month">${ICON_PREV}</button>
     <h2 class="month">${MONTH_FULL[ui.m]} <span>${ui.y}</span></h2>
+    ${ui.y === t.getFullYear() && ui.m === t.getMonth() ? '' : '<button type="button" class="btn sm" data-action="today">Today</button>'}
+    <button type="button" class="iconbtn" data-action="prev" aria-label="Previous month">${ICON_PREV}</button>
     <button type="button" class="iconbtn" data-action="next" aria-label="Next month">${ICON_NEXT}</button>
-    <button type="button" class="btn sm" data-action="today">Today</button>
   </div>`;
 }
 function setupProgress() {
@@ -334,7 +337,8 @@ function setupCard(sp) {
       <li class="${sp.patterns ? 'done' : ''}"><div><strong>Build a pattern</strong><span>The repeating cycle and the date it starts.</span></div>
         <button type="button" class="btn sm${sp.people && sp.types ? ' primary' : ''}" data-action="add-pattern" data-pid="${esc(activePerson() || '')}" ${sp.people && sp.types ? '' : 'disabled'}>Add pattern</button></li>
     </ol>
-  </section>`;
+  </section>
+  <section class="card"><h2 class="h">Pick a look</h2>${homePicker()}<p class="hint">You can change this in Setup whenever you like.</p></section>`;
 }
 function viewCalendar() {
   const parts = [];
@@ -343,8 +347,6 @@ function viewCalendar() {
   if (!state.people.length) return parts.join('');
   const pid = activePerson();
   const person = personById(pid);
-  if (crew().length > 1) parts.push(`<div class="chips" role="group" aria-label="Whose roster">${crew().map(p =>
-    `<button type="button" class="chip" data-action="pick-person" data-id="${esc(p.id)}" aria-pressed="${p.id === pid}">${esc(p.name)}</button>`).join('')}</div>`);
   parts.push(monthBar());
   const tk = todayKey();
   const counts = new Map();
@@ -365,7 +367,7 @@ function viewCalendar() {
     const note = state.notes[c.key];
     const label = `${fmtLong(c.key)}: ${describe(r.val, c.key)}${r.overridden ? ', changed from pattern' : ''}${shared ? ', both off with ' + partnerName : ''}${note ? ', has a note' : ''}`;
     const st = t ? startFor(t, c.key) : '';
-    const lab = t ? labelOf(t) : r.val === 'off' ? 'Off' : '';
+    const lab = t ? labelOf(t) : '';
     const style = t ? ` style="--c:${safeColor(t.color)};--t:${textOn(t.color)}"` : '';
     return `<button type="button" class="${cls.join(' ')}"${style} data-action="day" data-key="${c.key}" aria-label="${esc(label)}"><span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}${r.overridden ? OV_MARK : ''}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : shared ? SHARED_MARK : ''}</span></button>`;
   }).join('');
@@ -374,6 +376,7 @@ function viewCalendar() {
     parts.push(`<div class="card note"><span>No pattern set for ${esc(person.name)} yet.</span>
       <button type="button" class="btn sm primary" data-action="add-pattern" data-pid="${esc(pid)}" ${state.types.length ? '' : 'disabled'}>Build pattern</button></div>`);
   }
+  parts.push(daysOffCard(pid));
   parts.push(notesPanel());
   parts.push(leavePanel(pid));
   const legend = [];
@@ -585,11 +588,9 @@ function compareBody() {
   const pa = personById(a), pb = personById(b);
   const opt = sel => crew().map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   const tk = todayKey();
-  let monthShared = 0;
   const cells = monthCells(ui.y, ui.m).map(c => {
     const ra = resolve(a, c.key), rb = resolve(b, c.key);
     const both = isOff(ra.val) && isOff(rb.val);
-    if (both && c.inMonth) monthShared++;
     const cls = ['ccell'];
     if (!c.inMonth) cls.push('out');
     if (c.key === tk) cls.push('today');
@@ -613,9 +614,6 @@ function compareBody() {
     ${monthBar()}
     <div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>
     <ul class="legend"><li><span class="sw both"></span>Both off</li><li>${NOTE_MARK}Has a note</li><li class="muted">Leave types ticked as a day off count as off. Tap a day for details.</li></ul>
-    <section class="card tight">
-      <div class="stat"><b>${monthShared}</b><span>shared day${monthShared === 1 ? '' : 's'} off in ${MONTH_FULL[ui.m]}</span></div>
-    </section>
     <section class="card">
       <h3 class="h sm">Upcoming shared days off</h3>
       ${runRows ? `<div class="runs">${runRows}</div><p class="hint">Next 26 weeks. Tap a row to jump to that month.</p>`
@@ -669,6 +667,7 @@ function viewSetup() {
     ${remindCard()}
     <section class="card">
       <h2 class="h">Appearance</h2>
+      ${homePicker()}${look.photo && Native.plus && Native.photo ? '<p class="hint">Your background photo takes the place of the sky.</p>' : ''}
       <div class="sechead wrap"><span>Light or dark</span>
         <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) =>
           `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div>
@@ -1121,7 +1120,7 @@ document.addEventListener('click', e => {
     case 'today': { const t = new Date(); goMonth(t.getFullYear(), t.getMonth()); break; }
     case 'jump': { const k = el.dataset.key; window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); goMonth(+k.slice(0, 4), +k.slice(5, 7) - 1); break; }
     case 'undo': undo(); break;
-    case 'pick-person': ui.person = el.dataset.id; saveUI(); render(); popGrid(); break;
+    case 'home': setHome(el.dataset.v); break;
     case 'pick-pat-person': ui.patPerson = el.dataset.id; saveUI(); render(); break;
     case 'day': openDay(el.dataset.key); break;
     case 'cday': openSheet({ kind: 'cday', key: el.dataset.key }); break;

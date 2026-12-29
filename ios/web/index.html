@@ -10,25 +10,25 @@
 <body>
 <div id="photo"></div><div id="photo-dim"></div>
 <div class="app">
+  <div id="sky" aria-hidden="true"></div>
   <header class="top">
-    <h1 class="brand">Vigilia</h1>
-    <button type="button" class="btn sm" id="share-picture" data-action="picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8.5 7L12 3.5 15.5 7"/><path d="M7 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/></svg>Picture</button>
+    <h1 class="brand"><span id="mark"></span>Vigilia</h1>
+    <span id="who"></span>
+    <button type="button" class="roundbtn" id="share-picture" data-action="picture" aria-label="Picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8.5 7L12 3.5 15.5 7"/><path d="M7 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/></svg></button>
   </header>
+  <div id="hero"><div id="now"></div></div>
   <main id="main"></main>
 </div>
 <div class="tabs">
   <nav aria-label="Views">
     <a class="tab" href="#calendar" data-view="calendar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-      Calendar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar
     </a>
     <a class="tab" href="#compare" data-view="compare">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>
-      Compare
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="9" cy="12" r="5.5"/><circle class="f" cx="15" cy="12" r="5.5"/></svg>Compare
     </a>
     <a class="tab" href="#setup" data-view="setup">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-      Setup
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9.6M18.4 7H20M4 17h1.6M10.4 17H20"/><circle class="f" cx="16" cy="7" r="2.2"/><circle class="f" cx="8" cy="17" r="2.2"/></svg>Setup
     </a>
   </nav>
 </div>
@@ -46,6 +46,7 @@
 <script src="app.js"></script>
 <script src="plus.js"></script>
 <script src="look.js"></script>
+<script src="sky.js"></script>
 <script src="extras.js"></script>
 <script src="tour.js"></script>
 <script src="files.js"></script>

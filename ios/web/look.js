@@ -58,6 +58,8 @@ function applyLook() {
   const l = shownLook(), root = document.documentElement, p = palette(l);
   root.dataset.appTheme = isDark() ? 'dark' : 'light';
   for (const [k, v] of [['bg', p.bg], ['surface', p.surface], ['ink', p.ink], ['muted', p.muted], ['line', p.line], ['accent', p.accent], ['accent-ink', p.accentInk]]) root.style.setProperty('--' + k, v);
+  const lift = ui.home === 'first' && !isDark() && !(l.photo && Native.plus && Native.photo > 0);   // a white page with tinted cards under the sky
+  root.style.setProperty('--page', lift ? p.surface : p.bg); root.style.setProperty('--card', lift ? p.bg : p.surface);
   root.dataset.shape = l.shape; root.dataset.size = l.size; root.dataset.font = l.font;
   const photo = l.photo && Native.plus && Native.photo > 0;
   root.classList.toggle('has-photo', photo);
@@ -65,7 +67,6 @@ function applyLook() {
   el.style.backgroundImage = photo ? `url("photo.jpg?v=${Native.photo}")` : '';
   el.style.filter = photo && l.blur ? `blur(${l.blur}px)` : '';
   $('#photo-dim').style.opacity = photo ? l.dim / 100 : 0;
-  Native.send({ t: 'bar', light: isDark(), bg: p.bg });
 }
 function saveLook() { if (Native.plus) Native.set(KEY_LOOK, JSON.stringify(look)); }
 
@@ -106,9 +107,9 @@ function lookSample() {
   const cells = Array.from({ length: 14 }, (_, i) => {
     const k = numToKey(first - lead + i);
     const v = mine ? resolve(pid, k).val : null, t = mine ? (v && v !== 'off' ? typeById(v) : null) : null, d = mine ? null : demo[i % 10];
-    const c = t ? t.color : d ? d[1] : null, lab = t ? labelOf(t) : d ? d[0] : mine && v == null ? '' : 'Off';
+    const c = t ? t.color : d ? d[1] : null, lab = t ? labelOf(t) : d ? d[0] : '';
     const tm = t ? fmtTime(startFor(t, k)) : d ? d[2] : '';
-    return `<div class="cell ${c ? 'filled' : lab ? 'isoff' : 'empty'}${i === lead ? ' today' : ''}"${c ? ` style="--c:${safeColor(c)};--t:${textOn(c)}"` : ''}><span class="dtop"><span class="dnum">${+k.slice(8)}</span></span><span class="lab${c && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${tm}</span></div>`;
+    return `<div class="cell ${c ? 'filled' : mine && v == null ? 'empty' : 'isoff'}${i === lead ? ' today' : ''}"${c ? ` style="--c:${safeColor(c)};--t:${textOn(c)}"` : ''}><span class="dtop"><span class="dnum">${+k.slice(8)}</span></span><span class="lab${c && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${tm}</span></div>`;
   }).join('');
   return `<div class="grid sample" role="img" aria-label="Preview of your calendar">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>`;
 }

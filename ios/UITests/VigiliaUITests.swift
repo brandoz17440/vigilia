@@ -81,6 +81,16 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(sees("Remind me before each shift")); shot("reminders")
     }
 
+    /// First light to begin with, Simple when asked for, and it stays that way
+    func test7SwitchingBetweenTheTwoLooks() {
+        start("-fresh", "-demo", "one"); shot("first-light"); tab("Setup")
+        let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Simple")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10))
+        for _ in 0..<8 where !s.isHittable { app.swipeUp() }
+        s.tap(); sleep(1); shot("look-picker"); tab("Calendar"); shot("simple")
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); shot("simple-restart"); tab("Setup")
+        XCTAssertTrue(s.waitForExistence(timeout: 10)); XCTAssertEqual(s.value as? String, "1", "Simple should still be picked after a restart")
+    }
+
     /// A backup from the older web version: free to import, and it asks whose phone this is
     func test6ImportingFromTheWebVersion() {
         let file = ##"{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"v":1,"people":[{"id":"j","name":"Jordan"},{"id":"a","name":"Alex"}],"types":[{"id":"n","name":"Night","label":"N","color":"#6b42b8","start":"21:00","off":false,"len":10,"rules":[]},{"id":"l","name":"Annual Leave","label":"AL","color":"#1f8a52","start":"","off":false,"len":null,"rules":[]}],"patterns":{"a":[{"id":"p","start":"2026-12-01","slots":["n"]}],"j":[{"id":"q","start":"2026-12-01","slots":["off"]}]},"overrides":{},"notes":{},"settings":{"weekStart":1}}}"##
