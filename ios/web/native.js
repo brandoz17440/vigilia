@@ -8,7 +8,7 @@ const Native = (() => {
   const call = msg => handler ? handler.postMessage(msg) : Promise.reject(new Error('Not running in the app'));
   const send = msg => { call(msg).catch(() => {}); };
   return {
-    plus: boot.plus === true, price: boot.price || '', version: boot.version || '', photo: boot.photo || 0, icon: boot.icon || '', art: boot.art || '',
+    plus: boot.plus === true, price: boot.price || '', version: boot.version || '', photo: boot.photo || 0, icon: boot.icon || '', art: boot.art || '', tester: boot.tester === true,
     get: k => (typeof saved[k] === 'string' ? saved[k] : null),
     set(k, v) { if (saved[k] === v) return; saved[k] = v; send({ t: 'save', k, v }); },
     call, send

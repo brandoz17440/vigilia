@@ -58,6 +58,7 @@ function aboutCard() {
   return `<section class="card">
       <h2 class="h">About</h2>
       ${Native.plus ? `<p class="plusline">${TICK} Vigilia Plus is unlocked</p>` : lockedRow('compare', 'What’s in Vigilia Plus')}
+      ${Native.tester ? `<div class="sechead"><span class="grow" id="tester-lab"><strong>Vigilia Plus for testing</strong><small class="muted block">Only in this TestFlight build. Nothing is bought.</small></span><button type="button" class="switch" role="switch" aria-checked="${Native.plus}" aria-labelledby="tester-lab" data-action="tester"><span></span></button></div>` : ''}
       <div class="rows">
         <button type="button" class="row" data-action="tour"><span class="grow">See how Vigilia works</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="plus-restore"><span class="grow">Restore purchase</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>

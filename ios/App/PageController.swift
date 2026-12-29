@@ -49,7 +49,11 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         ready = false
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
-        let boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
+        var boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
+        boot["tester"] = false
+        #if TESTER
+        boot["tester"] = true
+        #endif
         let json = (try? JSONSerialization.data(withJSONObject: boot)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let u = web.configuration.userContentController
         u.removeAllUserScripts()
@@ -138,6 +142,9 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             reply(true, nil)
         case "price": Task { reply(await Shop.shared.price(), nil) }
         case "buy": Task { reply(await Shop.shared.buy(), nil) }
+        #if TESTER
+        case "tester": Task { await Shop.shared.pretend(m["on"] as? Bool ?? false); reply(Shop.shared.plus, nil) }
+        #endif
         case "restore": Task { reply(await Shop.shared.restore(), nil) }
         case "notify": Task { reply(await Reminders.allow(), nil) }
         case "settings":

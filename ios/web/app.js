@@ -1059,6 +1059,7 @@ document.addEventListener('click', e => {
     case 'edit-pattern': openPattern(el.dataset.pid, el.dataset.sid); break;
     case 'leave-toggle': togglePanel('leave'); break;
     case 'note-add': case 'note-edit': case 'note-cancel': case 'note-save': case 'note-del': case 'note-pic-add': case 'note-pic-show': case 'note-pic-del': case 'note-past': case 'note-style': case 'note-choice': noteAction(a, el); break;
+    case 'tester': Native.call({ t: 'tester', on: !Native.plus }).then(on => setPlus(on === true)).catch(() => {}); break;
     case 'tour': openTour(); break;
     case 'tour-next': case 'tour-back': case 'tour-add': case 'tour-fill': case 'tour-clear': case 'tour-day': case 'tour-end': tourAction(a, el); break;
     case 'plus': needPlus(el.dataset.why || 'compare'); break;

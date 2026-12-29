@@ -10,6 +10,14 @@ final class Shop {
     private var product: Product?
     private var watcher: Task<Void, Never>?
 
+    #if TESTER
+    /// Only in the builds made for testing in TestFlight (the "tester" box in vigilia-release.yml): opens and closes Vigilia Plus without the App Store.
+    func pretend(_ on: Bool) async {
+        UserDefaults.standard.set(on, forKey: "tester-plus")
+        await refresh()
+    }
+    #endif
+
     /// Start watching for purchases approved later, made on another device, or refunded.
     func start() {
         guard watcher == nil else { return }
@@ -24,6 +32,9 @@ final class Shop {
     func refresh() async {
         #if DEBUG
         if TestSetup.plus { if !plus { plus = true; changed?(true) }; return }
+        #endif
+        #if TESTER
+        if UserDefaults.standard.bool(forKey: "tester-plus") { if !plus { plus = true; changed?(true) }; return }
         #endif
         var owned = false
         for await result in Transaction.currentEntitlements {

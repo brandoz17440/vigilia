@@ -1,7 +1,7 @@
 # Builds the iPhone app, signs it and uploads it to App Store Connect, where it appears in TestFlight.
 # Run it by hand: Actions, "Vigilia, upload to Apple", Run workflow. ios/README.md lists the four secrets it needs.
 name: Vigilia, upload to Apple
-on: { workflow_dispatch: { inputs: { version: { description: 'Version number shown in the App Store', default: '1.0', required: true } } } }
+on: { workflow_dispatch: { inputs: { version: { description: 'Version number shown in the App Store', default: '1.0', required: true }, tester: { description: 'For TestFlight only: adds a switch that opens Vigilia Plus. Never attach this build to a version', type: boolean, default: false } } } }
 permissions: { contents: read }
 concurrency: { group: vigilia-upload }
 env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
@@ -33,10 +33,14 @@ jobs:
       - run: brew install xcodegen
       - run: cd ios && xcodegen generate
       - name: Archive
-        env: { VERSION: '${{ inputs.version }}' }
+        env: { VERSION: '${{ inputs.version }}', TESTER: '${{ inputs.tester }}' }
         run: |
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo "::error::Write the version as numbers and dots, such as 1.0"; exit 1; }
-          cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -configuration Release -destination 'generic/platform=iOS' -archivePath build/Vigilia.xcarchive MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive | grep -E "error|ARCHIVE"
+          FLAGS=(); [ "$TESTER" = true ] && FLAGS=(SWIFT_ACTIVE_COMPILATION_CONDITIONS=TESTER)
+          cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -configuration Release -destination 'generic/platform=iOS' -archivePath build/Vigilia.xcarchive MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO ${FLAGS[@]+"${FLAGS[@]}"} archive | grep -E "error|ARCHIVE"
+          strings build/Vigilia.xcarchive/Products/Applications/Vigilia.app/Vigilia | grep -q tester-plus && HAS=true || HAS=false
+          [ "$HAS" = "$TESTER" ] || { echo "::error::The testing switch is $HAS in this build, and should be $TESTER"; exit 1; }
+          echo "Testing switch in this build: $HAS"
           bash ci/sign.sh build/Vigilia.xcarchive
       - name: Sign
         run: |
