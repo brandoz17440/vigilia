@@ -2,12 +2,13 @@
 name: Vigilia, test
 on:
   push: { branches: [main], paths: ['ios/**', '.github/workflows/vigilia-test.yml'] }
-  workflow_dispatch:
+  workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26-intel, or macos-26 for Apple silicon', default: macos-26-intel } } }
 permissions: { contents: write }   # only to save the photographs
-concurrency: { group: vigilia-test, cancel-in-progress: true }
+concurrency: { group: "vigilia-test-${{ inputs.mac || 'macos-26-intel' }}", cancel-in-progress: true }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1, HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1, SUFFIX: "${{ inputs.mac == 'macos-26' && '-silicon' || '' }}" }   # added to the branch names, so two kinds of Mac can run side by side
 jobs:
   test:
-    runs-on: macos-26-intel   # the Apple silicon Macs can be hours away; these are free too
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}   # the Apple silicon Macs can be hours away; both kinds are free
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
@@ -34,9 +35,9 @@ jobs:
           for f in *.png; do case $f in store-*) ;; *) sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f";; esac; done
           git init -q -b ios-tests . && git config http.postBuffer 157286400 && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
-          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-tests && exit 0; sleep 10; done; exit 1
+          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-tests$SUFFIX && exit 0; sleep 10; done; exit 1
   photographs:   # on a Mac of its own, so a slow one can't cost both
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
@@ -51,8 +52,11 @@ jobs:
       - name: Photograph it
         timeout-minutes: 55
         run: |
-          xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
-          bash ios/ci/shots.sh "$DEV" ios/build/dd/Build/Products/Debug-iphonesimulator/Vigilia.app
+          set -o pipefail; xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
+          # Saves what there is every six minutes, so a Mac that freezes still leaves something to look at
+          ( while sleep 360; do rm -rf /tmp/part; mkdir /tmp/part; cp /tmp/vigilia/*.png /tmp/vigilia/*.txt /tmp/part/ 2>/dev/null; cd /tmp/part && uptime > load.txt && for f in *.png; do sips -s format jpeg -s formatOptions 70 -Z 1400 "$f" --out "${f%.png}.jpg" >/dev/null 2>&1; rm -f "$f"; done
+            git init -q -b p . && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "So far, from ${GITHUB_SHA::7}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" p:refs/heads/ios-shots-so-far$SUFFIX; done ) & KEEP=$!; trap 'kill $KEEP' EXIT
+          bash ios/ci/shots.sh "$DEV" ios/build/dd/Build/Products/Debug-iphonesimulator/Vigilia.app 2>&1 | tee /tmp/vigilia/shots.txt
       - name: Archive the App Store build
         if: always()
         run: |
@@ -67,4 +71,4 @@ jobs:
           for f in *.png; do case $f in store-*) ;; *) sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f";; esac; done
           git init -q -b ios-shots . && git config http.postBuffer 157286400 && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
-          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-shots && exit 0; sleep 10; done; exit 1
+          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-shots$SUFFIX && exit 0; sleep 10; done; exit 1

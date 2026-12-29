@@ -13,6 +13,11 @@ at() { T=$1; xcrun simctl status_bar "$DEV" override --time "$((10#${1:0:2})):${
 at 0941; shot store-1-calendar 6 -fresh -demo one -at $T
 at 1808; shot store-2-compare 6 -fresh -demo two -withplus -hash compare -at $T
 at 0941; shot store-3-notes 8 -fresh -demo one -withpictures -hash notes -at $T
+shot store-4-widgets 5 -fresh -widgets
+# the app draws the widgets' skies itself, then the sheet shows them
+shot x 14 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"paramedic","sex":"f"}'; shot widgets-figure 5 -widgets -lettering sage
+shot widgets-simple 5 -fresh -widgets -plain
+xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -fresh -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
 at 0620; shot store-5-figure 6 -fresh -demo one -withplus -at $T -lookjson '{"theme":"philosophical"}'
 at 0941; shot store-6-look 6 -fresh -demo two -withplus -hash look -at $T -lookjson '{"theme":"evening","shape":"round"}'
 at 0941; shot store-7-picture 9 -fresh -demo one -at $T -js "0;document.getElementById('share-picture').click();"
@@ -29,11 +34,6 @@ shot notes 6 -fresh -demo two -withplus -withpictures -hash notes
 shot notes-line-dark 6 -fresh -demo one -withpictures -hash notes -uijson '{"theme":"dark","noteStyle":"line"}'
 shot notes-home 8 -fresh -demo one -withpictures -uijson '{"noteLine":true}' -js "0;document.querySelector('.nextnote').scrollIntoView({block:'center'});"
 shot simple-two 6 -fresh -demo two -withplus -uijson '{"home":"simple"}'
-shot store-4-widgets 5 -fresh -widgets
-# the app draws the widgets' skies itself, then the sheet shows them
-shot x 14 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"paramedic","sex":"f"}'; shot widgets-figure 5 -widgets -lettering sage
-shot widgets-simple 5 -fresh -widgets -plain
-xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -fresh -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
 # every popup, to see that its buttons are there
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
