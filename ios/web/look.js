@@ -71,6 +71,7 @@ function applyLook() {
   el.style.backgroundImage = photo ? `url("photo.jpg?v=${Native.photo}")` : '';
   el.style.filter = photo && l.blur ? `blur(${l.blur}px)` : '';
   $('#photo-dim').style.opacity = photo ? l.dim / 100 : 0;
+  sendRoster();   // the widgets wear the same look
 }
 function saveLook() { if (Native.plus) Native.set(KEY_LOOK, JSON.stringify(look)); }
 

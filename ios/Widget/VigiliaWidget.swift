@@ -7,12 +7,15 @@ struct Schedule: TimelineProvider {
         let r = Roster.load()
         completion(Moment(date: .now, roster: context.isPreview && r?.who.isEmpty != false ? .example : r))
     }
-    /// Redraws at each midnight, and whenever a shift starts or ends.
+    /// Redraws at each midnight, when the sky changes, and whenever a shift starts or ends. Three days at a time.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
         let r = Roster.load(), now = Date.now, cal = Roster.calendar, midnight = cal.startOfDay(for: now)
         var times: Set<Date> = [now]
-        for n in 1...7 { if let d = cal.date(byAdding: .day, value: n, to: midnight) { times.insert(d) } }
-        let horizon = cal.date(byAdding: .day, value: 7, to: now) ?? now
+        let horizon = cal.date(byAdding: .day, value: 3, to: now) ?? now
+        for n in 0...3 {
+            guard let d = cal.date(byAdding: .day, value: n, to: midnight) else { continue }
+            for t in [d] + SkyArt.changes(on: d) where t > now && t < horizon { times.insert(t) }
+        }
         if let r {
             for s in [r.current(at: now)].compactMap({ $0 }) + r.upcoming(after: now, limit: 8) {
                 for t in [s.start, s.end].compactMap({ $0 }) where t > now && t < horizon { times.insert(t) }
@@ -32,7 +35,7 @@ struct RosterWidget: Widget {
     private struct Entry: View {
         @Environment(\.widgetFamily) private var family
         let entry: Moment
-        var body: some View { RosterView(entry: entry, family: family).containerBackground(.background, for: .widget) }
+        var body: some View { RosterView(entry: entry, family: family).containerBackground(for: .widget) { Backdrop(entry: entry, family: family) } }
     }
 }
 

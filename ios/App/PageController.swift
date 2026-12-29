@@ -1,4 +1,3 @@
-import QuickLook
 import SafariServices
 import UIKit
 import UniformTypeIdentifiers
@@ -16,7 +15,6 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private var lightBar = false
     private let tick = UISelectionFeedbackGenerator()
     private var notePicker: NotePicker?
-    private var showing: [Picture] = []                  // the note's pictures that are open full screen
     private var picked: ((Any?, String?) -> Void)?       // the page's question that a picker is answering
 
     override var preferredStatusBarStyle: UIStatusBarStyle { lightBar ? .lightContent : .darkContent }
@@ -51,10 +49,13 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         ready = false
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
-        let boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? ""]
+        let boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
         let json = (try? JSONSerialization.data(withJSONObject: boot)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let u = web.configuration.userContentController
         u.removeAllUserScripts()
+        #if DEBUG
+        if let c = TestSetup.clock { u.addUserScript(WKUserScript(source: c, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
+        #endif
         u.addUserScript(WKUserScript(source: "window.__boot=\(json);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         var home = Self.home
         #if DEBUG
@@ -124,6 +125,11 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             if let k = m["k"] as? String, let v = m["v"] as? String { SavedItems.shared.set(k, v) }
             reply(true, nil)
         case "roster": takeRoster(m); reply(true, nil)
+        case "art":
+            guard let k = m["key"] as? String, let p = m["pics"] as? [String: String] else { return reply(false, nil) }
+            let saved = SkyArt.save(p, key: k)
+            if saved { WidgetCenter.shared.reloadAllTimelines() }
+            reply(saved, nil)
         case "tick": tick.selectionChanged(); reply(true, nil)
         case "bar":
             lightBar = m["light"] as? Bool ?? false
@@ -210,11 +216,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private func showNotePictures(_ ids: [String], _ index: Int) {
         let there = ids.filter { NotePictures.valid($0) && FileManager.default.fileExists(atPath: NotePictures.file($0).path) }
         guard !there.isEmpty else { return }
-        showing = there.enumerated().map { Picture(NotePictures.file($1), there.count == 1 ? "Picture" : "Picture \($0 + 1) of \(there.count)") }
-        let q = QLPreviewController()
-        q.dataSource = self
-        q.currentPreviewItemIndex = max(0, min(there.count - 1, index))
-        present(q, animated: true)
+        present(PictureViewer(there.map(NotePictures.file), at: index), animated: true)
     }
     fileprivate func answer(_ v: Any?) { let r = picked; picked = nil; r?(v, nil) }
 }
@@ -237,15 +239,6 @@ extension PageController: UIImagePickerControllerDelegate, UINavigationControlle
     }
     func imagePickerControllerDidCancel(_ p: UIImagePickerController) { p.dismiss(animated: true); answer(0) }
     func presentationControllerDidDismiss(_ c: UIPresentationController) { answer(0) }
-}
-
-extension PageController: QLPreviewControllerDataSource {
-    func numberOfPreviewItems(in _: QLPreviewController) -> Int { showing.count }
-    func previewController(_: QLPreviewController, previewItemAt i: Int) -> QLPreviewItem { showing[i] }
-}
-private final class Picture: NSObject, QLPreviewItem {
-    let previewItemURL: URL?, previewItemTitle: String?
-    init(_ url: URL, _ title: String) { previewItemURL = url; previewItemTitle = title }
 }
 
 /// The content controller holds its handler strongly; this keeps the two from holding each other.

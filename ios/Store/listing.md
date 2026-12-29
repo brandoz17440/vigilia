@@ -9,9 +9,9 @@ Vigilia: Shift Roster
 Rotating shifts and days off
 
 **Promotional text** (170 at most)
-Build your pattern once and see every shift for years. Get reminded before each one, put your week on the Home Screen, and send your roster as a clean picture.
+Set your pattern once and see every shift for years, under a sky that follows your day. Notes with pictures, reminders, widgets, and a clean picture to send anyone.
 
-**Header** `creative/header.png` and **Search Results** `creative/search.png`, both drawn by `../ci/header.py`. **Screenshots** `screenshots/1.png` to `6.png`, in that order.
+**Header** `creative/header.png` and **Search Results** `creative/search.png`, both drawn by `../ci/header.py`. **Screenshots** `screenshots/1.png` to `8.png`, in that order.
 
 **Keywords** (100 bytes at most)
 calendar,rota,fifo,nurse,police,ambulance,night,work,schedule,pattern,swing,leave,planner,rotation
@@ -29,6 +29,10 @@ YOUR ROSTER
 • Notes on any date, with pictures, in a tab of their own
 • A list of your upcoming leave
 
+A LOOK THAT KEEPS THE HOURS
+• First light: a sky that moves from dawn to day, dusk and night, with your shift on it
+• Simple: the same calendar without the sky
+
 ON YOUR IPHONE
 • Reminders before each shift, from 30 minutes to a day ahead
 • Widgets for the Home Screen and Lock Screen: today, the week, or the whole month
@@ -40,6 +44,7 @@ One payment, no subscription.
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
 • Themes, your own photo, calendar styles, fonts and app icons
+• Philosophical: a figure on a mountain above the fog, from a nurse to a free spirit, eight to choose from
 
 No account, no ads, and nothing leaves your phone unless you share it.
 

@@ -46,12 +46,12 @@ function rosterFeed() {
     }
     days.push(index.get(id));
   }
-  return { from: numToKey(from), who: pid ? personById(pid).name : '', weekStart: state.settings.weekStart, dark, kinds, days };
+  return { from: numToKey(from), who: pid ? personById(pid).name : '', weekStart: state.settings.weekStart, dark, kinds, days, plain: plainWidgets(), font: isScene(keptLook()) && keptLook().font === 'signal' ? 'sage' : keptLook().font };
 }
 let feedTimer = null;
 function sendRoster() {
   clearTimeout(feedTimer);
-  feedTimer = setTimeout(() => Native.send({ t: 'roster', json: JSON.stringify(rosterFeed()), on: ui.remind.on, lead: ui.remind.lead }), 250);
+  feedTimer = setTimeout(() => { Native.send({ t: 'roster', json: JSON.stringify(rosterFeed()), on: ui.remind.on, lead: ui.remind.lead }); sendArt(); }, 250);
 }
 
 function aboutCard() {

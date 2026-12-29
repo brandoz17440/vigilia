@@ -12,6 +12,8 @@ struct Roster: Codable, Equatable {
     var dark: Bool
     var kinds: [Kind]
     var days: [Int]          // an index into kinds, or -1 for no roster
+    var plain: Bool? = nil   // the Simple look: no sky
+    var font: String? = nil  // the lettering picked in Customise
 
     static let group = "group.io.github.brandoz17440.vigilia"
     static var file: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("roster.json") }
@@ -67,6 +69,11 @@ extension Roster.Kind {
         guard minutes > 0, let h = Int(start.prefix(2)), let m = Int(start.suffix(2)) else { return s }
         let e = (h * 60 + m + minutes) % 1440
         return s + "–" + String(format: "%02d%02d", e / 60, e % 60)
+    }
+    /// "Day shift" for the everyday names, and any other name as it was typed
+    var shiftName: String {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        return ["day", "night", "afternoon", "morning", "evening", "early", "late", "twilight"].contains(n.lowercased()) ? n + " shift" : n
     }
     var starts: String { start.replacingOccurrences(of: ":", with: "") }
 }

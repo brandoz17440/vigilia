@@ -87,7 +87,7 @@ final class VigiliaUITests: XCTestCase {
         app.webViews.switches["Timeline"].firstMatch.tap(); sleep(1); shot("notes-timeline"); app.webViews.switches["Cards"].firstMatch.tap(); sleep(1)
         button("Swap with Sam").tap(); XCTAssertTrue(button("Remove picture 2").waitForExistence(timeout: 10)); sleep(1); shot("notes-edit")
         button("Open picture 1").tap(); sleep(3); shot("notes-picture")
-        let done = app.navigationBars.buttons["Done"].firstMatch, close = app.navigationBars.buttons.firstMatch; if done.waitForExistence(timeout: 6) { done.tap() } else { close.tap() }
+        XCTAssertTrue(app.images["Picture 1"].exists, "the picture should be on screen"); app.swipeLeft(); sleep(1); XCTAssertTrue(app.staticTexts["2 of 2"].waitForExistence(timeout: 8)); app.buttons["Close picture"].tap(); sleep(1)
         tap("Cancel"); sleep(1); button("Dinner with Jordan").tap(); tap("Add pictures"); sleep(5); shot("notes-picker")
         let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS[c] 'photo'")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 40), "no photos to pick from"); photo.tap()

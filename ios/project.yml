@@ -36,6 +36,7 @@ targets:
       path: build/App-Info.plist
       properties:
         CFBundleDisplayName: Vigilia
+        UIAppFonts: [BarlowCondensed-Bold.ttf, BarlowCondensed-SemiBold.ttf]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
@@ -79,6 +80,7 @@ targets:
       path: build/Widget-Info.plist
       properties:
         CFBundleDisplayName: Vigilia
+        UIAppFonts: [BarlowCondensed-Bold.ttf, BarlowCondensed-SemiBold.ttf]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }

@@ -7,12 +7,16 @@ xcrun simctl uninstall "$DEV" $ID; xcrun simctl install "$DEV" "$APP" || exit 1
 FILE='{"app":"vigilia","kind":"roster","version":1,"exported":"2027-01-02T00:00:00Z","person":"Riley","types":[{"id":"x","name":"Day","label":"D","color":"#2563c9","start":"06:00","len":12}],"patterns":[{"start":"2026-12-01","slots":["x","x","x","x","off","off","off","off"]}],"overrides":{}}'
 shot() { local n=$1 s=$2; shift 2; xcrun simctl terminate "$DEV" $ID 2>/dev/null; xcrun simctl launch "$DEV" $ID "$@" >/dev/null || exit 1; sleep "$s"; xcrun simctl io "$DEV" screenshot --type=png "$OUT/$n.png" 2>/dev/null; }
 shot warm 12 -fresh
-shot store-1-calendar 6 -fresh -demo one
-shot store-2-compare 6 -fresh -demo two -withplus -hash compare
-shot store-3-picture 9 -fresh -demo one -js "0;document.getElementById('share-picture').click();"
-shot store-4-leave 9 -fresh -demo two -withplus -js "0;document.querySelector('.leaves').closest('.card').scrollIntoView({block:'start'});window.scrollBy(0,-130);"
-shot store-5-look 6 -fresh -demo two -withplus -hash look -lookjson '{"theme":"evening","shape":"round"}'
-shot store-6-photo 6 -fresh -demo two -withplus -withphoto -lookjson '{"theme":"midnight","photo":true,"blur":3,"dim":35,"shape":"round"}' -uijson '{"theme":"dark"}'
+# at HHMM: the status bar and the app's own sky both show this time
+at() { T=$1; xcrun simctl status_bar "$DEV" override --time "$((10#${1:0:2})):${1:2:2}"; }
+at 0941; shot store-1-calendar 6 -fresh -demo one -at $T
+at 1808; shot store-2-compare 6 -fresh -demo two -withplus -hash compare -at $T
+at 0941; shot store-3-notes 8 -fresh -demo one -withpictures -hash notes -at $T
+at 0620; shot store-5-figure 6 -fresh -demo one -withplus -at $T -lookjson '{"theme":"philosophical"}'
+at 0941; shot store-6-look 6 -fresh -demo two -withplus -hash look -at $T -lookjson '{"theme":"evening","shape":"round"}'
+at 0941; shot store-7-picture 9 -fresh -demo one -at $T -js "0;document.getElementById('share-picture').click();"
+at 2240; shot store-8-leave 9 -fresh -demo two -withplus -at $T -uijson '{"theme":"dark","noteNext":false}' -js "0;document.querySelector('.leaves').closest('.card').scrollIntoView({block:'start'});window.scrollBy(0,-290);"
+at 0941; shot photo 6 -fresh -demo two -withplus -withphoto -lookjson '{"theme":"midnight","photo":true,"blur":3,"dim":35,"shape":"round"}' -uijson '{"theme":"dark"}'
 shot look-minimal 6 -fresh -demo two -withplus -lookjson '{"theme":"gum","shape":"minimal","font":"rounded"}'
 shot look-serif 6 -fresh -demo two -withplus -lookjson '{"theme":"cockcrow","font":"serif","size":"tall"}'
 shot look-mono 6 -fresh -demo two -withplus -lookjson '{"theme":"ink","font":"mono","shape":"square","size":"compact"}' -uijson '{"theme":"dark"}'
@@ -24,8 +28,11 @@ shot notes 6 -fresh -demo two -withplus -withpictures -hash notes
 shot notes-line-dark 6 -fresh -demo one -withpictures -hash notes -uijson '{"theme":"dark","noteStyle":"line"}'
 shot notes-home 8 -fresh -demo one -withpictures -uijson '{"noteLine":true}' -js "0;document.querySelector('.nextnote').scrollIntoView({block:'center'});"
 shot simple-two 6 -fresh -demo two -withplus -uijson '{"home":"simple"}'
-shot widgets 5 -widgets
-xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
+shot store-4-widgets 5 -fresh -widgets
+# the app draws the widgets' skies itself, then the sheet shows them
+shot x 14 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"paramedic","sex":"f"}'; shot widgets-figure 5 -widgets -lettering sage
+shot widgets-simple 5 -fresh -widgets -plain
+xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -fresh -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
 # every popup, to see that its buttons are there
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
