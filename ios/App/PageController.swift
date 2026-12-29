@@ -1,4 +1,3 @@
-import PhotosUI
 import QuickLook
 import SafariServices
 import UIKit
@@ -16,6 +15,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private var waitingFile: String?
     private var lightBar = false
     private let tick = UISelectionFeedbackGenerator()
+    private var notePicker: NotePicker?
     private var showing: [Picture] = []                  // the note's pictures that are open full screen
     private var picked: ((Any?, String?) -> Void)?       // the page's question that a picker is answering
 
@@ -203,14 +203,9 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private func pickNotePictures(_ most: Int, _ reply: @escaping (Any?, String?) -> Void) {
         answer(nil)
         picked = reply
-        // Apple's own picker again, so still no access to the library
-        var c = PHPickerConfiguration()
-        c.filter = .images
-        c.selectionLimit = max(1, min(4, most))
-        c.preferredAssetRepresentationMode = .compatible
-        let p = PHPickerViewController(configuration: c)
-        p.delegate = self
-        present(p, animated: true)
+        let p = NotePicker(most) { [weak self] ids, failed in self?.notePicker = nil; self?.answer(["ids": ids, "failed": failed] as [String: Any]) }
+        notePicker = p
+        present(p.screen, animated: true)
     }
     private func showNotePictures(_ ids: [String], _ index: Int) {
         let there = ids.filter { NotePictures.valid($0) && FileManager.default.fileExists(atPath: NotePictures.file($0).path) }
@@ -244,23 +239,7 @@ extension PageController: UIImagePickerControllerDelegate, UINavigationControlle
     func presentationControllerDidDismiss(_ c: UIPresentationController) { answer(0) }
 }
 
-extension PageController: PHPickerViewControllerDelegate, QLPreviewControllerDataSource {
-    func picker(_ p: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        p.dismiss(animated: true)
-        Task { @MainActor in
-            var ids: [String] = [], failed = 0
-            for r in results {   // one at a time: full-size photos take a lot of memory
-                if let id = await Self.keep(r.itemProvider) { ids.append(id) } else { failed += 1 }
-            }
-            answer(["ids": ids, "failed": failed] as [String: Any])
-        }
-    }
-    private static func keep(_ item: NSItemProvider) async -> String? {
-        guard item.canLoadObject(ofClass: UIImage.self) else { return nil }
-        return await withCheckedContinuation { c in
-            item.loadObject(ofClass: UIImage.self) { o, _ in autoreleasepool { c.resume(returning: (o as? UIImage).flatMap(NotePictures.save)) } }
-        }
-    }
+extension PageController: QLPreviewControllerDataSource {
     func numberOfPreviewItems(in _: QLPreviewController) -> Int { showing.count }
     func previewController(_: QLPreviewController, previewItemAt i: Int) -> QLPreviewItem { showing[i] }
 }
