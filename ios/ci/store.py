@@ -9,7 +9,7 @@ SHOTS = [  # photograph, headline, line beneath, time of day, look, needs Plus
     ('store-2-compare', 'See when you’re both off', 'Line up two rosters and find the days you share', 'dusk', '{}', True),
     ('store-3-notes', 'Notes with your shifts', 'Add pictures, search them, see what’s next', 'day', '{"theme":"morning"}', False),
     ('store-4-widgets', 'Your week, at a glance', 'Widgets that follow the sun, day and night', 'night', '{}', False),
-    ('store-5-figure', 'Who keeps your watch?', 'Eight figures, each with a sky of their own', 'dawn', '{"theme":"philosophical"}', True),
+    ('store-5-figure', 'Who keeps your watch?', 'Eight figures to choose from, female or male', 'dawn', '{"theme":"philosophical"}', True),
     ('store-6-look', 'Make it yours', 'Themes, photos, fonts and app icons', 'day', '{"theme":"evening"}', True),
     ('store-7-picture', 'Send a clean copy', 'A week, a month, or up to a year', 'day', '{"theme":"gum"}', False),
     ('store-8-leave', 'Plan leave together', 'See the days your leave overlaps', 'night', '{}', True),

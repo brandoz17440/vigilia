@@ -18,7 +18,7 @@ shot store-4-widgets 5 -fresh -widgets
 shot x 14 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"paramedic","sex":"f"}'; shot widgets-figure 5 -widgets -lettering sage
 shot widgets-simple 5 -fresh -widgets -plain
 xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -fresh -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
-at 0620; shot store-5-figure 6 -fresh -demo one -withplus -at $T -lookjson '{"theme":"philosophical"}'
+at 0620; shot store-5-figure 12 -fresh -demo one -withplus -at $T -lookjson '{"theme":"philosophical"}'
 at 0941; shot store-6-look 6 -fresh -demo two -withplus -hash look -at $T -lookjson '{"theme":"evening","shape":"round"}'
 at 0941; shot store-7-picture 9 -fresh -demo one -at $T -js "0;document.getElementById('share-picture').click();"
 at 2240; shot store-8-leave 9 -fresh -demo two -withplus -at $T -uijson '{"theme":"dark","noteNext":false}' -js "0;document.querySelector('.leaves').closest('.card').scrollIntoView({block:'start'});window.scrollBy(0,-290);"
