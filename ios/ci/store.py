@@ -15,7 +15,7 @@ SHOTS = [  # photograph, headline, line beneath, time of day, look, needs Plus
     ('store-8-leave', 'Plan leave together', 'See the days your leave overlaps', 'night', '{}', True),
 ]
 # The widgets are cut out of the sheet the app draws them on (ci/shots.sh). In pixels: from left, from top, width, height, to left, to top
-CUTS = [(114, 301, 1092, 1146, 114, 520), (114, 1489, 1092, 510, 114, 1718), (129, 2041, 510, 510, 114, 2280), (711, 2041, 510, 510, 696, 2280)]
+CUTS = [(114, 189, 1092, 1146, 114, 520), (114, 1377, 1092, 510, 114, 1718), (114, 1929, 510, 510, 114, 2280), (696, 1929, 510, 510, 696, 2280)]
 def find(name): return next(os.path.join(SRC, name + e) for e in ('.png', '.jpg') if os.path.exists(os.path.join(SRC, name + e)))
 def data(name): f = find(name); return f"data:image/{'png' if f.endswith('png') else 'jpeg'};base64,{brand.b64(f)}"
 def sky(g, phase, look):

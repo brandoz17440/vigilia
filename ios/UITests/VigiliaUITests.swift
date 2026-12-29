@@ -104,7 +104,7 @@ final class VigiliaUITests: XCTestCase {
         start("-fresh", "-demo", "one"); shot("first-light"); tab("Setup")
         let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Simple")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10))
         for _ in 0..<8 where !s.isHittable { app.swipeUp() }
-        s.tap(); sleep(1); shot("look-picker"); tab("Calendar"); shot("simple")
+        sleep(2); s.tap(); sleep(1); XCTAssertEqual(s.value as? String, "1", "Simple should be picked once it’s tapped"); shot("look-picker"); tab("Calendar"); shot("simple")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); shot("simple-restart"); tab("Setup")
         XCTAssertTrue(s.waitForExistence(timeout: 10)); XCTAssertEqual(s.value as? String, "1", "Simple should still be picked after a restart")
     }
