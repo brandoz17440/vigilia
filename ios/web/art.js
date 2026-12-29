@@ -1,11 +1,11 @@
 'use strict';
 /* The widgets' skies. The page draws them, so they always match the app: four times of day, square for the small widget and wide for the others. */
-const ART_VERSION = 1, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
+const ART_VERSION = 2, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
 const keptLook = () => Native.plus ? look : PLAIN;                       // what's saved, not what's being tried on
 const plainWidgets = (l = keptLook()) => ui.home === 'simple' && !isScene(l);
 function artSVG(phase, wide, l = keptLook(), dark = isDark()) {
   const own = isScene(l), c = own ? sceneColours(phase, dark) : skyColours(phase, l, dark), H = own ? 336 : 300, [mid, low] = own ? [0.62, 0.88] : [0.7, 0.97];
-  const flat = (small, clear) => (own ? sceneSVG(phase, c, small, l.who, l.sex) : skySVG(phase, c, small, ART_HOURS[phase]))
+  const flat = (small, clear) => (own ? sceneSVG(phase, c, small, l.who, l.sex) : skySVG(phase, c, small, ART_HOURS[phase], wide ? null : [348, 180]))
     .replace(clear ? /<svg class="wisp"[\s\S]*?<\/svg>/ : '', '').replace(/<\/?div[^>]*>/g, '').replace(/<svg class="[^"]*" viewBox="[^"]*" preserveAspectRatio="[^"]*">/g, `<svg width="402" height="${H}" viewBox="0 0 402 ${H}">`);
   // The wide one runs on to the left: mountains as a mirror image, hills with a stretch of their own
   const box = wide ? `-402 ${own ? 130 : 90} 804 203` : own ? '66 0 336 336' : '102 0 300 300', [w, h] = wide ? [1092, 276] : [510, 510];

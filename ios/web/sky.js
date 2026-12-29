@@ -35,9 +35,9 @@ function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark()) {
 const skyCSS = c => `linear-gradient(${c[0]} 0%, ${c[1]} 70%, ${c[2]} 97%)`;
 const STARS = Array.from({ length: 34 }, (_, i) => { const a = Math.sin(i * 91.7) * 43758.5, b = Math.sin(i * 47.3) * 12543.1; return [(a - Math.floor(a)) * 402, (b - Math.floor(b)) * 190 + 6, 0.6 + (i % 4) * 0.25, 0.35 + (i % 5) * 0.12]; });
 // The sun crosses the right of the sky by day and the moon by night, clear of the words. Each part that moves is a layer of its own, so the phone's graphics chip does the work.
-function skySVG(phase, c, small, h = hourNow()) {
+function skySVG(phase, c, small, h = hourNow(), spot = null) {   // spot: where to put the sun or moon, if not where the hour says
   const night = phase === 'night', low = phase === 'dawn' || phase === 'dusk', from = night ? 19.5 : 5, span = night ? 9.5 : 14.5;
-  const k = Math.min(1, Math.max(0, ((h - from + 24) % 24) / span)), x = Math.round(298 + k * 44), y = Math.round(152 - Math.sin(k * Math.PI) * 26 + (low ? 14 : 0));
+  const k = Math.min(1, Math.max(0, ((h - from + 24) % 24) / span)), [x, y] = spot || [Math.round(298 + k * 44), Math.round(152 - Math.sin(k * Math.PI) * 26 + (low ? 14 : 0))];
   const lay = (cls, inner) => `<svg class="${cls}" viewBox="0 0 402 300" preserveAspectRatio="xMidYMax slice">${inner}</svg>`;
   const stars = n => lay('stars s' + n, `<g fill="#fff">${STARS.filter((_, i) => i % 3 === n).map(s => `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${s[2]}" opacity="${s[3].toFixed(2)}"/>`).join('')}</g>`);
   const glow = night ? '#f6e6c0' : phase === 'day' ? '#fff2d6' : '#ffd9a6';

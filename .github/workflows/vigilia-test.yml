@@ -2,13 +2,13 @@
 name: Vigilia, test
 on:
   push: { branches: [main], paths: ['ios/**', '.github/workflows/vigilia-test.yml'] }
-  workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26-intel, or macos-26 for Apple silicon', default: macos-26-intel } } }
+  workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26 for Apple silicon, or macos-26-intel', default: macos-26 } } }
 permissions: { contents: write }   # only to save the photographs
-concurrency: { group: "vigilia-test-${{ inputs.mac || 'macos-26-intel' }}", cancel-in-progress: true }
-env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1, HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1, SUFFIX: "${{ inputs.mac == 'macos-26' && '-silicon' || '' }}" }   # added to the branch names, so two kinds of Mac can run side by side
+concurrency: { group: "vigilia-test-${{ inputs.mac || 'macos-26' }}", cancel-in-progress: true }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1, HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1, SUFFIX: "${{ inputs.mac == 'macos-26-intel' && '-intel' || '' }}" }   # added to the branch names, so two kinds of Mac can run side by side
 jobs:
   test:
-    runs-on: ${{ inputs.mac || 'macos-26-intel' }}   # the Apple silicon Macs can be hours away; both kinds are free
+    runs-on: ${{ inputs.mac || 'macos-26' }}   # Apple silicon is three times faster but can be fully booked; run it by hand with macos-26-intel then. Both are free
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
           for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-tests$SUFFIX && exit 0; sleep 10; done; exit 1
   photographs:   # on a Mac of its own, so a slow one can't cost both
-    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
