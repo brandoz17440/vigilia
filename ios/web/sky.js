@@ -33,14 +33,17 @@ function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark()) {
 }
 const skyCSS = c => `linear-gradient(${c[0]} 0%, ${c[1]} 70%, ${c[2]} 97%)`;
 const STARS = Array.from({ length: 34 }, (_, i) => { const a = Math.sin(i * 91.7) * 43758.5, b = Math.sin(i * 47.3) * 12543.1; return [(a - Math.floor(a)) * 402, (b - Math.floor(b)) * 190 + 6, 0.6 + (i % 4) * 0.25, 0.35 + (i % 5) * 0.12]; });
-// The sun crosses the right of the sky by day and the moon by night, clear of the words
+// The sun crosses the right of the sky by day and the moon by night, clear of the words. Each part that moves is a layer of its own, so the phone's graphics chip does the work.
 function skySVG(phase, c, small, h = hourNow()) {
-  const night = phase === 'night', from = night ? 19.5 : 5, span = night ? 9.5 : 14.5;
-  const k = Math.min(1, Math.max(0, ((h - from + 24) % 24) / span)), x = 298 + k * 44, y = 152 - Math.sin(k * Math.PI) * 26 + (phase === 'dawn' || phase === 'dusk' ? 14 : 0);
-  const orb = night ? `<g transform="translate(${x} ${y}) rotate(-35)"><path fill="#f6e6c0" d="M8.5 -20.300A22 22 0 1 0 8.5 20.300A18.8 18.8 0 1 1 8.5 -20.300z"/></g>`
-    : `<circle cx="${x}" cy="${y}" r="44" fill="#fff2d6" opacity=".18"/><circle cx="${x}" cy="${y}" r="24" fill="${phase === 'day' ? '#fff2d6' : '#ffe2b8'}"/>`;
-  return `<svg viewBox="0 0 402 300" preserveAspectRatio="xMidYMax slice">${night ? `<g fill="#fff">${STARS.map(s => `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${s[2]}" opacity="${s[3].toFixed(2)}"/>`).join('')}</g>` : ''}${small ? '' : orb}
-    <path fill="${c[3]}" d="M-60 252C60 224 128 242 206 230S352 206 462 230V300H-60z"/><path fill="${c[4]}" d="M-60 272C84 250 158 268 238 254S372 246 462 258V300H-60z"/></svg>`;
+  const night = phase === 'night', low = phase === 'dawn' || phase === 'dusk', from = night ? 19.5 : 5, span = night ? 9.5 : 14.5;
+  const k = Math.min(1, Math.max(0, ((h - from + 24) % 24) / span)), x = Math.round(298 + k * 44), y = Math.round(152 - Math.sin(k * Math.PI) * 26 + (low ? 14 : 0));
+  const lay = (cls, inner) => `<svg class="${cls}" viewBox="0 0 402 300" preserveAspectRatio="xMidYMax slice">${inner}</svg>`;
+  const stars = n => lay('stars s' + n, `<g fill="#fff">${STARS.filter((_, i) => i % 3 === n).map(s => `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${s[2]}" opacity="${s[3].toFixed(2)}"/>`).join('')}</g>`);
+  const glow = night ? '#f6e6c0' : phase === 'day' ? '#fff2d6' : '#ffd9a6';
+  const halo = `<defs><radialGradient id="halo"><stop offset="${night ? 0.1 : 0.42}" stop-color="${glow}" stop-opacity="${night ? 0.3 : 0.42}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${night ? 58 : 62}" fill="url(#halo)"/>`;
+  const orb = night ? `<path fill="#f6e6c0" transform="translate(${x} ${y}) rotate(-35)" d="M11.5 -18.8A22 22 0 1 0 11.5 18.8A18.8 18.8 0 0 1 11.5 -18.8z"/>` : `<circle cx="${x}" cy="${y}" r="24" fill="${phase === 'day' ? '#fff2d6' : '#ffe2b8'}"/>`;
+  const wisp = `<defs><linearGradient id="wisp"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${night ? 0.1 : 0.26}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="url(#wisp)"><path d="M196 172C232 164 262 170 300 166S372 160 396 168C360 175 330 172 296 176S226 178 196 172z"/></g>`;
+  return `${night ? stars(0) + stars(1) + stars(2) : ''}${small ? '' : `<div class="orb">${lay('halo', halo)}${lay('disc', orb)}</div>`}${lay('wisp', wisp)}${lay('', `<path fill="${c[3]}" d="M-60 252C60 224 128 242 206 230S352 206 462 230V300H-60z"/><path fill="${c[4]}" d="M-60 272C84 250 158 268 238 254S372 246 462 258V300H-60z"/>`)}`;
 }
 
 /* ---------- Emblem: the four watches round a moon, or a sun by day, as on the app icon ---------- */

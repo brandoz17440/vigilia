@@ -64,7 +64,18 @@ small { font-size: 12.5px; }
 .app { max-width: 640px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
 /* The sky stays put and the page slides up over it */
 #sky { position: fixed; left: 0; right: 0; top: 0; z-index: 0; height: calc(var(--top) + var(--hero, 0px) + 30px); overflow: hidden; }
-#sky svg { display: block; width: 100%; height: 100%; }
+#sky svg, #sky .orb { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#sky .orb { animation: drift 14s ease-in-out infinite alternate; }
+#sky .halo { animation: glow 7s ease-in-out infinite alternate; }
+#sky .wisp { animation: wander 48s ease-in-out infinite alternate; }
+#sky .stars { animation: twinkle 5s ease-in-out infinite alternate; }
+#sky .s1 { animation-duration: 7s; animation-delay: -3s; }
+#sky .s2 { animation-duration: 9s; animation-delay: -6s; }
+.past #sky, .past #sky * { animation-play-state: paused; }   /* out of sight, so nothing runs */
+@keyframes drift { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+@keyframes glow { from { opacity: 0.62; } to { opacity: 1; } }
+@keyframes wander { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 [data-home="simple"] #sky { display: none; }
 header.top {
   position: sticky; top: 0; z-index: 5; min-height: var(--top); flex: none;
@@ -482,6 +493,17 @@ select.input option { background: var(--surface); color: var(--ink); }
 .cell.shared:not(.filled) .dtop { margin: auto 0 0; }
 .cell.shared:not(.filled) .tm { margin: 1px 0 auto; }
 .sharedmark { width: 15px; height: 11px; color: var(--good); display: inline-block; flex: none; }
+
+/* Days off you share have a soft glow that slowly comes and goes */
+.cell.shared::after, .ccell.both::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--good) 62%, transparent), 0 0 13px 2px color-mix(in srgb, var(--good) 42%, transparent);
+  animation: shareglow 3.6s ease-in-out infinite alternate;
+}
+.cell.shared.out::after, .ccell.both.out::after { display: none; }
+@keyframes shareglow { from { opacity: 0.38; } to { opacity: 1; } }
+.sharecard { box-shadow: 0 0 18px color-mix(in srgb, var(--good) 20%, transparent); border-color: color-mix(in srgb, var(--good) 38%, var(--line)); }
+.sharecard .len { box-shadow: 0 0 9px color-mix(in srgb, var(--good) 38%, transparent); }
 
 /* Next days off */
 .offcard { flex-direction: row; align-items: center; gap: 14px; padding: 13px 16px; text-align: left; }

@@ -614,7 +614,7 @@ function compareBody() {
     ${monthBar()}
     <div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>
     <ul class="legend"><li><span class="sw both"></span>Both off</li><li>${NOTE_MARK}Has a note</li><li class="muted">Leave types ticked as a day off count as off. Tap a day for details.</li></ul>
-    <section class="card">
+    <section class="card${runRows ? ' sharecard' : ''}">
       <h3 class="h sm">Upcoming shared days off</h3>
       ${runRows ? `<div class="runs">${runRows}</div><p class="hint">Next 26 weeks. Tap a row to jump to that month.</p>`
         : `<p class="muted">None in the next 26 weeks${hasPattern(a) && hasPattern(b) ? '' : '. Both people need a pattern first'}.</p>`}
