@@ -90,8 +90,11 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(app.images["Picture 1"].exists, "the picture should be on screen"); app.swipeLeft(); sleep(1); XCTAssertTrue(app.staticTexts["2 of 2"].waitForExistence(timeout: 8)); app.buttons["Close picture"].tap(); sleep(1)
         tap("Cancel"); sleep(1); button("Dinner with Jordan").tap(); tap("Add pictures"); sleep(5); shot("notes-picker")
         let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS[c] 'photo'")).firstMatch
-        XCTAssertTrue(photo.waitForExistence(timeout: 40), "no photos to pick from"); photo.tap()
-        let add = app.buttons["Add"].firstMatch; if add.waitForExistence(timeout: 5) { add.tap() }
+        XCTAssertTrue(photo.waitForExistence(timeout: 40), "no photos to pick from")
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)   // the picker is Apple's own screen, where only a tap by position works
+        shot("notes-picker-chosen")
+        let add = app.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).allElementsBoundByIndex.last { $0.frame.minY < 200 }
+        (add?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) ?? app.coordinate(withNormalizedOffset: CGVector(dx: 0.905, dy: 0.155))).tap()
         XCTAssertTrue(button("Remove picture 1").waitForExistence(timeout: 30), "the picture should be on the note"); sleep(1); shot("notes-picked"); button("Save").tap(); sleep(1)
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Notes"); XCTAssertTrue(button("Dinner with Jordan, picture").waitForExistence(timeout: 10), "the picture should still be there after a restart"); shot("notes-restart")
     }

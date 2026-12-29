@@ -26,6 +26,7 @@ jobs:
           set +e; xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          [ "$(uname -m)" = arm64 ] || xcrun simctl spawn "$DEV" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true   # the Intel Macs have no graphics chip, and the moving sky takes all they have
           cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 test-without-building > /tmp/vigilia/test.log 2>&1; R=$?
           grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" /tmp/vigilia/test.log | head -80; exit $R
       - name: Keep the photographs and logs
@@ -35,7 +36,7 @@ jobs:
           for f in *.png; do case $f in store-*) ;; *) sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f";; esac; done
           git init -q -b ios-tests . && git config http.postBuffer 157286400 && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
-          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-tests$SUFFIX && exit 0; sleep 10; done; exit 1
+          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-tests$SUFFIX && exit 0; sleep 10; done; exit 1
   photographs:   # on a Mac of its own, so a slow one can't cost both
     runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     timeout-minutes: 110
@@ -56,6 +57,7 @@ jobs:
           # Saves what there is every six minutes, so a Mac that freezes still leaves something to look at
           ( while sleep 360; do rm -rf /tmp/part; mkdir /tmp/part; cp /tmp/vigilia/*.png /tmp/vigilia/*.txt /tmp/part/ 2>/dev/null; cd /tmp/part && uptime > load.txt && for f in *.png; do sips -s format jpeg -s formatOptions 70 -Z 1400 "$f" --out "${f%.png}.jpg" >/dev/null 2>&1; rm -f "$f"; done
             git init -q -b p . && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "So far, from ${GITHUB_SHA::7}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" p:refs/heads/ios-shots-so-far$SUFFIX; done ) & KEEP=$!; trap 'kill $KEEP' EXIT
+          [ "$(uname -m)" = arm64 ] || xcrun simctl spawn "$DEV" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true   # the Intel Macs have no graphics chip, and the moving sky takes all they have
           bash ios/ci/shots.sh "$DEV" ios/build/dd/Build/Products/Debug-iphonesimulator/Vigilia.app 2>&1 | tee /tmp/vigilia/shots.txt
       - name: Archive the App Store build
         if: always()
@@ -71,4 +73,4 @@ jobs:
           for f in *.png; do case $f in store-*) ;; *) sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f";; esac; done
           git init -q -b ios-shots . && git config http.postBuffer 157286400 && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
-          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-shots$SUFFIX && exit 0; sleep 10; done; exit 1
+          for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-shots$SUFFIX && exit 0; sleep 10; done; exit 1
