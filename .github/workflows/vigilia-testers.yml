@@ -1,0 +1,14 @@
+# Shows why someone can't join in TestFlight: which builds outside testers may have, and how each group is set. Changes nothing.
+name: Vigilia, check TestFlight
+on: { workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pyjwt cryptography
+      - name: Ask Apple
+        env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
+        run: /tmp/v/bin/python ios/ci/apple_testers.py
