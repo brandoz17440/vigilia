@@ -2,7 +2,8 @@
 /* Two quick ways to change days: press and hold one to put leave on it, and fill in a week, fortnight or month at a time for people whose shifts don't repeat. */
 
 /* ---------- Press and hold ---------- */
-let holding = null, held = null;   // a finger that's down, and the day whose menu is open
+let holding = null, held = null, heldNew = false;   // a finger that's down, the day whose menu is open, and whether that finger is the last one to have touched the screen
+document.addEventListener('pointerdown', () => { heldNew = false; }, true);
 mainEl.addEventListener('touchstart', e => {
   clearTimeout(holding && holding.timer); holding = null;
   if (suppressClickUntil === Infinity) suppressClickUntil = 0;   // the last finger's lift never arrived
@@ -19,7 +20,7 @@ document.addEventListener('contextmenu', e => { const c = e.target.closest('.cel
 
 function openHold(cell) {
   const key = cell.dataset.key, pid = activePerson(), r = resolve(pid, key), leaves = state.types.filter(t => t.leave), box = $('#hold');
-  Native.send({ t: 'tick' }); held = key;
+  Native.send({ t: 'tick' }); held = key; heldNew = true;
   const rows = leaves.map(t => `<button type="button" class="hrow" role="menuitemradio" aria-checked="${r.val === t.id}" data-action="hold-pick" data-v="${esc(t.id)}"><span class="sw" style="background:${safeColor(t.color)}"></span><span class="grow">${esc(t.name)}</span>${r.val === t.id ? TICK : ''}</button>`).join('');
   box.innerHTML = `<div class="holdback" data-action="hold-close"></div><div class="holdmenu" role="menu" aria-label="${esc(fmtLong(key))}">
       <p>${fmtShort(key)}<small>${esc(describe(r.val, key))}</small></p>
@@ -45,7 +46,7 @@ function setDay(pid, key, v) {
 }
 function holdAction(a, el) {
   const key = held, pid = activePerson();
-  if (a === 'hold-close') { closeHold(); return; }
+  if (a === 'hold-close') { if (!heldNew) closeHold(); return; }   // iOS can turn the lift that follows a hold into a tap on whatever is there now, up to a second later
   if (a === 'hold-more') { closeHold(); openDay(key); return; }
   let v = el.dataset.v;
   if (a === 'hold-first') { v = newId(); state.types.push({ id: v, name: 'Annual Leave', label: 'AL', color: '#1f8a52', start: '', off: true, leave: true, len: null, rules: [] }); }

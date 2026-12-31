@@ -115,7 +115,7 @@ final class VigiliaUITests: XCTestCase {
         start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
         let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
         for _ in 0..<6 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
-        sleep(1); own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(3); own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let sliders = app.buttons["Sliders"].firstMatch; XCTAssertTrue(sliders.waitForExistence(timeout: 45), "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
         for n in [0.2, 0.8, 0.45] { let s = app.sliders.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
         XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
@@ -124,9 +124,9 @@ final class VigiliaUITests: XCTestCase {
     /// Holding a day opens the leave menu; what's picked there lands on the day
     func test10HoldingADay() {
         start("-fresh", "-demo", "one"); let day = button(": Night 2100-0700"); XCTAssertTrue(day.waitForExistence(timeout: 12)); let when = String(day.label.prefix { $0 != ":" })
-        day.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.0)   // by place: pressing the element itself can miss a day in a web view
+        day.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.0)
         let leave = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Annual Leave")).firstMatch
-        XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the leave menu"); sleep(1); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the leave menu"); sleep(2); XCTAssertTrue(leave.exists, "the lift that ends the hold shouldn’t close the menu"); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(button("\(when): Annual Leave").waitForExistence(timeout: 8), "the leave should be on that day"); sleep(1); shot("hold-after")
     }
 

@@ -28,7 +28,10 @@ async function sendArt() {
   drawingArt = true;
   try {
     const pics = {};
-    for (const phase of Object.keys(ART_HOURS)) for (const wide of [false, true]) pics[`${phase}-${wide ? 'wide' : 'tall'}`] = await artPicture(phase, wide);
+    for (const phase of Object.keys(ART_HOURS)) for (const wide of [false, true]) {
+      pics[`${phase}-${wide ? 'wide' : 'tall'}`] = await artPicture(phase, wide);
+      await new Promise(ok => setTimeout(ok, 120));   // a breath between them, so a finger is answered straight away
+    }
     if (await Native.call({ t: 'art', key, pics }) === true) Native.art = key;
   } catch (_) { /* the widgets keep the skies they have */ }
   drawingArt = false;
