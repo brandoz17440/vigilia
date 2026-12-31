@@ -9,7 +9,7 @@ Vigilia: Shift Roster
 Rotating shifts and days off
 
 **Promotional text** (170 at most)
-Set your pattern once and see every shift for years, under a sky that follows your day. Notes with pictures, reminders, widgets, and a clean picture to send anyone.
+See every shift for years, whether your roster repeats or changes each week, under a sky that follows your day. Notes, paydays, reminders, widgets and a picture to send.
 
 **Header** `creative/header.png` and **Search Results** `creative/search.png`, both drawn by `../ci/header.py`. **Screenshots** `screenshots/1.png` to `8.png`, in that order.
 
@@ -19,19 +19,23 @@ calendar,rota,fifo,nurse,police,ambulance,night,work,schedule,pattern,swing,leav
 **Description**
 Vigilia is a calendar for people whose week doesn’t run Monday to Friday.
 
-Tap your shifts in order, pick a start date, and the pattern repeats from there. Two days, two nights and four off. Eight on, six off. Anything up to 120 days long.
+Tap your shifts in order, pick a start date, and the pattern repeats from there. Two days, two nights and four off. Eight on, six off. Anything up to 120 days long. If your shifts never repeat, fill in each week, fortnight or month as it comes out.
 
 YOUR ROSTER
 • Shift types with your own names, colours, start times and lengths
 • Different start times on chosen days, such as a later start on Fridays
-• Change a single day, or a whole block of leave, without breaking the pattern
+• Press and hold a day to put leave on it, or change a whole block, without breaking the pattern
 • New roster coming? Add it with a start date and the old one hands over by itself
 • Notes on any date, with pictures, in a tab of their own
 • A list of your upcoming leave
+• Your payday, marked with an emoji you pick, with money falling when it comes around
 
 A LOOK THAT KEEPS THE HOURS
-• First light: a sky that moves from dawn to day, dusk and night, with your shift on it
+• First light: a living sky that fills the screen and moves from dawn to day, dusk and night
 • Simple: the same calendar without the sky
+• Your own background colour, with patterns from constellations to mandalas
+• Days off, leave and today can glow in colours you choose
+• Prefer it still? Turn the animations off
 
 ON YOUR IPHONE
 • Reminders before each shift, from 30 minutes to a day ahead
@@ -43,8 +47,9 @@ One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
-• Themes, your own photo, calendar styles, fonts and app icons
-• Philosophical: a figure on a mountain above the fog, from a nurse to a free spirit, eight to choose from
+• Philosophical: a figure on a summit above rolling fog, from a nurse to a free spirit, eight to choose from
+• Rain, snow, shooting stars or fireflies, and livelier animations
+• Colour themes, your own photo, moving patterns, calendar styles, fonts and app icons
 
 No account, no ads, and nothing leaves your phone unless you share it.
 
@@ -82,6 +87,6 @@ Unlocks comparing rosters, sharing and backup files, and the Customise screen. T
 
 No account is needed and the app works offline. Everything is stored on the phone.
 
-1. Set up: Calendar tab, “Add name”, then “Add type” (for example Day, 07:00, 8 hours), then “Add pattern” (tap Day, Day, Off, Off, and Save).
+1. Set up: Calendar tab, “Add name”, then “Add type” (for example Day, 07:00, 8 hours), then “Add pattern” (tap Day, Day, Off, Off, and Save). “Set payday” is optional; “Skip” passes it.
 2. In-app purchase: Compare tab, “Unlock with Vigilia Plus”. Restore is on the same screen, and under Setup, About.
 3. Features that use iPhone frameworks: widgets (Home Screen and Lock Screen), local notifications (Setup, Shift reminders), the share sheet (Picture button), a document type for shared rosters (.vigilia), and alternate icons.
