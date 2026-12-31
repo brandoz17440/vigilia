@@ -1,7 +1,7 @@
 # Builds the iPhone app, signs it and uploads it to App Store Connect, where it appears in TestFlight.
 # Run it by hand: Actions, "Vigilia, upload to Apple", Run workflow. ios/README.md lists the four secrets it needs.
 name: Vigilia, upload to Apple
-on: { workflow_dispatch: { inputs: { version: { description: 'Version number shown in the App Store', default: '1.0', required: true }, tester: { description: 'For TestFlight only: adds a switch that opens Vigilia Plus. Never attach this build to a version', type: boolean, default: false } } } }
+on: { workflow_dispatch: { inputs: { version: { description: 'Version number shown in the App Store', default: '1.0', required: true }, tester: { description: 'For TestFlight: adds a switch that opens Vigilia Plus, and gives the build to the outside testers. Untick for the App Store build', type: boolean, default: true }, notes: { description: 'What’s new, in a line or two. Testers read this in TestFlight', default: '' } } } }
 permissions: { contents: read }
 concurrency: { group: vigilia-upload }
 env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
@@ -67,12 +67,17 @@ jobs:
   finish:
     needs: upload
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pyjwt cryptography
       - name: Wait for Apple to process the build
         run: /tmp/v/bin/python ios/ci/apple_sign.py wait ${{ github.run_number }}
+      # Only builds with the testing switch go to the testers. An App Store build never does
+      - name: Give it to the outside testers
+        if: inputs.tester
+        env: { NOTES: '${{ inputs.notes }}' }
+        run: /tmp/v/bin/python ios/ci/apple_share.py ${{ github.run_number }}
       - name: Delete the certificate and profiles made for this upload
         if: always()
         run: /tmp/v/bin/python ios/ci/apple_sign.py clean ${{ needs.upload.outputs.made }}

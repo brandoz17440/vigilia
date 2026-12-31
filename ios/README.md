@@ -42,7 +42,7 @@ You need no Mac. GitHub builds, signs and uploads the app.
 
 **Then**
 
-11. Install it from TestFlight. Purchases in TestFlight are free, so test Plus on your own phone.
+11. Install it from TestFlight. An upload with **tester** ticked has a switch in Setup, About that opens Vigilia Plus, and goes to the outside testers with your **notes** once Apple approves it. Untick **tester** for the App Store build: it has no switch and isn’t given to the outside testers.
 12. Fill in the listing from `Store/listing.md`. On the version page, under In-App Purchases, **select Vigilia Plus** so Apple reviews it with the app. The first purchase can’t go in by itself.
 13. Under Pricing and Availability, untick the EU countries unless you want your contact details on the store page there. Then press Add for Review.
 

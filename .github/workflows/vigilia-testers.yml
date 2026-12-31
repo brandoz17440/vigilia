@@ -1,6 +1,6 @@
 # Shows why someone can't join in TestFlight: which builds outside testers may have, and how each group is set. Changes nothing.
 name: Vigilia, check TestFlight
-on: { workflow_dispatch: }
+on: { workflow_dispatch: { inputs: { build: { description: 'Also say what giving this build to the outside testers would do, without doing it', default: '' } } } }
 permissions: { contents: read }
 jobs:
   look:
@@ -12,3 +12,7 @@ jobs:
       - name: Ask Apple
         env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
         run: /tmp/v/bin/python ios/ci/apple_testers.py
+      - name: Say what sharing would do
+        if: inputs.build != ''
+        env: { LOOK: '1', BUILD: '${{ inputs.build }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_PRIVATE_KEY: '${{ secrets.ASC_PRIVATE_KEY }}' }
+        run: /tmp/v/bin/python ios/ci/apple_share.py "$BUILD"
