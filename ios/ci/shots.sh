@@ -34,11 +34,25 @@ shot notes 6 -fresh -demo two -withplus -withpictures -hash notes
 shot notes-line-dark 6 -fresh -demo one -withpictures -hash notes -uijson '{"theme":"dark","noteStyle":"line"}'
 shot notes-home 8 -fresh -demo one -withpictures -uijson '{"noteLine":true}' -js "0;document.querySelector('.nextnote').scrollIntoView({block:'center'});"
 shot simple-two 6 -fresh -demo two -withplus -uijson '{"home":"simple"}'
+# backgrounds, weather, payday and the guide
+shot back-colour 6 -fresh -demo two -withplus -uijson '{"bg":{"mode":"colour","colour":"#7a2e4d","pattern":"mandala","strength":1.8},"glow":{"shared":"#e0a21b","off":"","leave":"","today":""}}'
+shot back-soul 6 -fresh -demo one -uijson '{"bg":{"mode":"colour","colour":"#4b3a7a","pattern":"soul","strength":1.8}}'
+at 2240; shot weather-rain 6 -fresh -demo one -withplus -at $T -lookjson '{"weather":"rain"}' -uijson '{"theme":"dark"}'
+shot weather-snow 6 -fresh -demo one -withplus -lookjson '{"weather":"snow"}' -uijson '{"home":"philosophical"}'
+shot rain-payday 6 -fresh -demo one -js "0;setTimeout(moneyRain,2600);"
+shot tip 6 -fresh -demo one -withtips
+shot guide 6 -fresh -demo one -hash guide
+shot plus 6 -fresh -demo one -hash plus
+shot plus-2 8 -fresh -demo one -hash plus -js "0;document.querySelector('[data-feature=weather]').scrollIntoView({block:'center'});"
+shot customise 8 -fresh -demo one -withplus -hash look -js "0;document.querySelector('.patterns').scrollIntoView({block:'center'});"
 # every popup, to see that its buttons are there
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
 pop type "document.querySelector('[data-action=add-type],[data-action=edit-type]')?.click();" -withplus -hash setup
 pop pattern "document.querySelector('[data-action=add-pattern]').click();setTimeout(()=>{for(let i=0;i<6;i++)document.querySelectorAll('.palette button')[i>>1].click()},600);" -hash setup
+pop pay "openPay();" -hash setup
+pop fill "openFill('a');for(const v of ['D','D','off','N'])document.querySelector('.palette [data-val='+v+']').click();"
+pop chapter "openSheet({kind:'chapter',id:'days',play:{}});" -hash guide
 pop share "document.querySelector('[data-action=share-open]')?.click();" -withplus -hash setup
 pop file-free "Vigilia.file(FILE);"
 pop file-plus "Vigilia.file(FILE);" -withplus

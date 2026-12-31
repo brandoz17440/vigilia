@@ -27,16 +27,17 @@ function openShare() {
 }
 function sheetShare() {
   return `${sheetHead('Send a roster', 'Whose roster?')}
-    <div class="rows">${state.people.map(p => `<button type="button" class="row" data-action="share-person" data-id="${esc(p.id)}"><span class="grow"><strong>${esc(p.name)}</strong><small>${hasPattern(p.id) ? 'Pattern and changed days' : 'No pattern yet'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>`).join('')}</div>
-    <p class="hint">Sends the pattern, changed days and shift types. Your notes stay with you.</p>
+    <div class="rows">${state.people.map(p => `<button type="button" class="row" data-action="share-person" data-id="${esc(p.id)}"><span class="grow"><strong>${esc(p.name)}</strong><small>${hasPattern(p.id) ? 'Roster and changed days' : 'No roster yet'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>`).join('')}</div>
+    <p class="hint">Sends the roster, changed days and shift types. Your notes stay with you.</p>
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button></div>`;
 }
 function rosterFile(pid) {
   const used = new Set();
-  const patterns = state.patterns[pid] || [], overrides = state.overrides[pid] || {};
+  const patterns = state.patterns[pid] || [], overrides = state.overrides[pid] || {}, filled = state.filled[pid] || {};
   for (const s of patterns) for (const v of s.slots) used.add(v);
   for (const k in overrides) used.add(overrides[k]);
-  return { app: 'vigilia', kind: 'roster', version: 1, exported: new Date().toISOString(), person: personById(pid).name, types: state.types.filter(t => used.has(t.id)), patterns, overrides };
+  for (const k in filled) used.add(filled[k]);
+  return { app: 'vigilia', kind: 'roster', version: 1, exported: new Date().toISOString(), person: personById(pid).name, types: state.types.filter(t => used.has(t.id)), patterns, overrides, filled };
 }
 async function shareRoster(pid) {
   const name = personById(pid).name;
@@ -50,8 +51,8 @@ function readFile(text) {
   if (!o || typeof o !== 'object') throw new Error('empty');
   const when = isKey(String(o.exported || '').slice(0, 10)) ? String(o.exported).slice(0, 10) : null;
   if (o.app === 'vigilia' && o.kind === 'roster') {
-    const s = normalise({ people: [{ id: 'x', name: o.person }], types: o.types, patterns: { x: o.patterns }, overrides: { x: o.overrides } });
-    if (!s.people.length || !(s.patterns.x || []).length && !Object.keys(s.overrides.x || {}).length) throw new Error('no roster');
+    const s = normalise({ people: [{ id: 'x', name: o.person }], types: o.types, patterns: { x: o.patterns }, overrides: { x: o.overrides }, filled: { x: o.filled } });
+    if (!s.people.length || !(s.patterns.x || []).length && !Object.keys(s.overrides.x || {}).length && !s.filled.x) throw new Error('no roster');
     return { kind: 'roster', data: s, when };
   }
   const d = o.data && (o.app === 'vigilia' || o.app === 'shift-roster') ? o.data : o;
@@ -130,6 +131,9 @@ function incomingAdd() {
   const ov = {};
   for (const k in d.overrides.x || {}) { const v = map.get(d.overrides.x[k]); if (v) ov[k] = v; }
   if (Object.keys(ov).length) state.overrides[id] = ov; else delete state.overrides[id];
+  const fl = {};
+  for (const k in d.filled.x || {}) { const v = map.get(d.filled.x[k]); if (v) fl[k] = v; }
+  if (Object.keys(fl).length) state.filled[id] = fl; else delete state.filled[id];
   if (id !== meId()) { ui.a = meId(); ui.b = id; saveUI(); }
   closeSheet();
   commit(there ? `${name} updated` : `${name} added`);

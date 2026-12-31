@@ -56,7 +56,7 @@ function noteChoices() {
 /* ---------- The Notes tab ---------- */
 function viewNotes() {
   if (!noteKeys().length) return `<section class="card emptynotes"><span class="papericon" aria-hidden="true">${ICON_NOTE}</span><h2 class="h">No notes yet</h2><p>Put a swap, an appointment or a reminder on any day, with pictures if they help.</p><div><button type="button" class="btn primary" data-action="note-add">${ICON_PLUS}Add note</button></div></section>`;
-  return `<div class="notebar"><label class="find">${ICON_FIND}<input type="search" id="note-find" placeholder="Search your notes" aria-label="Search your notes" autocomplete="off" value="${esc(noteFind)}"></label>
+  return `${tipCard('notes')}<div class="notebar"><label class="find">${ICON_FIND}<input type="search" id="note-find" placeholder="Search your notes" aria-label="Search your notes" autocomplete="off" value="${esc(noteFind)}"></label>
       <button type="button" class="addnote" data-action="note-add" aria-label="Add note">${ICON_PLUS}</button></div>
     <div class="sechead"><h2 class="month" id="notes-head">${noteFind.trim() ? 'Found' : 'Coming up'}</h2>
       <span class="segmented" role="group" aria-label="Show notes as">${[['cards', 'Cards'], ['line', 'Timeline']].map(([v, l]) => `<button type="button" data-action="note-style" data-v="${v}" aria-pressed="${ui.noteStyle === v}">${l}</button>`).join('')}</span></div>

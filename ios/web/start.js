@@ -5,7 +5,7 @@ window.Vigilia = {
   plus: (on, price) => { if (price) Native.price = price; setPlus(on === true); },
   file: text => { closeNote(); incoming(text); },
   // Redraw only for a new day: redrawing under someone's finger would lose the tap
-  resume: () => { if (todayKey() !== drawnOn) { drawnOn = todayKey(); render(); } sendRoster(); },
+  resume: () => { if (todayKey() !== drawnOn) { drawnOn = todayKey(); render(); } sendRoster(); payRain(); },
   notify: ok => { if (remindBlocked === !ok) return; remindBlocked = ui.remind.on && !ok; render(); }
 };
 init();

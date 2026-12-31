@@ -1,5 +1,5 @@
 'use strict';
-/* "See how it works": four optional steps, with a practice pattern that never touches the real roster */
+/* "See how it works": five optional steps, with a practice pattern that never touches the real roster */
 const TOUR_TYPES = {
   D: { name: 'Day', label: 'D', color: '#2563c9', times: '0700-1500' },
   N: { name: 'Night', label: 'N', color: '#6b42b8', times: '2100-0700' },
@@ -13,14 +13,14 @@ const TOUR = [
     <div class="tourtypes">${Object.keys(TOUR_TYPES).map(k => `<div>${tourBlock(k)}<span><strong>${TOUR_TYPES[k].name}</strong><small class="muted">${TOUR_TYPES[k].times}</small></span></div>`).join('')}</div>
     <p class="muted">Leave gets a type too. Tick “Counts as leave” and Vigilia lists it for you.</p>` },
   { title: 'Tap out one cycle', body: s => `
-    <p>A pattern is one full cycle, days off included. Vigilia repeats it for as long as you work it.</p>
+    <p>A pattern is one full cycle, days off included. Vigilia repeats it for as long as you work it. No pattern? You can fill in each week, fortnight or month instead.</p>
     <div class="field"><div class="sechead"><span class="lbl">Try it: tap shifts in order</span><button type="button" class="tourlink" data-action="${s.cycle.length ? 'tour-clear' : 'tour-fill'}">${s.cycle.length ? 'Clear' : 'Show me one'}</button></div>
       <div class="palette">${['D', 'N', 'off'].map(v => `<button type="button" data-action="tour-add" data-val="${v}"><span class="sw${v === 'off' ? ' offsw' : ''}"${v === 'off' ? '' : ` style="background:${TOUR_TYPES[v].color}"`}></span>${tourName(v)}</button>`).join('')}</div></div>
     <p class="tourcount" role="status">${s.cycle.length ? `<strong>${s.cycle.length}-day cycle</strong>, repeated below` : 'Four weeks, waiting for a pattern'}</p>
     ${tourGrid(s, false)}
     <p class="muted">This is practice. Your own roster stays as it is.</p>` },
   { title: 'Change a day, keep the pattern', body: s => `
-    <p>Swapped a shift or booked leave? Tap that day and pick what changed. The pattern carries on around it.</p>
+    <p>Swapped a shift or booked leave? Tap that day, or press and hold it for a quick leave menu. The pattern carries on around it.</p>
     <p class="tourcount" role="status">${s.leave.size ? `<strong>${s.leave.size} day${s.leave.size === 1 ? '' : 's'} of leave.</strong> Tap one again to put the shift back` : '<strong>Try it:</strong> tap a day to put leave on it'}</p>
     ${tourGrid(s, true)}
     <p class="muted">On your own calendar you can also add a note, with pictures if they help, or fill a whole block of leave at once.</p>` },
@@ -30,8 +30,15 @@ const TOUR = [
       <li><strong>Reminders</strong><span>In Setup, turn on Shift reminders and pick how early.</span></li>
       <li><strong>Widgets</strong><span>Hold an empty spot on your Home Screen, tap Edit or the plus sign, then search for Vigilia.</span></li>
       <li><strong>Pictures</strong><span>Tap the share button at the top to send someone your week, your month or your year.</span></li>
+    </ul>` },
+  { title: 'And there’s more', body: () => `
+    ${VIS.looks()}
+    <ul class="tourlist">
+      <li><strong>Payday</strong><span>Marked on your calendar, with money rain on the day.</span></li>
+      <li><strong>Backgrounds and glow</strong><span>Your own colours and patterns, under Customise.</span></li>
+      <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock Philosophical, weather, themes and more.</span></li>
     </ul>
-    <p class="muted">You can open this again from Setup, under About.</p>` }
+    <p class="muted">There’s a chapter on each part in the guide, in Setup under About.</p>` }
 ];
 const tourName = v => v === 'off' ? 'Off' : TOUR_TYPES[v].name;
 function tourBlock(k) { const t = TOUR_TYPES[k]; return `<span class="blk" style="background:${t.color};color:${textOn(t.color)}">${t.label}</span>`; }

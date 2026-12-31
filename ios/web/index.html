@@ -8,9 +8,8 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="photo"></div><div id="photo-dim"></div>
+<div id="back" aria-hidden="true"><div id="photo"></div><div id="photo-dim"></div><div id="sky"></div><div id="pat"></div><div id="fx"></div></div>
 <div class="app">
-  <div id="sky" aria-hidden="true"></div>
   <header class="top">
     <h1 class="brand"><span id="mark"></span>Vigilia</h1>
     <span id="who"></span>
@@ -43,6 +42,7 @@
   <div class="backdrop" data-action="note-cancel"></div>
   <div class="notecard" id="notecard" role="dialog" aria-modal="true" aria-label="Note"></div>
 </div>
+<div id="hold" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="native.js"></script>
@@ -51,10 +51,14 @@
 <script src="look.js"></script>
 <script src="sky.js"></script>
 <script src="figures.js"></script>
+<script src="back.js"></script>
+<script src="pay.js"></script>
+<script src="hold.js"></script>
 <script src="notes.js"></script>
 <script src="art.js"></script>
 <script src="extras.js"></script>
 <script src="tour.js"></script>
+<script src="guide.js"></script>
 <script src="files.js"></script>
 <script src="picture.js"></script>
 <script src="start.js"></script>

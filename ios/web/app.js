@@ -12,7 +12,7 @@ const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const DAY_MS = 86400000;
 const KEY_DATA = 'roster';
 const KEY_UI = 'ui';
-const VIEWS = ['calendar', 'notes', 'compare', 'setup'];   // the four tabs; 'look' opens from Setup
+const VIEWS = ['calendar', 'notes', 'compare', 'setup'], INNER = ['look', 'plus', 'guide'];   // the four tabs, and the screens that open from Setup
 const MAX_SLOTS = 120;
 const THEMES = [['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']];
 const MAX_RANGE = 366;
@@ -64,7 +64,7 @@ function labelOf(t) {
 
 /* ---------- State ---------- */
 function blankState() {
-  return { v: 1, people: [], types: [], patterns: {}, overrides: {}, notes: {}, pics: {}, settings: { weekStart: 1 } };
+  return { v: 1, people: [], types: [], patterns: {}, filled: {}, overrides: {}, notes: {}, pics: {}, settings: { weekStart: 1 } };
 }
 const isPic = id => typeof id === 'string' && /^[a-z0-9]{8,40}$/.test(id);   // a note's picture, by name
 // The web version had no leave setting: it went by the name
@@ -92,13 +92,13 @@ function normalise(raw) {
         .sort((a, b) => a.start < b.start ? -1 : 1);
     }
   }
-  if (d.overrides && typeof d.overrides === 'object') {
-    for (const pid of Object.keys(d.overrides)) {
-      const m = d.overrides[pid];
+  for (const box of ['filled', 'overrides']) if (d[box] && typeof d[box] === 'object') {   // rosters filled in day by day, and single days changed on top of either kind
+    for (const pid of Object.keys(d[box])) {
+      const m = d[box][pid];
       if (!m || typeof m !== 'object') continue;
       const out = {};
       for (const k of Object.keys(m)) if (isKey(k) && typeof m[k] === 'string') out[k] = m[k];
-      s.overrides[pid] = out;
+      if (box === 'overrides' || Object.keys(out).length) s[box][pid] = out;
     }
   }
   if (d.notes && typeof d.notes === 'object') {
@@ -114,12 +114,15 @@ function normalise(raw) {
   }
   if (d.settings && (d.settings.weekStart === 0 || d.settings.weekStart === 1)) s.settings.weekStart = d.settings.weekStart;
   if (d.settings && s.people.some(p => p.id === d.settings.me)) s.settings.me = d.settings.me;
+  const pay = d.settings && cleanPay(d.settings.pay);
+  if (pay) s.settings.pay = pay;
   return s;
 }
 
 let state = blankState();
 const now = new Date();
-const ui = { person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
+const FREE = { bg: { mode: 'look', colour: '#1d3557', pattern: 'none', strength: 1 }, glow: { shared: 'auto', off: '', leave: '', today: '' } };   // the free look settings, as they come
+const ui = { bg: { ...FREE.bg }, glow: { ...FREE.glow }, pace: 'calm', tips: [], rained: '', payAsked: false, fillSpan: 14, fillFrom: '', person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
 let sheet = null;
 let noteEdit = null; // { mode: 'add' | 'edit', key, text, err, prefilled } while the note card is open
 
@@ -130,11 +133,14 @@ const meId = () => { const m = state.settings.me; return m && personById(m) ? m 
 // Everyone the app shows. The free version shows one person; anyone else stays saved, and comes back with Vigilia Plus.
 const crew = () => Native.plus ? state.people : state.people.filter(p => p.id === meId());
 const inCrew = id => crew().some(p => p.id === id);
-const hasPattern = pid => (state.patterns[pid] || []).some(s => s.slots.length);
+// A roster is a repeating pattern, days filled in by hand, or both
+const hasPattern = (pid, repeating = false) => (state.patterns[pid] || []).some(s => s.slots.length) || !repeating && Object.keys(state.filled[pid] || {}).length > 0;
 
 /* ---------- Roster engine ---------- */
-// The pattern in force on a date is the one with the latest start date on or before it.
+// A day filled in by hand counts first. Otherwise the pattern in force is the one with the latest start date on or before it.
 function patternSlot(pid, key) {
+  const f = (state.filled[pid] || {})[key];
+  if (f !== undefined && (f === 'off' || typeById(f))) return f;
   let best = null;
   for (const seg of (state.patterns[pid] || [])) {
     if (seg.slots.length && seg.start <= key && (!best || seg.start > best.start)) best = seg;
@@ -241,7 +247,16 @@ function loadUI() {
     const u = JSON.parse(Native.get(KEY_UI) || '{}');
     for (const k of ['person', 'a', 'b', 'patPerson']) if (typeof u[k] === 'string') ui[k] = u[k];
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
-    if (u.home === 'simple') ui.home = 'simple';
+    if (u.home === 'simple' || u.home === 'philosophical') ui.home = u.home;
+    const hexed = c => /^#[0-9a-f]{6}$/i.test(c || '');
+    if (u.bg && typeof u.bg === 'object') ui.bg = { mode: u.bg.mode === 'colour' ? 'colour' : 'look', colour: hexed(u.bg.colour) ? u.bg.colour : FREE.bg.colour, pattern: PATTERNS.some(([v]) => v === u.bg.pattern) ? u.bg.pattern : 'none', strength: STRENGTHS.some(([v]) => v === u.bg.strength) ? u.bg.strength : 1 };
+    if (u.glow && typeof u.glow === 'object') for (const k of Object.keys(ui.glow)) { const v = u.glow[k]; if (v === '' || hexed(v) || v === 'auto' && k === 'shared') ui.glow[k] = v; }
+    if (PACES.some(([v]) => v === u.pace)) ui.pace = u.pace;
+    if (Array.isArray(u.tips)) ui.tips = u.tips.filter(t => typeof t === 'string').slice(0, 20);
+    if (isKey(u.rained)) ui.rained = u.rained;
+    if (isKey(u.fillFrom)) ui.fillFrom = u.fillFrom;
+    if ([7, 14, 0].includes(u.fillSpan)) ui.fillSpan = u.fillSpan;
+    ui.payAsked = u.payAsked === true;
     if (isKey(u.lastBackup)) ui.lastBackup = u.lastBackup;
     for (const k of ['noteNext', 'noteLine']) if (typeof u[k] === 'boolean') ui[k] = u[k];
     if (u.noteStyle === 'line') ui.noteStyle = 'line';
@@ -250,8 +265,8 @@ function loadUI() {
   } catch (_) { /* start with the defaults */ }
 }
 function saveUI() {
-  const { person, a, b, patPerson, theme, home, remind } = ui;
-  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leaveCollapsed: !!ui.leaveCollapsed }));
+  const { person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom } = ui;
+  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leaveCollapsed: !!ui.leaveCollapsed }));
 }
 // Every change goes through commit(): it remembers the state before the change so the toast's Undo can put it back.
 let lastSaved = null, undoSnap = null, toastTimer = null;
@@ -300,14 +315,16 @@ function init() {
     if (kept) Native.send({ t: 'note-keep', ids: Object.values(state.pics).flat() });   // lets the app clear out pictures no note has used for a week
   } catch (_) { state = blankState(); }
   lastSaved = JSON.stringify(state);
+  if (!ui.payAsked && setupProgress().roster) ui.payAsked = true;   // already set up before paydays came along: it's in Setup when they want it
   render();
   sendRoster();
+  payRain();
 }
 
 /* ---------- Rendering ---------- */
 function currentView() {
   const h = location.hash.slice(1);
-  return VIEWS.includes(h) || h === 'look' ? h : 'calendar';
+  return VIEWS.includes(h) || INNER.includes(h) ? h : 'calendar';
 }
 function activePerson() {
   if (ui.person && inCrew(ui.person)) return ui.person;
@@ -315,12 +332,12 @@ function activePerson() {
 }
 function render() {
   const view = currentView();
-  const tab = view === 'look' ? 'setup' : view;
+  const tab = INNER.includes(view) ? 'setup' : view;
   document.querySelectorAll('.tab').forEach(a => {
     if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('.tabs nav').style.setProperty('--i', VIEWS.indexOf(tab));
-  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'notes' ? viewNotes() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : viewCalendar();
+  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'notes' ? viewNotes() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : view === 'plus' ? viewPlus() : view === 'guide' ? viewGuide() : viewCalendar();
   renderTop();
 }
 function monthBar() {
@@ -336,7 +353,8 @@ function setupProgress() {
   const people = state.people.length > 0;
   const types = state.types.length > 0;
   const patterns = state.people.some(p => hasPattern(p.id));
-  return { people, types, patterns, done: people && types && patterns };
+  const roster = people && types && patterns, pay = !!state.settings.pay || ui.payAsked;
+  return { people, types, patterns, roster, pay, done: roster && pay };
 }
 function setupCard(sp) {
   return `<section class="card">
@@ -346,8 +364,11 @@ function setupCard(sp) {
         ${sp.people ? '' : '<button type="button" class="btn sm primary" data-action="add-person">Add name</button>'}</li>
       <li class="${sp.types ? 'done' : ''}"><div><strong>Create shift types</strong><span>Day, Night, Training, Annual Leave and so on.</span></div>
         <button type="button" class="btn sm${sp.people && !sp.types ? ' primary' : ''}" data-action="add-type">Add type</button></li>
-      <li class="${sp.patterns ? 'done' : ''}"><div><strong>Build a pattern</strong><span>The repeating cycle and the date it starts.</span></div>
-        <button type="button" class="btn sm${sp.people && sp.types ? ' primary' : ''}" data-action="add-pattern" data-pid="${esc(activePerson() || '')}" ${sp.people && sp.types ? '' : 'disabled'}>Add pattern</button></li>
+      <li class="${sp.patterns ? 'done' : ''}"><div><strong>Add your roster</strong><span>Build a repeating pattern, or fill it in as each one comes out.</span></div>
+        ${sp.patterns ? '' : `<span class="stack"><button type="button" class="btn sm${sp.people && sp.types ? ' primary' : ''}" data-action="add-pattern" data-pid="${esc(activePerson() || '')}" ${sp.people && sp.types ? '' : 'disabled'}>Add pattern</button>
+        <button type="button" class="btn sm" data-action="fill" ${sp.people && sp.types ? '' : 'disabled'}>Fill it in</button></span>`}</li>
+      <li class="${state.settings.pay ? 'done' : ''}"><div><strong>Set your payday</strong><span>Optional. It’s marked on your calendar.</span></div>
+        ${state.settings.pay ? '' : `<span class="stack"><button type="button" class="btn sm${sp.roster ? ' primary' : ''}" data-action="pay">Set payday</button>${sp.roster ? '<button type="button" class="btn sm" data-action="pay-skip">Skip</button>' : ''}</span>`}</li>
     </ol>
   </section>
   <section class="card"><h2 class="h">Pick a look</h2>${homePicker()}<p class="hint">You can change this in Setup whenever you like.</p></section>`;
@@ -355,39 +376,41 @@ function setupCard(sp) {
 function viewCalendar() {
   const parts = [];
   const sp = setupProgress();
-  if (!sp.done) parts.push(setupCard(sp));
+  if (!sp.done) parts.push(setupCard(sp)); else parts.push(tipCard('calendar'));
   if (!state.people.length) return parts.join('');
   const pid = activePerson();
   const person = personById(pid);
-  parts.push(monthBar());
+  const bar = monthBar();
   const tk = todayKey();
   const counts = new Map();
   const partner = partnerFor(pid);
   const partnerName = partner ? personById(partner).name : '';
-  let sharedShown = false;
   const cells = monthCells(ui.y, ui.m).map(c => {
     const r = resolve(pid, c.key);
     if (c.inMonth && r.val != null) counts.set(r.val, (counts.get(r.val) || 0) + 1);
     const t = r.val && r.val !== 'off' ? typeById(r.val) : null;
     const shared = !!partner && isOff(r.val) && isOff(resolve(partner, c.key).val);
-    if (shared && c.inMonth) sharedShown = true;
     const cls = ['cell', t ? 'filled' : r.val === 'off' ? 'isoff' : 'empty'];
     if (!c.inMonth) cls.push('out');
     if (c.key === tk) cls.push('today');
-    if (r.overridden) cls.push('ov');
+    const moved = r.overridden && r.base != null;
+    if (moved) cls.push('ov');
     if (shared) cls.push('shared');
+    const glow = c.inMonth ? glowOf(c.key, r.val, shared) : '', paid = pid === meId() && isPayday(c.key);
+    if (glow) cls.push('glow');
     const note = hasNote(c.key);
-    const label = `${fmtLong(c.key)}: ${describe(r.val, c.key)}${r.overridden ? ', changed from pattern' : ''}${shared ? ', both off with ' + partnerName : ''}${note ? ', has a note' : ''}`;
+    const label = `${fmtLong(c.key)}: ${describe(r.val, c.key)}${moved ? ', changed from your roster' : ''}${shared ? ', both off with ' + partnerName : ''}${paid ? ', payday' : ''}${note ? ', has a note' : ''}`;
     const st = t ? startFor(t, c.key) : '';
     const lab = t ? labelOf(t) : '';
-    const style = t ? ` style="--c:${safeColor(t.color)};--t:${textOn(t.color)}"` : '';
-    return `<button type="button" class="${cls.join(' ')}"${style} data-action="day" data-key="${c.key}" aria-label="${esc(label)}"><span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}${r.overridden ? OV_MARK : ''}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : shared ? SHARED_MARK : ''}</span></button>`;
+    const style = t || glow ? ` style="${t ? `--c:${safeColor(t.color)};--t:${textOn(t.color)};` : ''}${glow ? `--g:${glow}` : ''}"` : '';
+    return `<button type="button" class="${cls.join(' ')}"${style} data-action="day" data-key="${c.key}" aria-label="${esc(label)}">${paid ? `<span class="paymark" aria-hidden="true">${esc(state.settings.pay.icon)}</span>` : ''}<span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}${moved ? OV_MARK : ''}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : shared ? SHARED_MARK : ''}</span></button>`;
   }).join('');
-  parts.push(`<div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>`);
+  parts.push(`<div class="board">${bar}<div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div></div>`);
   if (!hasPattern(pid)) {
-    parts.push(`<div class="card note"><span>No pattern set for ${esc(person.name)} yet.</span>
-      <button type="button" class="btn sm primary" data-action="add-pattern" data-pid="${esc(pid)}" ${state.types.length ? '' : 'disabled'}>Build pattern</button></div>`);
+    if (sp.done) parts.push(`<div class="card note"><span>No roster for ${esc(person.name)} yet.</span>
+      <span class="tools"><button type="button" class="btn sm primary" data-action="add-pattern" data-pid="${esc(pid)}" ${state.types.length ? '' : 'disabled'}>Build pattern</button><button type="button" class="btn sm" data-action="fill" ${state.types.length ? '' : 'disabled'}>Fill it in</button></span></div>`);
   }
+  parts.push(fillNudge(pid));
   parts.push(daysOffCard(pid));
   parts.push(calendarNotes());
   parts.push(leavePanel(pid));
@@ -398,7 +421,7 @@ function viewCalendar() {
   }
   if (counts.get('off')) legend.push(`<li><span class="sw offsw"></span>Off <b>${counts.get('off')}</b></li>`);
   if (legend.length) parts.push(`<section class="card tight"><h3 class="h sm">${MONTH_FULL[ui.m]} totals</h3><ul class="legend">${legend.join('')}</ul></section>`);
-  parts.push(`<p class="hint marklegend"><span>Tap a day to change its shift or add a note. Swipe the calendar to change month.</span><span class="item">${OV_MARK}Changed from pattern</span><span class="item">${NOTE_MARK}Has a note</span>${partner ? `<span class="item">${SHARED_MARK}Both off with ${esc(partnerName)}</span>` : ''}</p>`);
+  parts.push(`<p class="hint marklegend"><span>Tap a day to change its shift or add a note. Hold a day to put leave on it. Swipe to change month.</span><span class="item">${OV_MARK}Changed from your roster</span><span class="item">${NOTE_MARK}Has a note</span>${partner ? `<span class="item">${SHARED_MARK}Both off with ${esc(partnerName)}</span>` : ''}${state.settings.pay && pid === meId() ? `<span class="item"><span aria-hidden="true">${esc(state.settings.pay.icon)}</span>Payday</span>` : ''}</p>`);
   return parts.join('');
 }
 // Upcoming leave: blocks of consecutive days on shift types that count as leave, for the selected person.
@@ -515,7 +538,7 @@ function viewCompare() {
       <p>Add a second person, give them a pattern, and the days you’re both off show up here. You can also open a roster someone has sent you.</p>
       <div class="tools"><button type="button" class="btn primary" data-action="add-person">Add person</button><button type="button" class="btn" data-action="file-open">Open a roster file</button></div></section>`;
   }
-  return compareBody();
+  return tipCard('compare') + compareBody();
 }
 function compareBody() {
   const [a, b] = comparePair();
@@ -545,18 +568,18 @@ function compareBody() {
       <span class="vs">and</span>
       <div class="field"><label for="cmp-b">Bottom row</label><select class="input" id="cmp-b">${opt(b)}</select></div>
     </div>
-    ${monthBar()}
-    <div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>
+    <div class="board">${monthBar()}
+    <div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div></div>
     <ul class="legend"><li><span class="sw both"></span>Both off</li><li>${NOTE_MARK}Has a note</li><li class="muted">Leave types ticked as a day off count as off. Tap a day for details.</li></ul>
     <section class="card${runRows ? ' sharecard' : ''}">
       <h3 class="h sm">Upcoming shared days off</h3>
       ${runRows ? `<div class="runs">${runRows}</div><p class="hint">Next 26 weeks. Tap a row to jump to that month.</p>`
-        : `<p class="muted">None in the next 26 weeks${hasPattern(a) && hasPattern(b) ? '' : '. Both people need a pattern first'}.</p>`}
+        : `<p class="muted">None in the next 26 weeks${hasPattern(a) && hasPattern(b) ? '' : '. Both people need a roster first'}.</p>`}
     </section>`;
 }
 function viewSetup() {
   const people = crew().map(p => `<button type="button" class="row" data-action="edit-person" data-id="${esc(p.id)}">
-      <span class="grow"><strong>${esc(p.name)}</strong><small>${hasPattern(p.id) ? (state.patterns[p.id].length + ' pattern' + (state.patterns[p.id].length === 1 ? '' : 's')) : 'No pattern yet'}</small></span>
+      <span class="grow"><strong>${esc(p.name)}</strong><small>${hasPattern(p.id) ? rosterLine(p.id) : 'No roster yet'}</small></span>
       ${p.id === meId() ? '<span class="tag you">You</span>' : ''}
       <span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>`).join('');
   const types = state.types.map(t => `<button type="button" class="row" data-action="edit-type" data-id="${esc(t.id)}">
@@ -579,12 +602,14 @@ function viewSetup() {
     patternBlock = `
       ${crew().length > 1 ? `<div class="chips" role="group" aria-label="Whose patterns">${crew().map(p =>
         `<button type="button" class="chip" data-action="pick-pat-person" data-id="${esc(p.id)}" aria-pressed="${p.id === pp}">${esc(p.name)}</button>`).join('')}</div>` : ''}
-      ${segs || '<p class="muted">No pattern yet.</p>'}
-      <div><button type="button" class="btn primary" data-action="add-pattern" data-pid="${esc(pp)}" ${state.types.length ? '' : 'disabled'}>${list.length ? 'Add pattern change' : 'Add pattern'}</button></div>
-      <p class="hint">${state.types.length ? 'A newer pattern takes over from its start date. Day changes you make on the calendar stay in place.' : 'Create a shift type first.'}</p>`;
+      ${segs || (state.filled[pp] ? '' : '<p class="muted">No roster yet.</p>')}
+      ${filledRow(pp)}
+      <div class="tools"><button type="button" class="btn primary" data-action="add-pattern" data-pid="${esc(pp)}" ${state.types.length ? '' : 'disabled'}>${list.length ? 'Add pattern change' : 'Add pattern'}</button>
+        <button type="button" class="btn" data-action="fill" data-pid="${esc(pp)}" ${state.types.length ? '' : 'disabled'}>Fill in a roster</button></div>
+      <p class="hint">${state.types.length ? 'A pattern repeats by itself. If your shifts don’t repeat, fill in each week, fortnight or month as it comes out. Leave and single changes stay on top of either.' : 'Create a shift type first.'}</p>`;
   }
   const ws = state.settings.weekStart;
-  return `
+  return `${tipCard('setup')}
     <section class="card">
       <div class="sechead"><h2 class="h">${Native.plus ? 'People' : 'Your roster'}</h2>${Native.plus || !people ? `<button type="button" class="btn sm" data-action="add-person">${people ? 'Add person' : 'Add your name'}</button>` : ''}</div>
       ${people ? `<div class="rows">${people}</div>` : ''}
@@ -595,14 +620,15 @@ function viewSetup() {
       ${types ? `<div class="rows">${types}</div>` : '<p class="muted">No shift types yet. Add your rostered shifts plus extras like Training or Annual Leave.</p>'}
     </section>
     <section class="card">
-      <h2 class="h">Patterns</h2>
+      <h2 class="h">Roster</h2>
       ${patternBlock}
     </section>
+    ${payCard()}
     ${remindCard()}
     ${noteChoices()}
     <section class="card">
       <h2 class="h">Appearance</h2>
-      ${homePicker()}${look.photo && Native.plus && Native.photo ? '<p class="hint">Your background photo takes the place of the sky.</p>' : isScene() ? '<p class="hint">Philosophical always shows its own scene.</p>' : ''}
+      ${homePicker()}${{ photo: '<p class="hint">Your background photo takes the place of the sky.</p>', colour: '<p class="hint">Your background colour takes the place of the sky.</p>' }[backKind()] || ''}
       <div class="sechead wrap"><span>Light or dark</span>
         <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) =>
           `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div>
@@ -611,7 +637,7 @@ function viewSetup() {
           <button type="button" data-action="week-start" data-v="1" aria-pressed="${ws === 1}">Monday</button>
           <button type="button" data-action="week-start" data-v="0" aria-pressed="${ws === 0}">Sunday</button>
         </span></div>
-      <a class="lockrow" href="#look">${Native.plus ? '' : LOCK}<span>Customise the look</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
+      <a class="lockrow" href="#look"><span>Customise colours, backgrounds and animations</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
     </section>
     ${filesCard()}
     ${aboutCard()}`;
@@ -659,7 +685,7 @@ function renderSheet() {
   if (!sheet) return;
   const panel = $('#sheet-panel');
   const top = panel.scrollTop;
-  const fn = { tour: sheetTour, day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
+  const fn = { tour: sheetTour, chapter: sheetChapter, pay: sheetPay, fill: sheetFill, day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
   panel.innerHTML = fn(sheet);
   panel.scrollTop = top;
 }
@@ -685,7 +711,8 @@ function sheetDay(s) {
   const opts = [{ val: '__roster', name: 'As rostered', sub: describe(r.base, s.key), sw: '<span class="sw roster"></span>' }];
   for (const t of state.types) opts.push({ val: t.id, name: t.name, sub: timeRange(startFor(t, s.key), t.len) || (t.off ? 'Day off' : ''), sw: `<span class="sw" style="background:${safeColor(t.color)}"></span>` });
   opts.push({ val: 'off', name: 'Off', sub: '', sw: '<span class="sw offsw"></span>' });
-  return `${sheetHead(fmtLong(s.key), `${esc(p.name)}${ci ? ` · Day ${ci.day} of ${ci.len}` : ''} · rostered: ${esc(describe(r.base, s.key))}`)}
+  const paid = s.pid === meId() && isPayday(s.key);
+  return `${sheetHead(fmtLong(s.key), `${paid ? `${esc(state.settings.pay.icon)} Payday · ` : ''}${esc(p.name)}${ci ? ` · Day ${ci.day} of ${ci.len}` : ''} · rostered: ${esc(describe(r.base, s.key))}`)}
     ${noteRow(s.key)}
     ${cycleHTML(ci)}
     <div class="opts">${opts.map(o => `<button type="button" class="opt" data-action="day-choose" data-val="${esc(o.val)}" aria-pressed="${s.choice === o.val}">${o.sw}<span class="optx"><span>${esc(o.name)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('')}</div>
@@ -895,15 +922,17 @@ function deleteType() {
   const id = sheet.draft.id;
   const t = typeById(id);
   let slots = 0, ovs = 0;
+  for (const pid in state.filled) for (const k in state.filled[pid]) if (state.filled[pid][k] === id) slots++;
   for (const pid in state.patterns) for (const seg of state.patterns[pid]) for (const v of seg.slots) if (v === id) slots++;
   for (const pid in state.overrides) for (const k in state.overrides[pid]) if (state.overrides[pid][k] === id) ovs++;
   const bits = [];
-  if (slots) bits.push(`${slots} pattern slot${slots === 1 ? '' : 's'} will change to Off`);
+  if (slots) bits.push(`${slots} rostered day${slots === 1 ? '' : 's'} will change to Off`);
   if (ovs) bits.push(`${ovs} calendar change${ovs === 1 ? '' : 's'} will go back to the rostered shift`);
   openSheet({ kind: 'confirm', title: `Delete ${t.name}?`, yes: 'Delete',
     body: bits.length ? `${bits.join(', and ')}.` : 'It isn\'t used anywhere yet.',
     onYes: () => {
       state.types = state.types.filter(x => x.id !== id);
+      for (const pid in state.filled) for (const k in state.filled[pid]) if (state.filled[pid][k] === id) state.filled[pid][k] = 'off';
       for (const pid in state.patterns) for (const seg of state.patterns[pid]) seg.slots = seg.slots.map(v => v === id ? 'off' : v);
       for (const pid in state.overrides) {
         for (const k in state.overrides[pid]) if (state.overrides[pid][k] === id) delete state.overrides[pid][k];
@@ -933,10 +962,11 @@ function savePerson() {
 function deletePerson() {
   const p = personById(sheet.draft.id);
   openSheet({ kind: 'confirm', title: `Delete ${p.name}?`, yes: 'Delete',
-    body: `This removes ${p.name}’s patterns and calendar changes as well.`,
+    body: `This removes ${p.name}’s roster and calendar changes as well.`,
     onYes: () => {
       state.people = state.people.filter(x => x.id !== p.id);
       delete state.patterns[p.id];
+      delete state.filled[p.id];
       delete state.overrides[p.id];
       if (state.settings.me === p.id) delete state.settings.me;
     } });
@@ -985,19 +1015,17 @@ function goMonth(y, m) {
   if (!dir) { if (grid) grid.style.transform = ''; return; }
   if (monthBusy) return;
   Native.send({ t: 'tick' });
-  if (reduceMotion() || !grid || !grid.animate) { ui.y = y; ui.m = m; render(); return; }
+  const mv = moveFrames(shownLook().moves, dir, (grid && grid.style.transform) || 'translateX(0px)');
+  if (reduceMotion() || !mv || !grid || !grid.animate) { ui.y = y; ui.m = m; render(); return; }
   monthBusy = true;
-  const w = grid.offsetWidth;
-  const from = grid.style.transform || 'translateX(0px)';
   grid.classList.add('dragging');
-  const out = grid.animate([{ transform: from, opacity: 1 }, { transform: `translateX(${-dir * w * 0.55}px)`, opacity: 0 }],
-    { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+  const out = grid.animate(mv.out, { duration: mv.ms[0], easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
   out.onfinish = () => {
     ui.y = y; ui.m = m;
     render();
     monthBusy = false;
     const g = $('#main .grid'), t = $('#main .month');
-    if (g) g.animate([{ transform: `translateX(${dir * w * 0.45}px)`, opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }], { duration: 460, easing: SPRING });
+    if (g) g.animate(mv.in, { duration: mv.ms[1], easing: mv.ease });
     if (t) t.animate([{ transform: `translateX(${dir * 24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: SPRING });
   };
 }
@@ -1027,9 +1055,10 @@ function togglePanel(which) {
 }
 // Cards rise in one after another when a screen opens.
 function animateIn() {
-  if (reduceMotion()) return;
+  const kind = shownLook().moves, mv = kind === 'slide' ? { in: [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], ms: [0, 460], ease: SPRING } : moveFrames(kind, 1, 'none');
+  if (reduceMotion() || !mv) return;
   [...$('#main').children].slice(0, 8).forEach((el, i) => {
-    if (el.animate) el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: i * 40, easing: SPRING, fill: 'backwards' });
+    if (el.animate) el.animate(mv.in, { duration: mv.ms[1], delay: i * 40, easing: mv.ease, fill: 'backwards' });
   });
 }
 function popGrid() {
@@ -1048,6 +1077,14 @@ document.addEventListener('click', e => {
     case 'jump': { const k = el.dataset.key; window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); goMonth(+k.slice(0, 4), +k.slice(5, 7) - 1); break; }
     case 'undo': undo(); break;
     case 'home': setHome(el.dataset.v); break;
+    case 'bg-mode': case 'bg-colour': case 'bg-pattern': case 'bg-strength': case 'glow-day': case 'glow-colour': case 'pace': freeAction(a, el); break;
+    case 'pay': case 'pay-every': case 'pay-icon': case 'pay-rain': case 'pay-play': case 'pay-save': case 'pay-remove': case 'pay-skip': case 'pay-rain-now': payAction(a, el); break;
+    case 'fill': openFill(el.dataset.pid || activePerson()); break;
+    case 'fill-span': case 'fill-step': case 'fill-day': case 'fill-put': case 'fill-copy': case 'fill-clear': case 'fill-save': fillAction(a, el); break;
+    case 'hold-pick': case 'hold-more': case 'hold-close': case 'hold-first': holdAction(a, el); break;
+    case 'chapter': openSheet({ kind: 'chapter', id: el.dataset.v, play: {} }); break;
+    case 'chapter-go': case 'chapter-play': chapterAction(a, el); break;
+    case 'tip-done': tipDone(el.dataset.v); render(); break;
     case 'pick-pat-person': ui.patPerson = el.dataset.id; saveUI(); render(); break;
     case 'day': openDay(el.dataset.key); break;
     case 'cday': openSheet({ kind: 'cday', key: el.dataset.key }); break;
@@ -1076,7 +1113,7 @@ document.addEventListener('click', e => {
     case 'in-me': incomingMe(el.dataset.id); break;
     case 'remind-toggle': toggleRemind(); break;
     case 'open-settings': Native.send({ t: 'settings' }); break;
-    case 'look-theme': case 'look-accent': case 'look-set': case 'look-photo': case 'look-photo-clear': case 'look-icon': case 'look-reset': lookAction(a, el); break;
+    case 'look-theme': case 'look-accent': case 'look-set': case 'look-flip': case 'look-photo': case 'look-photo-clear': case 'look-icon': case 'look-reset': lookAction(a, el); break;
     case 'theme': ui.theme = el.dataset.v; saveUI(); applyLook(); render(); break;
     case 'week-start': state.settings.weekStart = +el.dataset.v === 0 ? 0 : 1; commit(); break;
     case 'sheet-close': closeSheet(); break;
@@ -1136,6 +1173,10 @@ document.addEventListener('input', e => {
     sheet.name = v;
   } else if (sheet.kind === 'day' && f === 'until') {
     sheet.until = v;
+  } else if (sheet.kind === 'pay') {
+    payInput(f, e.target);
+  } else if (sheet.kind === 'fill' && f === 'fill-from') {
+    if (isKey(v)) fillFrom(v);
   } else if (sheet.kind === 'pattern' && f === 'start') {
     sheet.draft.start = v;
     const prev = $('#pat-prev');
@@ -1159,7 +1200,7 @@ document.addEventListener('change', e => {
   if (sheet.kind === 'person' && t.id === 'f-me') sheet.draft.me = t.checked;
   if (sheet.kind === 'type' && t.dataset.field === 'off') { sheet.draft.off = t.checked; if (!t.checked) { sheet.draft.leave = false; renderSheet(); } }
   if (sheet.kind === 'type' && t.dataset.field === 'leave') { sheet.draft.leave = t.checked; if (t.checked) { sheet.draft.off = true; renderSheet(); } }
-  if (sheet.kind === 'type' && t.dataset.field === 'color') { sheet.draft.color = t.value; renderSheet(); }
+  if (sheet.kind === 'type' && t.dataset.field === 'color') { sheet.draft.color = t.value; pickedOwn(t); }   // not redrawn: that would close the colour panel
 });
 
 document.addEventListener('keydown', e => {
@@ -1173,7 +1214,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-window.addEventListener('hashchange', () => { closeSheet(true); closeNote(); applyLook(); render(); window.scrollTo({ top: 0 }); animateIn(); });
+window.addEventListener('hashchange', () => { closeSheet(true); closeNote(); closeHold(); leftScreen(); applyLook(); render(); window.scrollTo({ top: 0 }); animateIn(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyLook(); render(); });
 
 /* ---------- Gestures ---------- */

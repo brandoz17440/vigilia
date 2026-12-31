@@ -14,7 +14,7 @@ def app(browser, **size):
     return g
 def colours(g, phase, look='{}'):
     """[top, middle, horizon, far hills, near hills], or the fog scene's longer list for Philosophical"""
-    return g.evaluate(f"(l=>isScene(l)?sceneColours('{phase}',false):skyColours('{phase}',l,false))(cleanLook({look}))")
+    return g.evaluate(f"skyColours('{phase}',cleanLook({look}),false,({look}).theme==='philosophical')")
 def figure(g, who, sex, shade, much): return g.evaluate(f"Figures.draw('{who}','{sex}','{shade}',{much})")
 def emblem(size, watch=0): return f'<svg width="{size}" height="{size}" viewBox="0 0 40 40">' + ''.join(ARCS[i].replace('#', '#ffd98a' if i == watch else '#ffffff').replace('@', '1' if i == watch else '.45') for i in range(4)) + '<path transform="translate(19.3 20.7) rotate(-35)" fill="#ffd98a" d="M3.9 -6.4A7.5 7.5 0 1 0 3.9 6.4A6.4 6.4 0 0 1 3.9 -6.4z"/></svg>'
 def _arcs():

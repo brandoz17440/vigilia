@@ -4,7 +4,7 @@ import UIKit
 import WidgetKit
 
 /// Test builds only; none of this is in the App Store build.
-/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster, `-withpictures` with pictures on its notes. `-lookjson <json>` sets a style. `-widgets` draws every widget, `-plain` in the Simple look. `-at HHmm` sets the page’s clock.
+/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster, `-withpictures` with pictures on its notes. `-lookjson <json>` sets a style. `-withtips` leaves the first-visit tips to be seen. `-widgets` draws every widget, `-plain` in the Simple look. `-at HHmm` sets the page’s clock.
 /// `-withplus` pretends Vigilia Plus is bought. `-hash <screen>` opens a screen, `-js <code>` runs a script once it's open.
 enum TestSetup {
     static var plus: Bool { ProcessInfo.processInfo.arguments.contains("-withplus") }
@@ -25,7 +25,9 @@ enum TestSetup {
         if let n = value("demo") {
             var s = ["roster": demo(two: n == "two", pictures: args.contains("-withpictures"))]
             if let l = value("lookjson") { s["look"] = l }
-            if let u = value("uijson") { s["ui"] = u }
+            var ui: [String: Any] = args.contains("-withtips") ? [:] : ["payAsked": true, "tips": ["calendar", "notes", "compare", "setup", "look"]]
+            if let u = value("uijson"), let o = try? JSONSerialization.jsonObject(with: Data(u.utf8)) as? [String: Any] { ui.merge(o) { $1 } }
+            s["ui"] = String(data: try! JSONSerialization.data(withJSONObject: ui), encoding: .utf8)!
             SavedItems.shared.replaceAll(s)
         }
         if args.contains("-withphoto") { _ = BackgroundPhoto.save(sky()) }
@@ -43,7 +45,7 @@ enum TestSetup {
             "v": 1, "people": [["id": "a", "name": "Alex"]] + (two ? [["id": "j", "name": "Jordan"]] : []),
             "types": [type("D", "Day", "D", "#2563c9", "07:00", 8), type("A", "Afternoon", "A", "#d9911a", "14:00", 10), type("N", "Night", "N", "#6b42b8", "21:00", 10), type("T", "Training", "T", "#0f8b8d", "08:00", 8), type("AL", "Annual Leave", "AL", "#1f8a52", "", NSNull(), off: true)],
             "patterns": ["a": [["id": "p", "start": key(-41), "slots": cycle]]], "overrides": ["a": mine],
-            "notes": [key(3): "Swap with Sam, start 0800", key(8): "Dinner with Jordan"], "settings": ["weekStart": 1]
+            "notes": [key(3): "Swap with Sam, start 0800", key(8): "Dinner with Jordan"], "settings": ["weekStart": 1, "pay": ["every": 14, "date": key(9), "icon": "💰", "rain": true] as [String: Any]] as [String: Any]
         ]
         if two { s["patterns"] = ["a": [["id": "p", "start": key(-41), "slots": cycle]], "j": [["id": "q", "start": key(-39), "slots": cycle]]]; s["overrides"] = ["a": mine, "j": theirs] }
         if pictures { s["pics"] = [key(3): [sky(), sky(true)].compactMap(NotePictures.save), key(12): [sky(true)].compactMap(NotePictures.save)] }

@@ -82,8 +82,16 @@ const SCENES = {
   dusk: ['#251f49', '#774f78', '#eb9f7c', '#f0c1a6', '#a97c93', '#6d547e', '#3f3860', '#1b1833', '#7d5268', '#ffcf9a', '#27193c', 0.38],
   night: ['#070b1c', '#1a2546', '#4a5b80', '#8494b1', '#46567b', '#2b395e', '#1a2445', '#080c1c', '#33426a', '#f3e6c4', '#0a1128', 0.56]
 };
-function sceneColours(phase, dark) {
-  const c = [...SCENES[phase]];
+const SCENE_RIDGES = [
+  'M0 247L22 240L41 243L66 229L80 235L97 228L121 241L150 238L176 246L205 236L226 226L238 230L252 222L272 233L296 229L322 240L348 233L372 242L402 236V336H0z',
+  'M0 256L18 261L38 252L55 257L84 268L112 262L128 254L139 257L158 248L171 254L190 266L222 270L254 262L283 267L320 258L356 268L402 256V336H0z',
+  'M0 276L14 270L29 274L46 283L74 288L104 284L130 290L168 284L186 274L196 277L207 270L221 278L240 289L270 294L300 290L352 297L380 288L402 280V336H0z'
+];
+// A colour theme or accent washes over the scene; the sun, the fog and the figure keep their own light
+function sceneColours(phase, dark, l = shownLook()) {
+  const c = [...SCENES[phase]], tint = l.accent || TINTS[l.theme], grey = l.theme === 'ink' && !l.accent;
+  if (grey) for (let i = 0; i < 9; i++) { const y = rgb(c[i]).reduce((s, n, j) => s + n * [0.3, 0.59, 0.11][j], 0); c[i] = hex([y, y, y]); }
+  else if (tint) [0.5, 0.46, 0.14, 0.14, 0.36, 0.44, 0.5, 0.34, 0.4].forEach((k, i) => { c[i] = mix(c[i], tint, k); });
   if (dark && phase !== 'night') for (let i = 0; i < 10; i++) c[i] = mix(c[i], '#0a0f20', 0.24);
   for (const i of [0, 1]) for (let k = 0; k < 14 && contrast(c[i], '#ffffff') < 4.6; k++) c[i] = mix(c[i], '#0a1020', 0.05);   // white words sit on these
   return c;
@@ -96,9 +104,9 @@ function sceneSVG(phase, c, small, who, sex) {
   const stars = n => lay('stars s' + n, `<g fill="#fff">${STARS.filter((_, i) => i % 3 === n).map(s => `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${s[2]}" opacity="${s[3].toFixed(2)}"/>`).join('')}</g>`);
   const orb = small ? '' : `<div class="orb">${lay('halo', `<defs><radialGradient id="sh"><stop offset=".3" stop-color="${c[9]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[9]}" stop-opacity="0"/></radialGradient></defs><circle cx="330" cy="188" r="92" fill="url(#sh)"/>`)}${lay('disc', `<circle cx="330" cy="188" r="40" fill="${c[9]}" opacity=".93"/>`)}</div>`;
   return `${night ? stars(0) + stars(1) + stars(2) : ''}${orb}
-    ${lay('', `<defs>${down('ra', c[4], 226, 262)}${down('rb', c[5], 242, 284)}${down('rm', '', 250, 306, 0.85)}</defs><path fill="url(#ra)" d="M0 247L22 240L41 243L66 229L80 235L97 228L121 241L150 238L176 246L205 236L226 226L238 230L252 222L272 233L296 229L322 240L348 233L372 242L402 236V336H0z"/><path fill="url(#rb)" d="M0 256L18 261L38 252L55 257L84 268L112 262L128 254L139 257L158 248L171 254L190 266L222 270L254 262L283 267L320 258L356 268L402 256V336H0z"/><rect y="250" width="402" height="86" fill="url(#rm)"/>`)}
+    ${lay('', `<defs>${down('ra', c[4], 226, 262)}${down('rb', c[5], 242, 284)}${down('rm', '', 250, 306, 0.85)}</defs><path fill="url(#ra)" d="${SCENE_RIDGES[0]}"/><path fill="url(#rb)" d="${SCENE_RIDGES[1]}"/><rect y="250" width="402" height="86" fill="url(#rm)"/>`)}
     ${lay('wisp fog', `<defs><radialGradient id="rf"><stop offset="0" stop-color="${c[3]}" stop-opacity=".62"/><stop offset="1" stop-color="${c[3]}" stop-opacity="0"/></radialGradient></defs><g fill="url(#rf)"><ellipse cx="96" cy="266" rx="170" ry="15"/><ellipse cx="318" cy="262" rx="150" ry="13"/><ellipse cx="190" cy="284" rx="190" ry="14"/></g>`)}
-    ${lay('', `<defs>${down('rc', c[6], 258, 316)}</defs><path fill="url(#rc)" d="M0 276L14 270L29 274L46 283L74 288L104 284L130 290L168 284L186 274L196 277L207 270L221 278L240 289L270 294L300 290L352 297L380 288L402 280V336H0z"/>${small ? '' : `<path fill="${c[7]}" d="M236 336L250 321L262 318L273 304L284 300L291 289L301 284L343 283L353 290L364 292L374 303L388 307L402 318V336z"/><path fill="${c[8]}" opacity=".55" d="M291 289L301 284L343 283L353 290L336 288L318 291L306 288zM273 304L284 300L291 303L280 309zM353 290L364 292L374 303L362 299z"/>`}`)}
+    ${lay('', `<defs>${down('rc', c[6], 258, 316)}</defs><path fill="url(#rc)" d="${SCENE_RIDGES[2]}"/>${small ? '' : `<path fill="${c[7]}" d="M236 336L250 321L262 318L273 304L284 300L291 289L301 284L343 283L353 290L364 292L374 303L388 307L402 318V336z"/><path fill="${c[8]}" opacity=".55" d="M291 289L301 284L343 283L353 290L336 288L318 291L306 288zM273 304L284 300L291 303L280 309zM353 290L364 292L374 303L362 299z"/>`}`)}
     ${small ? '' : lay('fig', `<g transform="translate(322 285.5) scale(1.1)">${Figures.draw(who, sex, c[10], c[11])}</g>`)}
     ${lay('', `<defs>${down('rn', '', 286, 330, 0.55)}</defs><rect y="286" width="402" height="50" fill="url(#rn)"/>`)}`;
 }

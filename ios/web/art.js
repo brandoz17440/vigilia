@@ -1,10 +1,11 @@
 'use strict';
 /* The widgets' skies. The page draws them, so they always match the app: four times of day, square for the small widget and wide for the others. */
-const ART_VERSION = 2, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
+const ART_VERSION = 3, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
 const keptLook = () => Native.plus ? look : PLAIN;                       // what's saved, not what's being tried on
-const plainWidgets = (l = keptLook()) => ui.home === 'simple' && !isScene(l);
-function artSVG(phase, wide, l = keptLook(), dark = isDark()) {
-  const own = isScene(l), c = own ? sceneColours(phase, dark) : skyColours(phase, l, dark), H = own ? 336 : 300, [mid, low] = own ? [0.62, 0.88] : [0.7, 0.97];
+const keptScene = () => Native.plus && ui.home === 'philosophical';
+const plainWidgets = () => ui.home === 'simple';
+function artSVG(phase, wide, l = keptLook(), dark = isDark(), own = keptScene()) {
+  const c = skyColours(phase, l, dark, own), H = own ? 336 : 300, [mid, low] = own ? [0.62, 0.88] : [0.7, 0.97];
   const flat = (small, clear) => (own ? sceneSVG(phase, c, small, l.who, l.sex) : skySVG(phase, c, small, ART_HOURS[phase], wide ? null : [348, 180]))
     .replace(clear ? /<svg class="wisp"[\s\S]*?<\/svg>/ : '', '').replace(/<\/?div[^>]*>/g, '').replace(/<svg class="[^"]*" viewBox="[^"]*" preserveAspectRatio="[^"]*">/g, `<svg width="402" height="${H}" viewBox="0 0 402 ${H}">`);
   // The wide one runs on to the left: mountains as a mirror image, hills with a stretch of their own
@@ -19,10 +20,11 @@ async function artPicture(phase, wide) {
   cv.getContext('2d').drawImage(img, 0, 0, a.w, a.h);
   return cv.toDataURL('image/jpeg', 0.88).split(',')[1];
 }
-let drawingArt = false;
+let drawingArt = false, artTimer = null;
+const sendArtSoon = () => { clearTimeout(artTimer); artTimer = setTimeout(sendArt, 1200); };   // waits for someone to finish sliding through colours
 async function sendArt() {
-  const l = keptLook(), key = JSON.stringify([ART_VERSION, l.theme, l.accent, l.who, l.sex, isDark()]);
-  if (plainWidgets(l) || Native.art === key || drawingArt) return;
+  const l = keptLook(), key = JSON.stringify([ART_VERSION, keptScene(), l.theme, l.accent, l.who, l.sex, isDark()]);
+  if (plainWidgets() || Native.art === key || drawingArt) return;
   drawingArt = true;
   try {
     const pics = {};

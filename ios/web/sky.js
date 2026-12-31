@@ -1,6 +1,6 @@
 'use strict';
-/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free; the choice is ui.home. */
-const HOMES = [['first', 'First light', 'A sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar']];
+/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical comes with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
+const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above rolling fog']];
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * k)); };
 
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -20,8 +20,8 @@ const SKIES = {   // top, where the words sit, horizon, far hills, near hills
   night: ['#060a1c', '#141d4a', '#43366f', '#1b2350', '#111838']
 };
 const TINTS = { evening: '#7d2f66', midnight: '#1b2a63', cockcrow: '#9c3f24', morning: '#0b6670', gum: '#35602c', ink: '' };
-function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark()) {
-  if (isScene(l)) return sceneColours(phase, dark);
+function skyColours(phase = phaseNow(), l = shownLook(), dark = isDark(), scene = isScene()) {
+  if (scene) return sceneColours(phase, dark, l);
   const tint = l.accent || TINTS[l.theme], grey = l.theme === 'ink' && !l.accent;
   let c = SKIES[phase].map((v, i) => {
     if (grey) { const y = rgb(v).reduce((s, n, j) => s + n * [0.3, 0.59, 0.11][j], 0); return hex([y, y, y]); }
@@ -75,7 +75,7 @@ function nextWork(pid, now, today) {
 function nowFor(pid) {
   if (!pid) return { label: 'Welcome', title: 'Every shift, for years ahead', wide: true };
   const name = personById(pid).name, who = s => pid === meId() ? s : `${name}: ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
-  if (!hasPattern(pid)) return { label: 'Your roster', title: name, detail: 'No pattern yet' };
+  if (!hasPattern(pid)) return { label: 'Your roster', title: name, detail: 'No roster yet' };
   const now = clockNow(), today = keyToNum(todayKey()), next = nextWork(pid, now, today);
   const then = next ? `Next: ${shiftName(next.t)}, ${whenOn(next.num, today)}${next.st ? ' ' + fmtTime(next.st) : ''}` : 'Nothing rostered after this';
   for (const n of [today, today - 1]) {
@@ -86,6 +86,7 @@ function nowFor(pid) {
   if (t && t.from !== null && t.from > now) return { label: who(`Starts in ${lasts(t.from - now)}`), title: shiftName(t.t), detail: `Today ${timeRange(t.st, t.t.len).replace('-', ' to ')}` };
   if (t && !t.to) return { label: who('Today'), title: shiftName(t.t), detail: then };
   if (t) return next ? { label: who('Done for today, next up'), title: shiftName(next.t), detail: `${whenOn(next.num, today).replace(/^./, c => c.toUpperCase())}${next.st ? ' ' + timeRange(next.st, next.t.len).replace('-', ' to ') : ''}` } : { label: who('Today'), title: 'Done for today', detail: then };
+  if (!next && !hasPattern(pid, true) && resolve(pid, todayKey()).val == null) return { label: who('Today'), title: 'Nothing set', detail: 'Fill in your next roster when it comes out' };
   const v = resolve(pid, todayKey()).val, off = v && v !== 'off' ? typeById(v) : null;
   return { label: who('Today'), title: off ? off.name : v === 'off' ? 'Day off' : 'Nothing set', detail: then };
 }
@@ -97,33 +98,28 @@ function togetherNow() {
 function heroFor(view) {
   if (view === 'notes') { const k = noteKeys().filter(x => x >= todayKey()); return k.length ? { label: 'Notes', title: `${k.length} coming up`, detail: `Next: ${whenOn(keyToNum(k[0]), keyToNum(todayKey()))}, ${whenNote(k[0])}`.replace(/: (today|tomorrow), .*/, ': $1') } : { label: 'Notes', title: 'Nothing coming up', wide: true }; }
   if (view === 'setup') return { title: 'Setup', small: true };
+  if (INNER.includes(view)) return { title: '', small: true };   // these have a heading of their own
   if (view === 'compare') return Native.plus && crew().length > 1 ? togetherNow() : { label: 'Compare', title: 'See when you’re both off', wide: true };
   return nowFor(activePerson());
 }
 
 /* ---------- Drawing it ---------- */
-let drawnNow = '', drawnSky = '', sentBar = '';
-const showsSky = () => (ui.home === 'first' || isScene()) && !document.documentElement.classList.contains('has-photo');
+let drawnNow = '', sentBar = '', backdrop = { over: 'dark', top: '#eef1f4' };
 function renderTop() {
-  const view = currentView(), n = heroFor(view), root = document.documentElement, sky = showsSky();
-  root.dataset.home = sky ? 'first' : 'simple';
+  const view = currentView(), n = heroFor(view), root = document.documentElement;
+  backdrop = renderBack(); root.dataset.home = shownHome();
   const html = `${n.label ? `<p class="nl">${esc(n.label)}</p>` : ''}<h2 class="nt${n.wide ? ' wide' : ''}">${esc(n.title)}</h2>${n.detail ? `<p class="nd">${esc(n.detail)}</p>` : ''}${n.more ? `<p class="nd">${esc(n.more)}</p>` : ''}`;
   if (html !== drawnNow) { drawnNow = html; $('#now').innerHTML = html; $('#now').className = n.small ? 'small' : ''; }
-  const phase = phaseNow(), c = skyColours(phase), l = shownLook(), art = !sky ? '' : isScene(l) ? sceneSVG(phase, c, n.small, l.who, l.sex) : skySVG(phase, c, n.small);
-  if (art !== drawnSky) { drawnSky = art; $('#sky').innerHTML = art; }
-  $('#sky').style.background = !sky ? '' : isScene(l) ? sceneCSS(c) : skyCSS(c);
   $('#mark').innerHTML = markSVG();
   const list = crew(), pick = view === 'calendar' && list.length > 1;
   $('#who').innerHTML = pick ? `<select id="who-pick" aria-label="Whose roster">${list.map(p => `<option value="${esc(p.id)}"${p.id === activePerson() ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
-  document.documentElement.style.setProperty('--hero', $('#hero').offsetHeight + 'px');
   topBar();
 }
-// The bar at the very top is clear over the sky, and turns solid once the page has slid up under it
+// The bar at the very top is clear to begin with, and fills in once the page has slid up under it
 function topBar() {
-  const y = Math.max(0, window.scrollY), hero = $('#hero'), sky = showsSky(), past = y > hero.offsetHeight - 26;
-  $('#now').style.opacity = sky ? Math.max(0, 1 - y / 150).toFixed(2) : '';
+  const past = window.scrollY > Math.max(6, $('#hero').offsetHeight - 26), float = document.documentElement.hasAttribute('data-float') && document.documentElement.dataset.back !== 'photo';
   document.documentElement.classList.toggle('past', past);
-  const over = sky && !past, bar = { t: 'bar', light: over || isDark(), bg: sky && y < 8 ? skyColours()[0] : getComputedStyle(document.documentElement).getPropertyValue('--page').trim() }, key = JSON.stringify(bar);
+  const bar = { t: 'bar', light: float ? backdrop.over === 'light' : isDark(), bg: float ? backdrop.top : palette().bg }, key = JSON.stringify(bar);
   if (key !== sentBar) { sentBar = key; Native.send(bar); }
 }
 window.addEventListener('scroll', topBar, { passive: true });
@@ -132,13 +128,18 @@ setInterval(() => { if (!document.hidden && document.activeElement !== $('#who-p
 
 /* ---------- Choosing between the two ---------- */
 function homePicker() {
-  const c = skyColours('day', PLAIN, false);
-  const mini = v => `<span class="mini ${v}" aria-hidden="true"><i class="mt"${v === 'first' ? ` style="background:${skyCSS(c)}"` : ''}><b></b><b></b>${v === 'first' ? '<u></u>' : ''}</i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('')}</i></span>`;
-  return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${ui.home === v}">${mini(v)}<span><strong>${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
+  const l = shownLook(), pic = own => uri(artSVG(own ? 'dawn' : 'day', false, l, false, own).svg), cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
+  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${pic(v !== 'first')}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
+  return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${shownHome() === v}">${mini(v)}<span><strong>${v === 'philosophical' && !Native.plus ? LOCK : ''}${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
 }
 function setHome(v) {
-  ui.home = v === 'simple' ? 'simple' : 'first'; saveUI(); Native.send({ t: 'tick' }); applyLook(); render();
-  const b = $(`[data-action="home"][data-v="${ui.home}"]`); if (b) b.focus({ preventScroll: true });
+  Native.send({ t: 'tick' });
+  if (v === 'philosophical' && !Native.plus) {   // tried on, on the Customise screen, and kept once unlocked
+    trying = true;
+    if (currentView() !== 'look') { location.hash = 'look'; return; }
+  } else { trying = false; ui.home = v; if (ui.bg.mode === 'colour') ui.bg.mode = 'look'; saveUI(); }
+  applyLook(); render();
+  const b = $(`[data-action="home"][data-v="${shownHome()}"]`); if (b) b.focus({ preventScroll: true });
 }
 
 /* ---------- The next days off ---------- */

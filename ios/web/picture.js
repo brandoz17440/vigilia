@@ -8,7 +8,7 @@ const weekStartOf = n => n - ((new Date(n * DAY_MS).getUTCDay() - state.settings
 function openPicture() {
   const pid = activePerson();
   if (!pid) { showToast('Add your name first', false); return; }
-  if (!hasPattern(pid) && !Object.keys(state.overrides[pid] || {}).length) { showToast('Build a pattern first', false); return; }
+  if (!hasPattern(pid) && !Object.keys(state.overrides[pid] || {}).length) { showToast('Add your roster first', false); return; }
   const now = new Date(), thisMonth = ui.y === now.getFullYear() && ui.m === now.getMonth();
   openSheet({ kind: 'picture', pid, y: ui.y, m: ui.m, wk: weekStartOf(keyToNum(thisMonth ? todayKey() : toKey(ui.y, ui.m, 1))), src: '', ready: false, busy: false });
   drawPicture();

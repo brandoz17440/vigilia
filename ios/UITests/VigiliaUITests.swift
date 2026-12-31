@@ -32,7 +32,8 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(sees("Tap out one cycle")); for v in ["Day", "Day", "Night", "Off", "Off"] { app.webViews.buttons[v].firstMatch.tap() }
         XCTAssertTrue(sees("5-day cycle")); sleep(1); shot("tour-2"); tap("Next")
         XCTAssertTrue(sees("Change a day")); button(": Night").tap(); XCTAssertTrue(sees("1 day of leave")); sleep(1); shot("tour-3"); tap("Next")
-        XCTAssertTrue(sees("Let your iPhone keep watch")); sleep(1); shot("tour-4"); tap("Set up my roster")
+        XCTAssertTrue(sees("Let your iPhone keep watch")); sleep(1); shot("tour-4"); tap("Next")
+        XCTAssertTrue(sees("there’s more")); sleep(1); shot("tour-5"); tap("Set up my roster")
         XCTAssertTrue(app.webViews.textFields["Name"].firstMatch.waitForExistence(timeout: 12), "the tour should lead into adding a name"); tap("Cancel"); sleep(1)
         tap("Add name")
         let name = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(name.waitForExistence(timeout: 12), "Add name didn’t open"); sleep(1)
@@ -107,6 +108,25 @@ final class VigiliaUITests: XCTestCase {
         sleep(2); s.tap(); sleep(1); XCTAssertEqual(s.value as? String, "1", "Simple should be picked once it’s tapped"); shot("look-picker"); tab("Calendar"); shot("simple")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); shot("simple-restart"); tab("Setup")
         XCTAssertTrue(s.waitForExistence(timeout: 10)); XCTAssertEqual(s.value as? String, "1", "Simple should still be picked after a restart")
+    }
+
+    /// Your own colour: Apple's colour panel has to stay open while its sliders move
+    func test9TheColourPanelStaysOpen() {
+        start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
+        let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
+        for _ in 0..<6 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
+        sleep(1); own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let sliders = app.buttons["Sliders"].firstMatch; XCTAssertTrue(sliders.waitForExistence(timeout: 20), "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
+        for n in [0.2, 0.8, 0.45] { let s = app.sliders.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
+        XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
+    }
+
+    /// Holding a day opens the leave menu; what's picked there lands on the day
+    func test10HoldingADay() {
+        start("-fresh", "-demo", "one"); let day = button(": Night 2100-0700"); XCTAssertTrue(day.waitForExistence(timeout: 12)); let when = String(day.label.prefix { $0 != ":" })
+        day.press(forDuration: 1.0); let leave = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Annual Leave")).firstMatch
+        XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the leave menu"); sleep(1); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(button("\(when): Annual Leave").waitForExistence(timeout: 8), "the leave should be on that day"); sleep(1); shot("hold-after")
     }
 
     /// A backup from the older web version: free to import, and it asks whose phone this is
