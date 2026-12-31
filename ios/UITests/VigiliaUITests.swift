@@ -115,8 +115,10 @@ final class VigiliaUITests: XCTestCase {
         start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
         let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
         for _ in 0..<6 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
-        sleep(3); own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let sliders = app.buttons["Sliders"].firstMatch; XCTAssertTrue(sliders.waitForExistence(timeout: 45), "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
+        sleep(3); let sliders = app.buttons["Sliders"].firstMatch
+        // A freshly started simulator can fail to bring up Apple’s panel the first time; another tap has to work
+        for n in 1...3 where !sliders.exists { own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); if sliders.waitForExistence(timeout: 15) { print("SAW the panel after tap", n) } }
+        XCTAssertTrue(sliders.exists, "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
         for n in [0.2, 0.8, 0.45] { let s = app.sliders.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
         XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
     }

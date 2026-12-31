@@ -215,6 +215,8 @@ function lookInput(t, done) {
   if (done) { saveLook(); saveUI(); }
 }
 // Shows the person's own colour as the one that's picked, without redrawing
+// If Apple's colour panel didn't come up, the box keeps the focus and iOS ignores every later tap on it. Letting go first gives the tap another go
+document.addEventListener('pointerdown', e => { if (e.target.type === 'color' && document.activeElement === e.target) e.target.blur(); }, true);
 function pickedOwn(input) {
   const own = input.parentElement;
   own.parentElement.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', String(s === own)));
