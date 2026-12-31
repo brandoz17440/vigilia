@@ -49,6 +49,9 @@ html, body { overscroll-behavior-x: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; margin: 0; }
 html { background: var(--bg); }
+/* Until the scripts have drawn it, a slow iPhone shows the launch colour instead of a half-made page */
+html.wait { background: none; }
+html.wait body { visibility: hidden; }
 body {
   background: var(--page); color: var(--ink);
   font: 15px/1.45 var(--font-body);

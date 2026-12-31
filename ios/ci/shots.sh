@@ -10,16 +10,16 @@ shot() { local n=$1 s=$2 at=$SECONDS; shift 2; most 60 xcrun simctl terminate "$
 shot warm 12 -fresh
 # at HHMM: the status bar and the app's own sky both show this time
 at() { T=$1; xcrun simctl status_bar "$DEV" override --time "$((10#${1:0:2})):${1:2:2}"; }
-at 0941; shot store-1-calendar 6 -fresh -demo one -at $T
-at 1808; shot store-2-compare 6 -fresh -demo two -withplus -hash compare -at $T
-at 0941; shot store-3-notes 8 -fresh -demo one -withpictures -hash notes -at $T
+at 0941; shot store-1-calendar 12 -fresh -demo one -at $T
+at 1808; shot store-2-compare 12 -fresh -demo two -withplus -hash compare -at $T
+at 0941; shot store-3-notes 14 -fresh -demo one -withpictures -hash notes -at $T
 shot store-4-widgets 5 -fresh -widgets
 # the app draws the widgets' skies itself, then the sheet shows them
 shot x 14 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"paramedic","sex":"f"}'; shot widgets-figure 5 -widgets -lettering sage
 shot widgets-simple 5 -fresh -widgets -plain
 xcrun simctl ui "$DEV" appearance dark; shot widgets-dark 5 -fresh -widgets; shot dark 6 -fresh -demo one; xcrun simctl ui "$DEV" appearance light
 at 0620; shot store-5-figure 12 -fresh -demo one -withplus -at $T -lookjson '{"theme":"philosophical"}'
-at 0941; shot store-6-look 6 -fresh -demo two -withplus -hash look -at $T -lookjson '{"theme":"evening","shape":"round"}'
+at 0941; shot store-6-look 12 -fresh -demo two -withplus -hash look -at $T -lookjson '{"theme":"evening","shape":"round"}'
 at 0941; shot store-7-picture 9 -fresh -demo one -at $T -js "0;document.getElementById('share-picture').click();"
 at 2240; shot store-8-leave 9 -fresh -demo two -withplus -at $T -uijson '{"theme":"dark","noteNext":false}' -js "0;document.querySelector('.leaves').closest('.card').scrollIntoView({block:'start'});window.scrollBy(0,-290);"
 at 0941; shot photo 6 -fresh -demo two -withplus -withphoto -lookjson '{"theme":"midnight","photo":true,"blur":3,"dim":35,"shape":"round"}' -uijson '{"theme":"dark"}'
@@ -39,7 +39,7 @@ shot back-colour 6 -fresh -demo two -withplus -uijson '{"bg":{"mode":"colour","c
 shot back-soul 6 -fresh -demo one -uijson '{"bg":{"mode":"colour","colour":"#4b3a7a","pattern":"soul","strength":1.8}}'
 at 2240; shot weather-rain 6 -fresh -demo one -withplus -at $T -lookjson '{"weather":"rain"}' -uijson '{"theme":"dark"}'
 shot weather-snow 6 -fresh -demo one -withplus -lookjson '{"weather":"snow"}' -uijson '{"home":"philosophical"}'
-shot rain-payday 6 -fresh -demo one -js "0;setTimeout(moneyRain,2600);"
+shot rain-payday 7 -fresh -demo one -js "moneyRain();"
 shot tip 6 -fresh -demo one -withtips
 shot guide 6 -fresh -demo one -hash guide
 shot plus 6 -fresh -demo one -hash plus

@@ -8,6 +8,6 @@ window.Vigilia = {
   resume: () => { if (todayKey() !== drawnOn) { drawnOn = todayKey(); render(); } sendRoster(); payRain(); },
   notify: ok => { if (remindBlocked === !ok) return; remindBlocked = ui.remind.on && !ok; render(); }
 };
-init();
+try { init(); } finally { document.documentElement.classList.remove('wait'); }
 animateIn();
 Native.send({ t: 'ready' });

@@ -2,7 +2,7 @@
 name: Vigilia, test
 on:
   push: { branches: [main], paths: ['ios/**', '.github/workflows/vigilia-test.yml'] }
-  workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26 for Apple silicon, or macos-26-intel', default: macos-26 } } }
+  workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26 for Apple silicon, or macos-26-intel', default: macos-26 }, only: { description: 'Run one test only, such as test10HoldingADay, and take no photographs', default: '' } } }
 permissions: { contents: write }   # only to save the photographs
 concurrency: { group: "vigilia-test-${{ inputs.mac || 'macos-26' }}", cancel-in-progress: true }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1, HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1, SUFFIX: "${{ inputs.mac == 'macos-26-intel' && '-intel' || '' }}" }   # added to the branch names, so two kinds of Mac can run side by side
@@ -22,12 +22,13 @@ jobs:
           grep -E "error|warning: |BUILD" /tmp/vigilia/build.log | sort -u | head -60; exit $R
       - name: Test
         timeout-minutes: 75
+        env: { ONLY: "${{ inputs.only }}" }
         run: |
           set +e; xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           [ "$(uname -m)" = arm64 ] || xcrun simctl spawn "$DEV" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true   # the Intel Macs have no graphics chip, and the moving sky takes all they have
-          cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 test-without-building > /tmp/vigilia/test.log 2>&1; R=$?
+          cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 ${ONLY:+-only-testing:VigiliaUITests/VigiliaUITests/$ONLY} test-without-building > /tmp/vigilia/test.log 2>&1; R=$?
           grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" /tmp/vigilia/test.log | head -80; exit $R
       - name: Keep the photographs and logs
         if: always()
@@ -38,6 +39,7 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Photographs from ${GITHUB_SHA::7}"
           for n in 1 2 3; do git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-tests$SUFFIX && exit 0; sleep 10; done; exit 1
   photographs:   # on a Mac of its own, so a slow one can't cost both
+    if: ${{ !inputs.only }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 110
     steps:

@@ -5,6 +5,7 @@
 let holding = null, held = null;   // a finger that's down, and the day whose menu is open
 mainEl.addEventListener('touchstart', e => {
   clearTimeout(holding && holding.timer); holding = null;
+  if (suppressClickUntil === Infinity) suppressClickUntil = 0;   // the last finger's lift never arrived
   const cell = e.target.closest('.cell[data-action="day"]');
   if (!cell || e.touches.length !== 1 || monthBusy) return;
   holding = { cell, x: e.touches[0].clientX, y: e.touches[0].clientY, timer: setTimeout(() => { const c = holding && holding.cell; holding = null; if (c && c.isConnected && !(swipe && swipe.active)) { swipe = null; suppressClickUntil = Infinity; openHold(c); } }, 430) };
