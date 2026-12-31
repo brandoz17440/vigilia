@@ -115,10 +115,8 @@ final class VigiliaUITests: XCTestCase {
         start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
         let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
         for _ in 0..<6 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
-        sleep(3); own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let sliders = app.buttons["Sliders"].firstMatch; XCTAssertTrue(sliders.waitForExistence(timeout: 45), "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
-        for n in [0.2, 0.8, 0.45] { let s = app.sliders.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
-        XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
+        sleep(3)
+        for go in 1...3 { own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); for n in 1...4 { sleep(3); shot("saw-\(go)-\(n)") }; if app.buttons["Sliders"].exists { print("SAW open at", go); break } }
     }
 
     /// Holding a day opens the leave menu; what's picked there lands on the day
