@@ -1069,7 +1069,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const a = el.dataset.action;
-  if ((a === 'day' || a === 'cday' || a.startsWith('hold-')) && performance.now() < suppressClickUntil) return;   // the menu opens under the finger, and iOS can give the lift to it
+  if ((a === 'day' || a === 'cday') && performance.now() < suppressClickUntil) return;
   switch (a) {
     case 'prev': changeMonth(-1); break;
     case 'next': changeMonth(1); break;
