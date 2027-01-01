@@ -85,3 +85,6 @@ shot x 5 -fresh; C=$(xcrun simctl get_app_container "$DEV" $ID data); mkdir -p "
 printf '%s' '{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"people":[{"id":"r","name":"Riley"},{"id":"a","name":"Alex"}],"types":[{"id":"x","name":"Day","label":"D","color":"#2563c9","start":"06:00","len":12}],"patterns":{"r":[{"start":"2026-12-01","slots":["x","x","off","off"]}]}}}' > "$C/Documents/roster-backup-2026-12-28.json"
 xcrun simctl openurl "$DEV" "file://$C/Documents/roster-backup-2026-12-28.json"; sleep 9; xcrun simctl io "$DEV" screenshot --type=png $OUT/opened-web-backup.png 2>/dev/null
 rm -f $OUT/warm.png $OUT/x.png
+# iOS ends the page when memory runs short: Vigilia should come back on the same screen, and keep still the second time
+shot page-before 9 -fresh -demo two -withplus -hash look -uijson '{"home":"spiritual"}'
+for n in 1 2; do pkill -9 -f 'com.apple.WebKit.WebContent'; sleep 14; xcrun simctl io "$DEV" screenshot --type=png $OUT/page-ended-$n.png 2>/dev/null; done
