@@ -4,7 +4,7 @@ on:
   push: { branches: [main], paths: ['ios/**', '.github/workflows/vigilia-test.yml'] }
   workflow_dispatch: { inputs: { mac: { description: 'Which Mac: macos-26 for Apple silicon, or macos-26-intel', default: macos-26 }, only: { description: 'Run one test only, such as test10HoldingADay, and take no photographs', default: '' } } }
 permissions: { contents: write }   # only to save the photographs
-concurrency: { group: "vigilia-test-${{ inputs.mac || 'macos-26' }}", cancel-in-progress: true }
+concurrency: { group: "memory", cancel-in-progress: true }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1, HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1, SUFFIX: "${{ inputs.mac == 'macos-26-intel' && '-intel' || '' }}" }   # added to the branch names, so two kinds of Mac can run side by side
 jobs:
   photographs:   # on a Mac of its own, so a slow one can't cost both

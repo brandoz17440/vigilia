@@ -154,7 +154,7 @@ function ribbon(on) {
   if (ribbons && (ribbons.cv !== cv || ribbons.key !== key)) { ribbons.stop(); ribbons = null; }
   if (cv && !ribbons) ribbons = { cv, key, stop: Gradient.waves(cv, ui.bg.grad.cols, stillness() ? 0 : shownPace() === 'lively' ? 2 : 1) };
 }
-const putIn = (sel, html) => { if (drawnBack[sel] !== html) { drawnBack[sel] = html; $(sel).innerHTML = html; } };
+let putIn = (sel, html) => { if (drawnBack[sel] !== html) { drawnBack[sel] = html; $(sel).innerHTML = html; } };
 function renderBack() {
   const l = shownLook(), kind = backKind(l), root = document.documentElement, p = palette(l), phase = phaseNow(), dark = isDark(), pat = ui.bg.pattern;
   const c = kind === 'sky' || kind === 'scene' ? skyColours(phase, l, dark, kind === 'scene') : null;
