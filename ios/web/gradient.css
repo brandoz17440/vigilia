@@ -1,0 +1,6 @@
+/* ---------- Gradient backgrounds ---------- */
+.gr { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr.drift2 { inset: 0 auto 0 0; width: 400%; animation: grdrift 64s ease-in-out infinite alternate; } @keyframes grdrift { to { transform: translateX(-75%); } }
+.puff { position: absolute; width: 150%; aspect-ratio: 1; border-radius: 50%; animation: grpuff 9s ease-in-out infinite alternate; } .puff.a { left: 14%; top: -14%; } .puff.b { left: -66%; top: 30%; animation-duration: 12s; animation-direction: alternate-reverse; } .puff.c { left: 8%; top: 62%; animation-duration: 10.5s; animation-delay: -4s; } @keyframes grpuff { from { transform: scale(0.62); opacity: 0.3; } to { transform: scale(1.14); opacity: 0.95; } }
+.veil { filter: blur(16px); position: absolute; left: -40%; width: 200%; height: 58%; top: -2%; transform-origin: 50% 50%; animation: grveil 17s ease-in-out infinite alternate; } .veil.v1 { top: 16%; animation-duration: 23s; animation-direction: alternate-reverse; } .veil.v2 { top: 34%; height: 50%; animation-duration: 20s; animation-delay: -8s; }
+@keyframes grveil { from { transform: translateX(-13%) skewX(-14deg) scaleY(0.86); opacity: 0.55; } to { transform: translateX(16%) skewX(12deg) scaleY(1.22); opacity: 1; } }
