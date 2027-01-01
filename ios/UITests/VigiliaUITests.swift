@@ -132,7 +132,7 @@ final class VigiliaUITests: XCTestCase {
         // A freshly started simulator can fail to bring up Apple’s panel the first time; another tap has to work
         for n in 1...3 where !sliders.exists { own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); if sliders.waitForExistence(timeout: 15) { print("SAW the panel after tap", n) } }
         XCTAssertTrue(sliders.exists, "the colour panel didn’t open"); sliders.tap(); sleep(1); shot("colour-panel")
-        for n in [0.2, 0.8, 0.45] { let s = app.sliders.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
+        for n in [0.2, 0.8, 0.45] { let s = app.sliders["Red"].firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5), "the colour panel closed itself"); s.adjust(toNormalizedSliderPosition: n); sleep(1) }
         XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
     }
 
@@ -164,12 +164,12 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(button("Skip").waitForExistence(timeout: 6), "three taps on the television should play it again"); button("Skip").tap(); XCTAssertTrue(button("Skip").waitForNonExistence(timeout: 6))
     }
 
-    /// A theme's link opens it for a look first, and it stays once it's used
+    /// A theme's link opens it for a look first. Without Vigilia Plus, a Plus look can be tried on and goes again
     func test14AThemeFromALink() {
-        start("-fresh", "-demo", "two", "-withplus"); app.open(URL(string: "vigilia-theme://add#eyJ2IjogMSwgIm4iOiAiSGFyYm91ciIsICJoIjogImxpZ2h0aG91c2UiLCAiYyI6IFtbNywgIiNiMDJhNGMiXV19")!)
-        XCTAssertTrue(sees("Harbour", 20), "the theme should open"); sleep(1); shot("theme-in"); tap("Use this theme"); sleep(2); shot("theme-on")
-        app.terminate(); app.launchArguments = ["-withplus"]; app.launch(); sleep(3); section("Appearance")
-        let l = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Lighthouse")).firstMatch; XCTAssertTrue(l.waitForExistence(timeout: 12)); XCTAssertEqual(l.value as? String, "1", "the theme should still be on after a restart")
+        start("-fresh", "-demo", "one"); app.open(URL(string: "vigilia-theme://add#eyJ2IjogMSwgIm4iOiAiSGFyYm91ciIsICJoIjogImxpZ2h0aG91c2UiLCAiYyI6IFtbNywgIiNiMDJhNGMiXV19")!)   // this closes Vigilia first, so it also tries a link that starts it
+        XCTAssertTrue(sees("Harbour", 30), "the theme should open"); sleep(1); shot("theme-in"); tap("Try it"); sleep(2); shot("theme-try")
+        let l = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Lighthouse")).firstMatch; XCTAssertTrue(l.waitForExistence(timeout: 12)); XCTAssertEqual(l.value as? String, "1", "the theme should be tried on, on the Customise screen")
+        tab("Calendar"); section("Appearance"); XCTAssertTrue(l.waitForExistence(timeout: 12)); XCTAssertNotEqual(l.value as? String, "1", "a Plus look goes again without Vigilia Plus")
     }
 
     /// One roster with a look of its own: Vigilia changes as you switch, and your own look comes back
@@ -178,7 +178,10 @@ final class VigiliaUITests: XCTestCase {
         let j = app.webViews.switches["Jordan"].firstMatch; XCTAssertTrue(j.waitForExistence(timeout: 12)); for _ in 0..<6 where !j.isHittable { app.swipeUp(velocity: .slow) }
         j.tap(); sleep(1); let own = app.webViews.switches["Its own look"].firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 8)); own.tap(); sleep(1); shot("own-look")
         let c = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Cosmos")).firstMatch; XCTAssertTrue(c.waitForExistence(timeout: 8)); for _ in 0..<12 where !(c.isHittable && c.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
-        c.tap(); sleep(1); XCTAssertEqual(c.value as? String, "1"); tab("Calendar"); shot("own-mine"); tap("Alex"); sleep(1); shot("own-menu")
+        c.tap(); sleep(1); XCTAssertEqual(c.value as? String, "1"); tab("Calendar"); shot("own-mine")
+        let who = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Whose roster'")).firstMatch; XCTAssertTrue(who.waitForExistence(timeout: 8)); who.tap()
+        let jordan = app.buttons["Jordan"].firstMatch; XCTAssertTrue(jordan.waitForExistence(timeout: 8)); jordan.tap(); sleep(2); shot("own-theirs-tapped")
+        section("Appearance"); XCTAssertTrue(c.waitForExistence(timeout: 12))
     }
 
     /// A backup from the older web version: free to import, and it asks whose phone this is
