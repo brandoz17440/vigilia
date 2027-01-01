@@ -31,6 +31,8 @@ shot set-roster 6 -fresh -demo two -withplus -hash set-roster
 shot set-look 6 -fresh -demo two -withplus -hash set-look
 shot figure-fire 6 -fresh -demo one -withplus -uijson '{"home":"philosophical"}' -lookjson '{"who":"fire"}'
 shot figure-guard 6 -fresh -demo one -withplus -uijson '{"home":"philosophical","theme":"dark"}' -lookjson '{"who":"guard","sex":"f"}'
+for w in police fire guard paramedic nurse doctor worker office retail spirit; do shot duty-$w 5 -fresh -demo one -withplus -uijson '{"home":"duty"}' -lookjson "{\"who\":\"$w\"}"; done
+shot duty-x 14 -fresh -demo one -withplus -uijson '{"home":"duty"}' -lookjson '{"who":"police"}'; shot widgets-duty 5 -widgets -lettering sage
 shot pinned 8 -fresh -demo two -withplus -hash look -js "0;scrollTo(0,900);"
 shot notes-scrolled 8 -fresh -demo two -withplus -withpictures -hash notes -js "0;scrollTo(0,30);"
 shot pay-marks 8 -fresh -demo one -js "0;Object.assign(state.settings.pay,{mark:'letter',letter:'P',pic:'notes',glow:'#e0a21b'});render();"

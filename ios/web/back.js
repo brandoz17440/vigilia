@@ -13,7 +13,7 @@ const stillness = () => reduceMotion() || shownPace() === 'off';
 function backKind(l = shownLook()) {
   if (l.photo && Native.plus && Native.photo > 0) return 'photo';
   if (ui.bg.mode === 'colour') return 'colour';
-  return { first: 'sky', philosophical: 'scene', simple: 'plain' }[shownHome()];
+  return { first: 'sky', philosophical: 'scene', duty: 'duty', simple: 'plain' }[shownHome()];
 }
 const uri = svg => `data:image/svg+xml,${encodeURIComponent(svg.replace(/\s*\n\s*/g, ''))}`;
 const fakeRandom = n => { const a = Math.sin(n * 127.1 + 11.7) * 43758.5453; return a - Math.floor(a); };
@@ -146,6 +146,8 @@ function renderBack() {
   if (c) {
     over = 'light'; top = c[0];
     ground = kind === 'scene' ? `linear-gradient(${c[0]} 0, ${c[1]} calc(var(--rim) * 0.62), ${c[2]} calc(var(--rim) * 0.9), ${c[3]} calc(var(--rim) + 40px))` : `linear-gradient(${c[0]} 0, ${c[1]} max(290px, 38%), ${mix(c[1], c[2], 0.55)} 66%, ${c[2]} 88%)`;
+  } else if (kind === 'duty') {
+    over = 'light'; ground = top = Duty.top(l.who, phase, l, dark);
   } else if (kind === 'colour') {
     const g = safeColor(ui.bg.colour); over = textOn(g) === '#ffffff' ? 'light' : 'dark'; top = mix(g, '#ffffff', 0.05);
     ground = `linear-gradient(${top}, ${g} 45%, ${mix(g, '#000000', 0.12)})`;
@@ -154,7 +156,7 @@ function renderBack() {
   root.toggleAttribute('data-float', kind !== 'plain' || pat !== 'none');
   root.style.setProperty('--topc', top);
   $('#sky').style.background = ground;
-  putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : '');
+  putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : '');
   putIn('#pat', patternHTML(pat, over, ui.bg.strength, l.moving));
   putIn('#fx', stillness() ? '' : weatherHTML(l.weather));
   return { over, top };

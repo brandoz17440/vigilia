@@ -36,7 +36,7 @@ const TOUR = [
     <ul class="tourlist">
       <li><strong>Payday</strong><span>Marked your way on your calendar, with money rain on the day.</span></li>
       <li><strong>Backgrounds and glow</strong><span>Your own colours and patterns, in Setup under Appearance.</span></li>
-      <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock Philosophical, weather, themes and more.</span></li>
+      <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock On duty, Philosophical, weather, themes and more.</span></li>
     </ul>
     <p class="muted">There’s a chapter on each part in the guide, in Setup under About.</p>` }
 ];

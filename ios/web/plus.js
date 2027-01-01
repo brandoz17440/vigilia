@@ -6,7 +6,7 @@ const PLUS_POINTS = {
   compare: ['Compare rosters', 'Add other people and see every day you’re both off.'],
   leave: ['Compare leave', 'See who’s off, working or on leave during yours.'],
   backup: ['Share and back up', 'Send your roster to someone, or save it and restore it later.'],
-  look: ['Make it yours', 'Philosophical, colour themes, your own photo, weather, livelier animations, fonts and app icons.']
+  look: ['Make it yours', 'On duty and Philosophical scenes, colour themes, your own photo, weather, livelier animations, fonts and app icons.']
 };
 const lockedRow = (why, text) => `<button type="button" class="lockrow" data-action="plus" data-why="${why}">${LOCK}<span>${text}</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>`;
 

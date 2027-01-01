@@ -47,6 +47,7 @@ One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
+• On duty: a scene for your work, from a patrol car to a hospital ward, that changes with the hour
 • Philosophical: a figure on a summit above rolling fog, from a nurse to a firefighter, ten to choose from
 • Rain, snow, shooting stars or fireflies, and livelier animations
 • Colour themes, your own photo, moving patterns, calendar styles, fonts and app icons

@@ -256,7 +256,7 @@ function loadUI() {
     const u = JSON.parse(Native.get(KEY_UI) || '{}');
     for (const k of ['person', 'a', 'b', 'patPerson']) if (typeof u[k] === 'string') ui[k] = u[k];
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
-    if (u.home === 'simple' || u.home === 'philosophical') ui.home = u.home;
+    if (HOMES.some(([v]) => v === u.home)) ui.home = u.home;
     const hexed = c => /^#[0-9a-f]{6}$/i.test(c || '');
     if (u.bg && typeof u.bg === 'object') ui.bg = { mode: u.bg.mode === 'colour' ? 'colour' : 'look', colour: hexed(u.bg.colour) ? u.bg.colour : FREE.bg.colour, pattern: PATTERNS.some(([v]) => v === u.bg.pattern) ? u.bg.pattern : 'none', strength: STRENGTHS.some(([v]) => v === u.bg.strength) ? u.bg.strength : 1 };
     if (u.glow && typeof u.glow === 'object') for (const k of Object.keys(ui.glow)) { const v = u.glow[k]; if (v === '' || hexed(v) || v === 'auto' && k === 'shared') ui.glow[k] = v; }

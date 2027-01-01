@@ -1,6 +1,7 @@
 'use strict';
-/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical comes with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
-const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!']];
+/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical and On duty come with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
+const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!'], ['duty', 'On duty', 'Your figure at work, from a patrol car at night to a campfire on the coast']];
+const PAID_HOMES = ['philosophical', 'duty'];
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * k)); };
 
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -134,13 +135,13 @@ setInterval(() => { if (!document.hidden && document.activeElement !== $('#who-p
 /* ---------- Choosing between the two ---------- */
 function homePicker() {
   const l = shownLook(), pic = own => uri(artSVG(own ? 'dawn' : 'day', false, l, false, own).svg), cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
-  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${pic(v !== 'first')}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
-  return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${shownHome() === v}">${mini(v)}<span><strong>${v === 'philosophical' && !Native.plus ? LOCK : ''}${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
+  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${v === 'duty' ? Duty.stage(l.who, l.sex, 'night') : pic(v !== 'first')}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
+  return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${shownHome() === v}">${mini(v)}<span><strong>${PAID_HOMES.includes(v) && !Native.plus ? LOCK : ''}${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
 }
 function setHome(v) {
   Native.send({ t: 'tick' });
-  if (v === 'philosophical' && !Native.plus) {   // tried on, on the Customise screen, and kept once unlocked
-    trying = true;
+  if (PAID_HOMES.includes(v) && !Native.plus) {   // tried on, on the Customise screen, and kept once unlocked
+    trying = v;
     if (currentView() !== 'look') { location.hash = 'look'; return; }
   } else { trying = false; ui.home = v; if (ui.bg.mode === 'colour') ui.bg.mode = 'look'; saveUI(); }
   applyLook(); render();

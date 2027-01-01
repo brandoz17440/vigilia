@@ -112,6 +112,17 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(s.waitForExistence(timeout: 10)); XCTAssertEqual(s.value as? String, "1", "Simple should still be picked after a restart")
     }
 
+    /// On duty: picked with its figure, and still there after a restart
+    func test12OnDuty() {
+        start("-fresh", "-demo", "one", "-withplus"); section("Appearance")
+        let d = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "On duty")).firstMatch; XCTAssertTrue(d.waitForExistence(timeout: 10)); d.tap(); sleep(1); XCTAssertEqual(d.value as? String, "1", "On duty should be picked once it’s tapped"); shot("duty-picker")
+        app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH %@", "Customise")).firstMatch.tap(); sleep(2)
+        let f = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "The Firefighter")).firstMatch; XCTAssertTrue(f.waitForExistence(timeout: 10))
+        for _ in 0..<8 where !(f.isHittable && f.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
+        sleep(1); f.tap(); sleep(1); XCTAssertEqual(f.value as? String, "1", "the firefighter should be picked"); shot("duty-customise"); tab("Calendar"); shot("duty-calendar")
+        app.terminate(); app.launchArguments = ["-withplus"]; app.launch(); sleep(3); shot("duty-restart"); section("Appearance"); XCTAssertTrue(d.waitForExistence(timeout: 10)); XCTAssertEqual(d.value as? String, "1", "On duty should still be picked after a restart")
+    }
+
     /// Your own colour: Apple's colour panel has to stay open while its sliders move
     func test9TheColourPanelStaysOpen() {
         start("-fresh", "-demo", "one", "-withplus", "-hash", "look")

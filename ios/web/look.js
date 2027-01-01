@@ -48,9 +48,9 @@ function loadLook() {
 }
 // People without Plus can try anything on the Customise screen; it goes back when they leave.
 const shownLook = () => (Native.plus || currentView() === 'look') ? look : PLAIN;
-let trying = false;   // Philosophical, being tried on without Plus
-const shownHome = () => currentView() === 'look' && trying ? 'philosophical' : ui.home === 'philosophical' && !Native.plus ? 'first' : ui.home;
-const isScene = () => shownHome() === 'philosophical';
+let trying = false;   // Philosophical or On duty, being tried on without Plus
+const shownHome = () => currentView() === 'look' && trying ? trying : PAID_HOMES.includes(ui.home) && !Native.plus ? 'first' : ui.home;
+const isScene = () => shownHome() === 'philosophical', hasFigure = () => PAID_HOMES.includes(shownHome());
 const isDark = () => ui.theme === 'dark' || (ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -74,7 +74,7 @@ function applyLook() {
   root.dataset.appTheme = isDark() ? 'dark' : 'light';
   for (const [k, v] of [['bg', p.bg], ['surface', p.surface], ['ink', p.ink], ['muted', p.muted], ['line', p.line], ['accent', p.accent], ['accent-ink', p.accentInk]]) root.style.setProperty('--' + k, v);
   root.style.setProperty('--page', p.bg); root.style.setProperty('--card', p.surface);
-  root.dataset.shape = l.shape; root.dataset.size = l.size; root.dataset.font = isScene() && l.font === 'signal' ? 'sage' : l.font;
+  root.dataset.shape = l.shape; root.dataset.size = l.size; root.dataset.font = hasFigure() && l.font === 'signal' ? 'sage' : l.font;
   const g = ui.glow.shared; root.style.setProperty('--gs', g && g !== 'auto' ? g : 'var(--good)'); root.toggleAttribute('data-noglow', g === '');
   const photo = backKind(l) === 'photo';
   root.classList.toggle('has-photo', photo);
@@ -103,7 +103,7 @@ function viewLook() {
   const dark = isDark(), base = LOOKS.find(t => t.id === look.theme)[dark ? 'dark' : 'light'], kind = backKind(look), ink = patternInk(document.documentElement.dataset.over || 'dark');
   const pick = (key, list) => `<div class="picks" role="group">${list.map(([v, l]) => `<button type="button" class="chip" data-action="look-set" data-k="${key}" data-v="${v}" aria-pressed="${look[key] === v}">${l}</button>`).join('')}</div>`;
   const custom = look.accent && !ACCENTS.includes(look.accent) ? look.accent : '', bg = ui.bg, g = ui.glow[glowDay];
-  const backs = [['look', { first: 'The sky', simple: 'Plain', philosophical: 'The summit' }[shownHome()]], ['colour', 'Colour'], ['photo', 'Photo']], on = kind === 'photo' ? 'photo' : kind === 'colour' ? 'colour' : 'look';
+  const backs = [['look', { first: 'The sky', simple: 'Plain', philosophical: 'The summit', duty: 'The scene' }[shownHome()]], ['colour', 'Colour'], ['photo', 'Photo']], on = kind === 'photo' ? 'photo' : kind === 'colour' ? 'colour' : 'look';
   const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${uri(u)}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
   return `${backBar('set-look', 'Appearance', 'Customise', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
     ${tipCard('look')}
@@ -111,7 +111,7 @@ function viewLook() {
     ${Native.plus ? '' : `<section class="card unlock tight"><p>Try anything here. What’s marked Plus stays once you unlock Vigilia Plus; the rest is yours to keep.</p>
       <div><button type="button" class="btn primary" data-action="plus" data-why="look">${LOCK} Unlock with Vigilia Plus</button></div></section>`}
     <section class="card"><h3 class="h sm">Look</h3>${homePicker()}</section>
-    ${isScene() ? figureCard() : ''}
+    ${hasFigure() ? figureCard() : ''}
     <section class="card"><div class="sechead"><h3 class="h sm">Colours</h3>${lockTag()}</div>
       <div class="themes">${LOOKS.map(t => { const c = t[dark ? 'dark' : 'light']; return `<button type="button" class="theme" data-action="look-theme" data-v="${t.id}" aria-pressed="${look.theme === t.id}" style="background:${c.bg};color:${c.ink};border-color:${c.line}">
         <span class="dots"><i style="background:${c.surface};border-color:${c.line}"></i><i style="background:${c.accent}"></i><i style="background:${c.ink}"></i></span>${t.name}</button>`; }).join('')}</div>
@@ -179,7 +179,7 @@ async function lookAction(a, el) {
   else if (a === 'look-accent') look.accent = v;
   else if (a === 'look-set') look[el.dataset.k] = v;
   else if (a === 'look-flip') look[el.dataset.k] = !look[el.dataset.k];
-  else if (a === 'look-reset') { look = { ...PLAIN }; trying = false; if (ui.home === 'philosophical') ui.home = 'first'; ui.bg = { ...FREE.bg }; ui.glow = { ...FREE.glow }; ui.pace = 'calm'; saveUI(); Native.send({ t: 'tick' }); if (Native.plus && Native.icon) setIcon(''); }
+  else if (a === 'look-reset') { look = { ...PLAIN }; trying = false; if (PAID_HOMES.includes(ui.home)) ui.home = 'first'; ui.bg = { ...FREE.bg }; ui.glow = { ...FREE.glow }; ui.pace = 'calm'; saveUI(); Native.send({ t: 'tick' }); if (Native.plus && Native.icon) setIcon(''); }
   else if (a === 'look-photo') { needPlus('look', choosePhoto); return; }
   else if (a === 'look-photo-clear') { look.photo = false; Native.photo = 0; Native.send({ t: 'photo-clear' }); }
   else if (a === 'look-icon') { needPlus('look', () => setIcon(v)); return; }
