@@ -16,7 +16,8 @@ const SHAPES = [['soft', 'Soft'], ['square', 'Square'], ['round', 'Round'], ['mi
 const SIZES = [['compact', 'Compact'], ['regular', 'Regular'], ['tall', 'Tall']];
 const FONTS = [['signal', 'Signal'], ['system', 'San Francisco'], ['rounded', 'Rounded'], ['serif', 'New York'], ['mono', 'Mono']];
 const ICONS = [['', 'Night'], ['Dawn', 'Dawn'], ['Day', 'Day'], ['Dusk', 'Dusk'], ['Ink', 'Ink']];
-const PLAIN = { theme: 'vigilia', accent: '', photo: false, blur: 4, dim: 45, shape: 'soft', size: 'regular', font: 'signal', who: 'spirit', sex: 'm', moving: false, weather: 'none', moves: 'slide', falls: 'notes', emoji: '🎉' };
+const PLAIN = { theme: 'vigilia', accent: '', photo: false, blur: 4, dim: 45, shape: 'soft', size: 'regular', font: 'signal', who: 'spirit', sex: 'm', form: 'rise', soar: 'stay', moving: false, weather: 'none', moves: 'slide', falls: 'notes', emoji: '🎉' };
+const FORMS = [['meditate', 'Meditating'], ['rise', 'Arms open'], ['flame', 'Flame spirit'], ['bodyflame', 'Flame with a body']], SOARS = [['stay', 'Floating'], ['drift', 'Drifting about'], ['rise', 'Rising forever'], ['both', 'Both']];
 const KEY_LOOK = 'look';
 let look = { ...PLAIN };
 
@@ -34,6 +35,8 @@ function cleanLook(o) {
   if (has(FONTS, o.font)) n.font = o.font;
   if (Object.keys(Figures.names).includes(o.who)) n.who = o.who;
   if (o.sex === 'f' || o.sex === 'm') n.sex = o.sex;
+  if (has(FORMS, o.form)) n.form = o.form;
+  if (has(SOARS, o.soar)) n.soar = o.soar;
   n.moving = o.moving === true;
   if (has(WEATHER, o.weather)) n.weather = o.weather;
   if (has(MOVES, o.moves)) n.moves = o.moves;
@@ -48,9 +51,9 @@ function loadLook() {
 }
 // People without Plus can try anything on the Customise screen; it goes back when they leave.
 const shownLook = () => (Native.plus || currentView() === 'look') ? look : PLAIN;
-let trying = false;   // Philosophical or On duty, being tried on without Plus
+let trying = false;   // one of the Plus looks, being tried on without Plus
 const shownHome = () => currentView() === 'look' && trying ? trying : PAID_HOMES.includes(ui.home) && !Native.plus ? 'first' : ui.home;
-const isScene = () => shownHome() === 'philosophical', hasFigure = () => PAID_HOMES.includes(shownHome());
+const isScene = () => shownHome() === 'philosophical', hasFigure = () => FIGURE_HOMES.includes(shownHome());
 const isDark = () => ui.theme === 'dark' || (ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -85,7 +88,7 @@ function applyLook() {
   renderBack();
   sendRoster();   // the widgets wear the same look
 }
-function saveLook() { if (Native.plus) Native.set(KEY_LOOK, JSON.stringify(look)); }
+function saveLook() { if (worn) saveOwn(); else if (Native.plus) Native.set(KEY_LOOK, JSON.stringify(look)); }
 
 const GLOWS = ['#1c9a5b', '#e0a21b', '#ef7d3c', '#e0457b', '#9b5de5', '#4a7dff', '#19b5c4', '#f4f1e6'];
 const GLOW_DAYS = [['shared', 'Shared', 'Days you’re both off'], ['off', 'Days off', 'Your own rest days'], ['leave', 'Leave', 'Any leave you’ve booked'], ['today', 'Today', 'The day it is now']];
@@ -97,29 +100,34 @@ function glowOf(key, val, shared) {
   return shared && glowColour('shared') || key === todayKey() && glowColour('today') || t && t.leave && glowColour('leave') || isOff(val) && glowColour('off') || '';
 }
 const lockTag = () => Native.plus ? '' : `<span class="plustag">${LOCK}Plus</span>`;
-const swatchRow = (act, list, on, custom, id, label) => `<div class="swatches">${list.map(([v, bg, name]) => `<button type="button" class="swatch${bg ? '' : ' noswatch'}" data-action="${act}" data-v="${v}" ${bg ? `style="background:${bg}"` : ''} aria-label="${name}" aria-pressed="${on === v}"></button>`).join('')}
-        <span class="swatch custom" aria-pressed="${!!custom}"><input type="color" id="${id}" value="${custom || '#4a7dff'}" aria-label="${label}"></span></div>`;
 function viewLook() {
   const dark = isDark(), base = LOOKS.find(t => t.id === look.theme)[dark ? 'dark' : 'light'], kind = backKind(look), ink = patternInk(document.documentElement.dataset.over || 'dark');
   const pick = (key, list) => `<div class="picks" role="group">${list.map(([v, l]) => `<button type="button" class="chip" data-action="look-set" data-k="${key}" data-v="${v}" aria-pressed="${look[key] === v}">${l}</button>`).join('')}</div>`;
-  const custom = look.accent && !ACCENTS.includes(look.accent) ? look.accent : '', bg = ui.bg, g = ui.glow[glowDay];
-  const backs = [['look', { first: 'The sky', simple: 'Plain', philosophical: 'The summit', duty: 'The scene' }[shownHome()]], ['colour', 'Colour'], ['photo', 'Photo']], on = kind === 'photo' ? 'photo' : kind === 'colour' ? 'colour' : 'look';
+  const bg = ui.bg, g = ui.glow[glowDay], gr = bg.grad, sky = { first: 'The sky', simple: 'Plain', philosophical: 'The summit', duty: 'The scene' }[shownHome()] || 'The scene';
+  const backs = [['look', sky], ['colour', 'Colour'], ['gradient', 'Gradient'], ['photo', 'Photo']], on = ['photo', 'colour', 'gradient'].includes(kind) ? kind : 'look';
   const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${uri(u)}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
   return `${backBar('set-look', 'Appearance', 'Customise', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
     ${tipCard('look')}
-    ${pinned()}
+    ${plainCopy() ? '' : pinned()}
+    ${whoseLook()}${plainCopy() ? '' : rest()}`;
+  function rest() { return `
     ${Native.plus ? '' : `<section class="card unlock tight"><p>Try anything here. What’s marked Plus stays once you unlock Vigilia Plus; the rest is yours to keep.</p>
       <div><button type="button" class="btn primary" data-action="plus" data-why="look">${LOCK} Unlock with Vigilia Plus</button></div></section>`}
     <section class="card"><h3 class="h sm">Look</h3>${homePicker()}</section>
-    ${hasFigure() ? figureCard() : ''}
+    ${hasFigure() ? figureCard() : shownHome() === 'spiritual' ? soulCard() : ''}
     <section class="card"><div class="sechead"><h3 class="h sm">Colours</h3>${lockTag()}</div>
       <div class="themes">${LOOKS.map(t => { const c = t[dark ? 'dark' : 'light']; return `<button type="button" class="theme" data-action="look-theme" data-v="${t.id}" aria-pressed="${look.theme === t.id}" style="background:${c.bg};color:${c.ink};border-color:${c.line}">
         <span class="dots"><i style="background:${c.surface};border-color:${c.line}"></i><i style="background:${c.accent}"></i><i style="background:${c.ink}"></i></span>${t.name}</button>`; }).join('')}</div>
       <span class="lbl">Accent colour</span>
-      ${swatchRow('look-accent', [['', base.accent, 'Theme colour'], ...ACCENTS.filter(c => c !== base.accent).map(c => [c, c, `Accent ${c}`])], look.accent, custom, 'look-accent', 'Your own accent colour')}</section>
+      ${colourPicker('accent', look.accent, { first: ['Suggested', ACCENTS.filter(c => c !== base.accent).map(c => [c, c, `Accent ${c}`])], lead: [['', base.accent, 'Theme colour']], fallback: base.accent, act: 'look-accent', own: ['look-accent', 'Your own accent colour'] })}</section>
+    ${tonesCard()}
     <section class="card"><h3 class="h sm">Background</h3>
       <div class="picks" role="group" aria-label="Background">${backs.map(([v, l]) => `<button type="button" class="chip" data-action="bg-mode" data-v="${v}" aria-pressed="${on === v}">${v === 'photo' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</div>
-      ${on === 'colour' ? swatchRow('bg-colour', GROUNDS.map((c, i) => [c, c, `Background colour ${i + 1}`]), bg.colour, GROUNDS.includes(bg.colour) ? '' : bg.colour, 'look-ground', 'Your own background colour') : ''}
+      ${on === 'colour' ? colourPicker('ground', bg.colour, { first: ['Suggested', GROUNDS.map((c, i) => [c, c, `Background colour ${i + 1}`])], act: 'bg-colour', own: ['look-ground', 'Your own background colour'] }) : ''}
+      ${on === 'gradient' ? `<div class="grads" role="group" aria-label="Ready-made gradients">${GRADIENTS.map(([v, l, cols]) => `<button type="button" class="pattern" data-action="grad-set" data-v="${v}" aria-pressed="${cols.join() === gr.cols.join()}"><i style="background:${Gradient.fill(cols)}"></i><span>${l}</span></button>`).join('')}</div>
+      <span class="lbl">Your own colours</span><div class="picks" role="group" aria-label="Which colour">${['Top', 'Middle', 'Bottom'].map((l, i) => `<button type="button" class="chip" data-action="grad-at" data-v="${i}" aria-pressed="${gradAt === i}"><i class="gdot" style="background:${gr.cols[i]}"></i>${l}</button>`).join('')}</div>
+      ${colourPicker('grad', gr.cols[gradAt], { act: 'grad-colour', own: ['look-grad', 'Your own gradient colour'] })}
+      <span class="lbl">Movement</span><div class="picks" role="group" aria-label="Movement">${GRAD_MOVES.map(([v, l]) => `<button type="button" class="chip" data-action="grad-move" data-v="${v}" aria-pressed="${gr.move === v}">${l}</button>`).join('')}</div>` : ''}
       ${on === 'photo' ? `<div class="slide"><label for="look-blur">Blur</label><input type="range" id="look-blur" min="0" max="20" value="${look.blur}"></div>
         <div class="slide"><label for="look-dim">Fade</label><input type="range" id="look-dim" min="0" max="85" value="${look.dim}"></div>
         <div class="tools"><button type="button" class="btn sm" data-action="look-photo">Change photo</button><button type="button" class="btn sm danger" data-action="look-photo-clear">Remove photo</button></div>` : ''}
@@ -130,7 +138,7 @@ function viewLook() {
     <section class="card"><h3 class="h sm">Glow</h3>
       <div class="picks" role="group" aria-label="Which days glow">${GLOW_DAYS.map(([v, l]) => `<button type="button" class="chip" data-action="glow-day" data-v="${v}" aria-pressed="${glowDay === v}">${ui.glow[v] ? `<i class="gdot" style="background:${ui.glow[v] === 'auto' ? 'var(--good)' : ui.glow[v]}"></i>` : ''}${l}</button>`).join('')}</div>
       <p class="hint">${GLOW_DAYS.find(([v]) => v === glowDay)[2]}${glowDay === 'shared' && !Native.plus ? '. Needs a second person, with Vigilia Plus' : ''}. Payday’s glow is in Setup, under Payday.</p>
-      ${swatchRow('glow-colour', [['', '', 'No glow'], ...GLOWS.map((c, i) => [i === 0 && glowDay === 'shared' ? 'auto' : c, i === 0 && glowDay === 'shared' ? 'var(--good)' : c, `Glow colour ${i + 1}`])], g, g && g !== 'auto' && !GLOWS.includes(g) ? g : '', 'look-glow', 'Your own glow colour')}</section>
+      ${colourPicker('glow', g, { first: ['Suggested', GLOWS.map((c, i) => [i === 0 && glowDay === 'shared' ? 'auto' : c, i === 0 && glowDay === 'shared' ? 'var(--good)' : c, `Glow colour ${i + 1}`])], lead: [['', '', 'No glow']], fallback: '#1c9a5b', act: 'glow-colour', own: ['look-glow', 'Your own glow colour'] })}</section>
     <section class="card"><h3 class="h sm">Animations</h3>
       <div class="sechead wrap"><span>Liveliness</span><span class="segmented" role="group" aria-label="Liveliness">${PACES.map(([v, l]) => `<button type="button" data-action="pace" data-v="${v}" aria-pressed="${shownPace() === v}">${v === 'lively' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</span></div>
       ${reduceMotion() ? '<p class="hint">Reduce Motion is on in your iPhone’s Settings, so Vigilia keeps still.</p>' : ''}
@@ -145,13 +153,21 @@ function viewLook() {
       <span class="lbl">Lettering</span>${pick('font', FONTS)}</section>
     <section class="card"><div class="sechead"><h3 class="h sm">App icon</h3>${lockTag()}</div>
       <div class="icons">${ICONS.map(([v, l]) => `<button type="button" class="icon" data-action="look-icon" data-v="${v}" aria-pressed="${Native.icon === v}"><img src="icons/${v || 'Night'}.png" alt="" width="58" height="58"><span>${l}</span></button>`).join('')}</div>
-    </section>`;
+    </section>
+    ${themesCard()}`; }
 }
+// Spiritual: which figure, and how it moves
+function soulCard() {
+  const row = (k, list) => `<div class="picks" role="group">${list.map(([v, l]) => `<button type="button" class="chip" data-action="look-set" data-k="${k}" data-v="${v}" aria-pressed="${look[k] === v}">${l}</button>`).join('')}</div>`;
+  return `<section class="card"><div class="sechead"><h3 class="h sm">Your figure</h3>${look.form === 'flame' ? '' : `<span class="segmented" role="group" aria-label="Female or male">${[['f', 'Female'], ['m', 'Male']].map(([v, l]) => `<button type="button" data-action="look-set" data-k="sex" data-v="${v}" aria-pressed="${look.sex === v}">${l}</button>`).join('')}</span>`}</div>
+      ${row('form', FORMS)}<span class="lbl">How it moves</span>${row('soar', SOARS)}</section>`;
+}
+let gradAt = 0;
 // Pinned to the top while you scroll: the whole screen in small, and a few days at full size
 function previewHTML() {
   const l = shownLook(), kind = backKind(l), pid = meId(), W = Math.min(640, innerWidth), k = 112 / W, pay = state.settings.pay ? payLook(state.settings.pay) : payLook(cleanPay({ every: 7, date: todayKey() }));
-  const T = (label, color, start, leave) => ({ name: label, label, color, start, rules: [], leave }), work = state.types.filter(t => !t.off), demo = [T('D', '#2563c9', '07:00'), T('A', '#d9911a', '14:00'), T('N', '#6b42b8', '21:00')];
-  const w = [0, 1, 2].map(i => work[i] || demo.find(x => !work.some(y => y.color === x.color || labelOf(y) === x.label) && (demo.indexOf(x) >= i)) || demo[i]), al = state.types.find(t => t.leave) || T('AL', '#1f8a52', '', true);
+  const mineT = t => t.id ? { ...t, color: colourOf(t) } : t, T = (label, color, start, leave) => ({ name: label, label, color, start, rules: [], leave }), work = state.types.filter(t => !t.off), demo = [T('D', '#2563c9', '07:00'), T('A', '#d9911a', '14:00'), T('N', '#6b42b8', '21:00')];
+  const w = [0, 1, 2].map(i => (work[i] && mineT(work[i])) || demo.find(x => !work.some(y => y.color === x.color || labelOf(y) === x.label) && (demo.indexOf(x) >= i)) || demo[i]), al = state.types.find(t => t.leave) || T('AL', '#1f8a52', '', true);
   const cell = (d, t, o = {}) => { const lab = t ? labelOf(t) : '', st = t && t.start ? fmtTime(t.start) : ''; return `<div class="cell${t ? ' filled' : ' isoff'}${o.today ? ' today' : ''}${o.shared ? ' shared' : ''}${o.glow ? ' glow' : ''}${o.pay ? pay.cls : ''}" style="${t ? `--c:${safeColor(t.color)};--t:${textOn(t.color)};` : ''}${o.glow ? `--g:${o.glow};` : ''}${o.pay ? pay.style : ''}">${o.pay ? pay.mark : ''}<span class="dtop"><span class="dnum">${d}</span></span><span class="lab${lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st || (o.shared ? SHARED_MARK : '')}</span></div>`; };
   const off = glowColour('off');
   const days = [cell(5, w[0]), cell(6, w[1], { today: true, glow: glowColour('today') }), cell(7, w[2]), cell(8, null, { shared: true, glow: glowColour('shared') }), cell(9, null, { glow: off }), cell(10, al, { glow: glowColour('leave') }), cell(11, w[0], { pay: true, glow: pay.glow }), cell(12, null, { glow: off })];
@@ -173,13 +189,15 @@ function playMove(v, box) {
   const mv = moveFrames(v, 1, 'none'); if (!box || !mv || stillness()) return;
   box.animate(mv.out, { duration: mv.ms[0] * 1.6, easing: 'ease-in', fill: 'forwards' }).onfinish = e => { box.animate(mv.in, { duration: mv.ms[1] * 1.4, easing: mv.ease }); e.target.cancel(); };
 }
+const toneType = () => { const list = state.types.filter(t => !t.off || t.leave); return list.find(t => t.id === toneAtType) || list[0]; };
 async function lookAction(a, el) {
   const v = el.dataset.v;
   if (a === 'look-theme') { look.theme = v; look.accent = ''; }
   else if (a === 'look-accent') look.accent = v;
   else if (a === 'look-set') look[el.dataset.k] = v;
+  else if (a === 'look-tone') { if (v !== undefined) { toneAtType = v; render(); return; } const t = toneType(); if (t) tones[t.id] = el.dataset.c; }
   else if (a === 'look-flip') look[el.dataset.k] = !look[el.dataset.k];
-  else if (a === 'look-reset') { look = { ...PLAIN }; trying = false; if (PAID_HOMES.includes(ui.home)) ui.home = 'first'; ui.bg = { ...FREE.bg }; ui.glow = { ...FREE.glow }; ui.pace = 'calm'; saveUI(); Native.send({ t: 'tick' }); if (Native.plus && Native.icon) setIcon(''); }
+  else if (a === 'look-reset') { look = { ...PLAIN }; trying = false; if (PAID_HOMES.includes(ui.home)) ui.home = 'first'; ui.bg = copyOf(FREE.bg); ui.glow = { ...FREE.glow }; ui.pace = 'calm'; tones = {}; saveUI(); Native.send({ t: 'tick' }); if (Native.plus && Native.icon) setIcon(''); }
   else if (a === 'look-photo') { needPlus('look', choosePhoto); return; }
   else if (a === 'look-photo-clear') { look.photo = false; Native.photo = 0; Native.send({ t: 'photo-clear' }); }
   else if (a === 'look-icon') { needPlus('look', () => setIcon(v)); return; }
@@ -205,9 +223,13 @@ function freeAction(a, el) {
     else { look.photo = false; saveLook(); ui.bg.mode = v; }
   }
   else if (a === 'bg-colour') ui.bg.colour = v;
+  else if (a === 'grad-set') ui.bg.grad.cols = [...GRADIENTS.find(([x]) => x === v)[2]];
+  else if (a === 'grad-move') ui.bg.grad.move = v;
+  else if (a === 'grad-at') { gradAt = +v; delete pickedSet.grad; render(); return; }
+  else if (a === 'grad-colour') ui.bg.grad.cols[gradAt] = v;
   else if (a === 'bg-pattern') ui.bg.pattern = v;
   else if (a === 'bg-strength') ui.bg.strength = +v;
-  else if (a === 'glow-day') { glowDay = v; render(); return; }
+  else if (a === 'glow-day') { glowDay = v; delete pickedSet.glow; render(); return; }
   else if (a === 'glow-colour') ui.glow[glowDay] = v;
   else if (a === 'pace') ui.pace = v;
   Native.send({ t: 'tick' }); saveUI(); applyLook(); render();
@@ -217,7 +239,9 @@ function lookInput(t, done) {
   const v = t.value;
   if (t.id === 'look-accent') look.accent = v.toLowerCase();
   if (t.id === 'look-ground') ui.bg.colour = v.toLowerCase();
-  if (t.id === 'look-glow') { ui.glow[glowDay] = v.toLowerCase(); }
+  if (t.id === 'look-glow') ui.glow[glowDay] = v.toLowerCase();
+  if (t.id === 'look-grad') ui.bg.grad.cols[gradAt] = v.toLowerCase();
+  if (t.id === 'look-tone') { const x = toneType(); if (x) tones[x.id] = v.toLowerCase(); }
   if (t.id === 'look-blur') look.blur = +v;
   if (t.id === 'look-dim') look.dim = +v;
   if (t.id === 'look-emoji') { const e = oneEmoji(v); if (e) { look.emoji = e; if (t.value !== e) t.value = e; saveLook(); } if (!done) return; }

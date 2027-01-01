@@ -130,3 +130,26 @@ const Intro = (() => {
   }
   return { play, stop, scene, REEL, LENGTH };
 })();
+
+/* ---------- When it plays ---------- */
+// Once for someone new, and once for anyone who had Vigilia before the film did. After that, only the emblem, and only if it's asked for in Setup
+function openingFilm() {
+  const first = !ui.film; if (!first && !ui.opening) return false;
+  if (first) { ui.film = true; saveUI(); }
+  showFilm(!first); return true;
+}
+let filming = false;
+function showFilm(brief) {
+  filming = true; Native.send({ t: 'bar', light: true, bg: '#04050f' });
+  Intro.play(document.body, () => { filming = false; sentBar = ''; topBar(); payRain(); }, brief, reduceMotion());
+}
+// The television in Setup, under About: three taps bring the film back
+const TV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="scr" x="3" y="7" width="18" height="12.500" rx="2.500"/><path d="M8 3.500L12 7l4-3.500"/></svg>';
+const TV_HINTS = ['', 'Something flickered. Tap it again.', 'It’s warming up. Once more.'];
+let tvTaps = 0, tvTimer = 0;
+function tvTap() {
+  tvTaps++; Native.send({ t: 'tick' }); clearTimeout(tvTimer); const again = () => { tvTaps = 0; if (currentView() === 'set-about') tvShow(); };
+  if (tvTaps > 2) { again(); showFilm(false); return; }
+  tvShow(); tvTimer = setTimeout(again, 6000);
+}
+function tvShow() { const b = $('#tv'); if (b) { b.dataset.n = tvTaps; $('#tv-hint').textContent = TV_HINTS[tvTaps]; } }

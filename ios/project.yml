@@ -52,6 +52,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSPhotoLibraryAddUsageDescription: Saves the roster pictures you make to your photo library.
         LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:   # a theme's QR code opens theme.html on the website, which hands it over with this
+          - CFBundleURLName: io.github.brandoz17440.vigilia.theme
+            CFBundleURLSchemes: [vigilia-theme]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.brandoz17440.vigilia.roster
             UTTypeDescription: Vigilia roster

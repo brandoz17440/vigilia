@@ -31,9 +31,10 @@ YOUR ROSTER
 • Your payday, marked with an emoji, a letter, a glow or a picture, with money falling when it comes around
 
 A LOOK THAT KEEPS THE HOURS
-• First light: a living sky that fills the screen and moves from dawn to day, dusk and night
-• Simple: the same calendar without the sky
-• Your own background colour, with patterns from constellations to mandalas
+• First Light: a living sky that fills the screen and follows the time of day
+• Simple: pick your background and make it your own
+• Background colours and gradients that drift, breathe or ripple like a wave, with patterns from constellations to mandalas
+• Share your theme as a file, a QR code or a short code, and add the ones your friends make
 • Days off, leave and today can glow in colours you choose
 • Prefer it still? Turn the animations off
 
@@ -47,8 +48,11 @@ One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
-• On duty: a scene for your work, from a patrol car to a hospital ward, that changes with the hour
+• On Duty: a scene for your work, from a patrol car to a hospital ward, that changes with the hour
 • Philosophical: a figure on a summit above rolling fog, from a nurse to a firefighter, ten to choose from
+• Spiritual: a figure of light, floating among the stars
+• Lighthouse, The Watchtower, Campfire, City and Cosmos
+• A look of its own for each roster you add
 • Rain, snow, shooting stars or fireflies, and livelier animations
 • Colour themes, your own photo, moving patterns, calendar styles, fonts and app icons
 

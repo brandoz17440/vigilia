@@ -8,7 +8,7 @@ function filesCard() {
       <div class="rows">
         <button type="button" class="row" data-action="share-open">${Native.plus ? '' : LOCK}<span class="grow">Send a roster to someone<small>They can open it in Vigilia and compare.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="backup">${Native.plus ? '' : LOCK}<span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, shift types, notes and pictures in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
-        <button type="button" class="row" data-action="file-open"><span class="grow">Open a roster or backup<small>From Files, Messages or an email.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
+        <button type="button" class="row" data-action="file-open"><span class="grow">Open a roster, backup or theme<small>From Files, Messages or an email.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
       </div>
       <p class="hint">Your roster is also part of your iPhone’s own iCloud backup, if you have that switched on.</p>
     </section>`;
@@ -54,6 +54,7 @@ function readFile(text) {
     if (!s.people.length || !(s.patterns.x || []).length && !Object.keys(s.overrides.x || {}).length && !s.filled.x) throw new Error('no roster');
     return { kind: 'roster', data: s, when };
   }
+  if (o.app === 'vigilia' && o.kind === 'theme') { const theme = readTheme(o.theme); if (!theme) throw new Error('not a theme'); return { kind: 'theme', theme, code: o.theme, photo: typeof o.photo === 'string' && /^[A-Za-z0-9+/=]{100,8000000}$/.test(o.photo) ? o.photo : '' }; }
   const d = o.data && (o.app === 'vigilia' || o.app === 'shift-roster') ? o.data : o;
   if (!Array.isArray(d.people) || !Array.isArray(d.types)) throw new Error('not a roster');
   const data = normalise(d), web = o.app === 'shift-roster';
@@ -70,6 +71,7 @@ async function openFile() {
 function incoming(text) {
   let f;
   try { f = readFile(text); } catch (_) { closeSheet(true); showToast('That isn’t a roster file', false); return; }
+  if (f.kind === 'theme') { openTheme(f.theme, { code: f.code, photo: Native.plus ? f.photo : '' }); return; }
   openSheet({ kind: 'incoming', file: f, name: f.kind === 'roster' ? f.data.people[0].name : '', err: '' });
 }
 function sheetIncoming(s) {

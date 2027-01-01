@@ -14,7 +14,6 @@ const COLOUR_SETS = [
   ['earth', 'Earthy', [['#56707f', 'Storm'], ['#c2914a', 'Ochre'], ['#786077', 'Heather'], ['#6f8259', 'Olive'], ['#a8583c', 'Terracotta'], ['#5b857d', 'Eucalypt'], ['#9b5a5e', 'Clay rose'], ['#857e74', 'Stone'], ['#70513a', 'Bark'], ['#cdb97c', 'Sand'], ['#8fa6a8', 'Saltbush'], ['#453e39', 'Peat']]],
   ['jewel', 'Jewel', [['#123f9c', 'Sapphire'], ['#b06a00', 'Topaz'], ['#4b1a8a', 'Amethyst'], ['#04633f', 'Emerald'], ['#8f2410', 'Garnet'], ['#005f6b', 'Deep teal'], ['#8c0f45', 'Ruby'], ['#2f3b52', 'Slate blue'], ['#5c3317', 'Mahogany'], ['#a38900', 'Citrine'], ['#0b6ea8', 'Lapis'], ['#6e1470', 'Plum']]]
 ];
-const setOf = c => (COLOUR_SETS.find(([, , list]) => list.some(([x]) => x === c)) || COLOUR_SETS[0])[0];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -28,7 +27,6 @@ const MAX_RANGE = 366;
 const ICON_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const ICON_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const NOTE_MARK = '<svg class="notemark" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 1h5.6L10 3.4V11H2z"/></svg>';
-const OV_MARK = '<span class="ovdot" aria-hidden="true"></span>';
 const SHARED_MARK = '<svg class="sharedmark" viewBox="0 0 15 11" aria-hidden="true"><circle cx="5" cy="5.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="5.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
 const SPRING = 'cubic-bezier(0.22, 1.35, 0.36, 1)';
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
@@ -130,8 +128,8 @@ function normalise(raw) {
 
 let state = blankState();
 const now = new Date();
-const FREE = { bg: { mode: 'look', colour: '#1d3557', pattern: 'none', strength: 1 }, glow: { shared: 'auto', off: '', leave: '', today: '' } };   // the free look settings, as they come
-const ui = { bg: { ...FREE.bg }, glow: { ...FREE.glow }, pace: 'calm', tips: [], rained: '', payAsked: false, fillSpan: 14, fillFrom: '', person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, leavePanel: true, pvSmall: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
+const FREE = { bg: { mode: 'look', colour: '#1d3557', pattern: 'none', strength: 1, grad: { cols: ['#3a2a6c', '#c2567a', '#ffb56b'], move: 'drift' } }, glow: { shared: 'auto', off: '', leave: '', today: '' } };   // the free look settings, as they come
+const ui = { bg: { ...FREE.bg }, glow: { ...FREE.glow }, pace: 'calm', film: false, opening: false, tips: [], rained: '', payAsked: false, fillSpan: 14, fillFrom: '', person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, leavePanel: true, pvSmall: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
 let sheet = null;
 let noteEdit = null; // { mode: 'add' | 'edit', key, text, err, prefilled } while the note card is open
 
@@ -214,7 +212,7 @@ function blockHTML(val, size) {
   if (val === 'off') return `<span class="blk off${cls}">Off</span>`;
   const t = typeById(val);
   if (!t) return `<span class="blk none${cls}" aria-hidden="true">&nbsp;</span>`;
-  const c = safeColor(t.color);
+  const c = colourOf(t);
   const lab = labelOf(t);
   return `<span class="blk${cls}${lab.length >= 4 ? ' long' : ''}" style="background:${c};color:${textOn(c)}">${esc(lab)}</span>`;
 }
@@ -251,15 +249,24 @@ function sharedRuns(a, b, fromKey, days) {
 }
 
 /* ---------- Saving ---------- */
+const hexed = c => /^#[0-9a-f]{6}$/i.test(c || '');
+function cleanBg(b) {
+  if (!b || typeof b !== 'object') b = {};
+  const g = b.grad && Array.isArray(b.grad.cols) && b.grad.cols.length === 3 && b.grad.cols.every(hexed) ? b.grad : FREE.bg.grad;
+  return { mode: ['colour', 'gradient'].includes(b.mode) ? b.mode : 'look', colour: hexed(b.colour) ? b.colour : FREE.bg.colour, pattern: PATTERNS.some(([v]) => v === b.pattern) ? b.pattern : 'none', strength: STRENGTHS.some(([v]) => v === b.strength) ? b.strength : 1, grad: { cols: [...g.cols], move: GRAD_MOVES.some(([v]) => v === g.move) ? g.move : 'drift' } };
+}
+function cleanGlow(g) {
+  const out = { ...FREE.glow };
+  if (g && typeof g === 'object') for (const k of Object.keys(out)) { const v = g[k]; if (v === '' || hexed(v) || v === 'auto' && k === 'shared') out[k] = v; }
+  return out;
+}
 function loadUI() {
   try {
     const u = JSON.parse(Native.get(KEY_UI) || '{}');
     for (const k of ['person', 'a', 'b', 'patPerson']) if (typeof u[k] === 'string') ui[k] = u[k];
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
     if (HOMES.some(([v]) => v === u.home)) ui.home = u.home;
-    const hexed = c => /^#[0-9a-f]{6}$/i.test(c || '');
-    if (u.bg && typeof u.bg === 'object') ui.bg = { mode: u.bg.mode === 'colour' ? 'colour' : 'look', colour: hexed(u.bg.colour) ? u.bg.colour : FREE.bg.colour, pattern: PATTERNS.some(([v]) => v === u.bg.pattern) ? u.bg.pattern : 'none', strength: STRENGTHS.some(([v]) => v === u.bg.strength) ? u.bg.strength : 1 };
-    if (u.glow && typeof u.glow === 'object') for (const k of Object.keys(ui.glow)) { const v = u.glow[k]; if (v === '' || hexed(v) || v === 'auto' && k === 'shared') ui.glow[k] = v; }
+    ui.bg = cleanBg(u.bg); ui.glow = cleanGlow(u.glow);
     if (PACES.some(([v]) => v === u.pace)) ui.pace = u.pace;
     if (Array.isArray(u.tips)) ui.tips = u.tips.filter(t => typeof t === 'string').slice(0, 20);
     if (isKey(u.rained)) ui.rained = u.rained;
@@ -267,15 +274,16 @@ function loadUI() {
     if ([7, 14, 0].includes(u.fillSpan)) ui.fillSpan = u.fillSpan;
     ui.payAsked = u.payAsked === true;
     if (isKey(u.lastBackup)) ui.lastBackup = u.lastBackup;
-    for (const k of ['noteNext', 'noteLine', 'leavePanel', 'pvSmall']) if (typeof u[k] === 'boolean') ui[k] = u[k];
+    for (const k of ['noteNext', 'noteLine', 'leavePanel', 'pvSmall', 'film', 'opening']) if (typeof u[k] === 'boolean') ui[k] = u[k];
     if (u.noteStyle === 'line') ui.noteStyle = 'line';
     if (typeof u.leaveCollapsed === 'boolean') ui.leaveCollapsed = u.leaveCollapsed;
     if (u.remind && LEADS.some(([v]) => v === u.remind.lead)) ui.remind = { on: !!u.remind.on, lead: u.remind.lead };
   } catch (_) { /* start with the defaults */ }
 }
 function saveUI() {
-  const { person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom } = ui;
-  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leavePanel: ui.leavePanel, pvSmall: ui.pvSmall, leaveCollapsed: !!ui.leaveCollapsed }));
+  const { person, a, b, patPerson, theme, remind, tips, rained, payAsked, fillSpan, fillFrom, film, opening } = ui, { home, bg, glow, pace } = mine();   // while someone else's look is on, yours is what's kept here
+  if (worn) saveOwn();
+  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom, film, opening, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leavePanel: ui.leavePanel, pvSmall: ui.pvSmall, leaveCollapsed: !!ui.leaveCollapsed }));
 }
 // Every change goes through commit(): it remembers the state before the change so the toast's Undo can put it back.
 let lastSaved = null, undoSnap = null, toastTimer = null;
@@ -317,17 +325,18 @@ function hideToast() {
 function init() {
   loadUI();
   loadLook();
-  applyLook();
+  loadThemes();
   const kept = Native.get(KEY_DATA);
   try {
     state = normalise(JSON.parse(kept || 'null'));
     if (kept) Native.send({ t: 'note-keep', ids: keptPics() });   // lets the app clear out pictures no note has used for a week
   } catch (_) { state = blankState(); }
   lastSaved = JSON.stringify(state);
+  applyLook();
   if (!ui.payAsked && setupProgress().roster) ui.payAsked = true;   // already set up before paydays came along: it's in Setup when they want it
   render();
   sendRoster();
-  payRain();
+  if (!openingFilm()) payRain();
 }
 
 /* ---------- Rendering ---------- */
@@ -340,6 +349,7 @@ function activePerson() {
   return meId();
 }
 function render() {
+  if (dress()) applyLook();   // a roster with a look of its own
   const view = currentView();
   const tab = INNER.includes(view) ? 'setup' : view;
   document.querySelectorAll('.tab').forEach(a => {
@@ -412,8 +422,8 @@ function viewCalendar() {
     const label = `${fmtLong(c.key)}: ${describe(r.val, c.key)}${moved ? ', changed from your roster' : ''}${shared ? ', both off with ' + partnerName : ''}${paid ? ', payday' : ''}${note ? ', has a note' : ''}`;
     const st = t ? startFor(t, c.key) : '';
     const lab = t ? labelOf(t) : '';
-    const style = t || glow || pl && pl.style ? ` style="${t ? `--c:${safeColor(t.color)};--t:${textOn(t.color)};` : ''}${glow ? `--g:${glow};` : ''}${pl ? pl.style : ''}"` : '';
-    return `<button type="button" class="${cls.join(' ')}"${style} data-action="day" data-key="${c.key}" aria-label="${esc(label)}">${pl ? pl.mark : ''}<span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}${moved ? OV_MARK : ''}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : shared ? SHARED_MARK : ''}</span></button>`;
+    const style = t || glow || pl && pl.style ? ` style="${t ? `--c:${colourOf(t)};--t:${textOn(colourOf(t))};` : ''}${glow ? `--g:${glow};` : ''}${pl ? pl.style : ''}"` : '';
+    return `<button type="button" class="${cls.join(' ')}"${style} data-action="day" data-key="${c.key}" aria-label="${esc(label)}">${pl ? pl.mark : ''}<span class="dtop"><span class="dnum">${c.d}</span><span class="marks">${note ? NOTE_MARK : ''}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : shared ? SHARED_MARK : ''}</span></button>`;
   }).join('');
   parts.push(`<div class="board">${bar}<div class="grid">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div></div>`);
   if (!hasPattern(pid)) {
@@ -427,11 +437,11 @@ function viewCalendar() {
   const legend = [];
   for (const t of state.types) {
     const n = counts.get(t.id);
-    if (n) legend.push(`<li><span class="sw" style="background:${safeColor(t.color)}"></span>${esc(t.name)} <b>${n}</b></li>`);
+    if (n) legend.push(`<li><span class="sw" style="background:${colourOf(t)}"></span>${esc(t.name)} <b>${n}</b></li>`);
   }
   if (counts.get('off')) legend.push(`<li><span class="sw offsw"></span>Off <b>${counts.get('off')}</b></li>`);
   if (legend.length) parts.push(`<section class="card tight"><h3 class="h sm">${MONTH_FULL[ui.m]} totals</h3><ul class="legend">${legend.join('')}</ul></section>`);
-  parts.push(`<p class="hint marklegend"><span>Tap a day to write a note. Hold it to change the shift or put leave on it. Swipe to change month.</span><span class="item">${OV_MARK}Changed from your roster</span><span class="item">${NOTE_MARK}Has a note</span>${partner ? `<span class="item">${SHARED_MARK}Both off with ${esc(partnerName)}</span>` : ''}${state.settings.pay && pid === meId() ? `<span class="item"><span aria-hidden="true">${payTag(state.settings.pay)}</span>Payday</span>` : ''}</p>`);
+  parts.push(`<p class="hint marklegend"><span>Tap a day to write a note. Hold it to change the shift or put leave on it. Swipe to change month.</span><span class="item">${NOTE_MARK}Has a note</span>${partner ? `<span class="item">${SHARED_MARK}Both off with ${esc(partnerName)}</span>` : ''}${state.settings.pay && pid === meId() ? `<span class="item"><span aria-hidden="true">${payTag(state.settings.pay)}</span>Payday</span>` : ''}</p>`);
   return parts.join('');
 }
 // Upcoming leave: blocks of consecutive days on shift types that count as leave, for the selected person.
@@ -682,6 +692,7 @@ let pageAt = 0;   // where the page was before a popup opened. iOS can slide it 
 const pageBack = () => { if (Math.abs(window.scrollY - pageAt) > 1) window.scrollTo(0, pageAt); };
 function openSheet(obj) {
   sheet = obj;
+  if (obj.kind === 'type') delete pickedSet.type;
   clearTimeout(sheetCloseTimer);
   const wrap = $('#sheet'), panel = $('#sheet-panel');
   wrap.classList.remove('closing');
@@ -721,7 +732,7 @@ function renderSheet() {
   if (!sheet) return;
   const panel = $('#sheet-panel');
   const top = panel.scrollTop;
-  const fn = { tour: sheetTour, chapter: sheetChapter, pay: sheetPay, fill: sheetFill, day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
+  const fn = { tour: sheetTour, chapter: sheetChapter, pay: sheetPay, fill: sheetFill, day: sheetDay, cday: sheetCDay, plus: sheetPlus, picture: sheetPicture, share: sheetShare, incoming: sheetIncoming, 'theme-share': sheetThemeShare, 'theme-in': sheetThemeIn, 'theme-save': sheetThemeSave, 'theme-paste': sheetThemePaste, type: sheetType, person: sheetPerson, pattern: sheetPattern, confirm: sheetConfirm }[sheet.kind];
   panel.innerHTML = fn(sheet);
   panel.scrollTop = top;
 }
@@ -745,7 +756,7 @@ function sheetDay(s) {
   const p = personById(s.pid);
   const ci = cycleInfo(s.pid, s.key);
   const opts = [{ val: '__roster', name: 'As rostered', sub: describe(r.base, s.key), sw: '<span class="sw roster"></span>' }];
-  for (const t of state.types) opts.push({ val: t.id, name: t.name, sub: timeRange(startFor(t, s.key), t.len) || (t.off ? 'Day off' : ''), sw: `<span class="sw" style="background:${safeColor(t.color)}"></span>` });
+  for (const t of state.types) opts.push({ val: t.id, name: t.name, sub: timeRange(startFor(t, s.key), t.len) || (t.off ? 'Day off' : ''), sw: `<span class="sw" style="background:${colourOf(t)}"></span>` });
   opts.push({ val: 'off', name: 'Off', sub: '', sw: '<span class="sw offsw"></span>' });
   const paid = s.pid === meId() && isPayday(s.key);
   return `${sheetHead(fmtLong(s.key), `${paid ? 'Payday · ' : ''}${esc(p.name)}${ci ? ` · Day ${ci.day} of ${ci.len}` : ''} · rostered: ${esc(describe(r.base, s.key))}`)}
@@ -775,7 +786,6 @@ function sheetCDay(s) {
 function sheetType(s) {
   const d = s.draft;
   const c = safeColor(d.color);
-  const set = COLOUR_SETS.find(([id]) => id === (s.set || setOf(c))), isPreset = COLOUR_SETS.some(([, , list]) => list.some(([x]) => x === c));
   return `${sheetHead(d.id ? 'Edit shift type' : 'New shift type')}
     <div><span class="blk lg" id="type-prev" style="background:${c};color:${textOn(c)}">${esc(labelOf(d) || 'Label')}</span></div>
     <div class="field">
@@ -789,9 +799,7 @@ function sheetType(s) {
     </div>
     <div class="field">
       <span class="lbl">Colour</span>
-      <div class="picks" role="group" aria-label="Colour set">${COLOUR_SETS.map(([id, name, list]) => `<button type="button" class="chip setchip" data-action="type-set" data-v="${id}" aria-pressed="${id === set[0]}"><i aria-hidden="true">${[0, 1, 3, 6].map(n => `<b style="background:${list[n][0]}"></b>`).join('')}</i>${name}</button>`).join('')}</div>
-      <div class="swatches">${set[2].map(([pc, name]) => `<button type="button" class="swatch" data-action="type-colour" data-c="${pc}" style="background:${pc}" aria-label="${name}" aria-pressed="${pc === c}"></button>`).join('')}
-        <span class="swatch custom" aria-pressed="${!isPreset}" title="Custom colour"><input type="color" id="f-color" data-field="color" value="${c}" aria-label="Custom colour"></span></div>
+      ${colourPicker('type', c, { act: 'type-colour', attr: 'c', own: ['f-color', 'Custom colour', 'data-field="color"'] })}
     </div>
     <div class="twocol">
       <div class="field">
@@ -1112,8 +1120,10 @@ document.addEventListener('click', e => {
     case 'today': { const t = new Date(); goMonth(t.getFullYear(), t.getMonth()); break; }
     case 'jump': { const k = el.dataset.key; window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); goMonth(+k.slice(0, 4), +k.slice(5, 7) - 1); break; }
     case 'undo': undo(); break;
+    case 'tv': tvTap(); break;
+    case 'opening': ui.opening = !ui.opening; saveUI(); render(); break;
     case 'home': setHome(el.dataset.v); break;
-    case 'bg-mode': case 'bg-colour': case 'bg-pattern': case 'bg-strength': case 'glow-day': case 'glow-colour': case 'pace': freeAction(a, el); break;
+    case 'bg-mode': case 'bg-colour': case 'bg-pattern': case 'bg-strength': case 'grad-set': case 'grad-move': case 'grad-at': case 'grad-colour': case 'glow-day': case 'glow-colour': case 'pace': freeAction(a, el); break;
     case 'pay': case 'pay-every': case 'pay-icon': case 'pay-rain': case 'pay-play': case 'pay-save': case 'pay-remove': case 'pay-skip': case 'pay-rain-now': case 'pay-mark': case 'pay-glow': case 'pay-pic': case 'pay-photo': payAction(a, el); break;
     case 'fill': openFill(el.dataset.pid || activePerson()); break;
     case 'fill-span': case 'fill-step': case 'fill-day': case 'fill-put': case 'fill-copy': case 'fill-clear': case 'fill-save': fillAction(a, el); break;
@@ -1149,7 +1159,8 @@ document.addEventListener('click', e => {
     case 'in-me': incomingMe(el.dataset.id); break;
     case 'remind-toggle': toggleRemind(); break;
     case 'open-settings': Native.send({ t: 'settings' }); break;
-    case 'look-theme': case 'look-accent': case 'look-set': case 'look-flip': case 'look-photo': case 'look-photo-clear': case 'look-icon': case 'look-reset': lookAction(a, el); break;
+    case 'theme-share': case 'theme-view': case 'theme-copy': case 'theme-file': case 'theme-save': case 'theme-keep': case 'theme-paste': case 'theme-read': case 'theme-show': case 'theme-for': case 'theme-tones': case 'theme-use': case 'theme-drop': case 'own-who': case 'own-look': themeAction(a, el); break;
+    case 'look-theme': case 'look-accent': case 'look-set': case 'look-flip': case 'look-photo': case 'look-photo-clear': case 'look-icon': case 'look-tone': case 'look-reset': lookAction(a, el); break;
     case 'pv-fold': ui.pvSmall = !ui.pvSmall; saveUI(); render(); break;
     case 'theme': ui.theme = el.dataset.v; saveUI(); applyLook(); render(); break;
     case 'week-start': state.settings.weekStart = +el.dataset.v === 0 ? 0 : 1; commit(); break;
@@ -1157,7 +1168,7 @@ document.addEventListener('click', e => {
     case 'day-choose': sheet.choice = el.dataset.val; renderSheet(); break;
     case 'day-save': saveDay(); break;
     case 'type-colour': sheet.draft.color = el.dataset.c; renderSheet(); break;
-    case 'type-set': sheet.set = el.dataset.v; renderSheet(); break;
+    case 'pick-set': pickedSet[el.dataset.id] = el.dataset.v; Native.send({ t: 'tick' }); if (el.dataset.id === 'type') renderSheet(); else render(); { const b = $(`[data-action="pick-set"][data-id="${el.dataset.id}"][data-v="${el.dataset.v}"]`); if (b) b.focus({ preventScroll: true }); } break;
     case 'type-save': saveType(); break;
     case 'rule-add': if (sheet.draft.rules.length < 7) sheet.draft.rules.push({ days: [], start: '' }); sheet.err = ''; renderSheet(); break;
     case 'rule-del': sheet.draft.rules.splice(+el.dataset.i, 1); sheet.err = ''; renderSheet(); break;

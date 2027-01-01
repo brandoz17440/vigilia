@@ -1,7 +1,11 @@
 'use strict';
 /* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical and On duty come with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
-const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!'], ['duty', 'On duty', 'Your figure at work, from a patrol car at night to a campfire on the coast']];
-const PAID_HOMES = ['philosophical', 'duty'];
+const HOMES = [['first', 'First Light', 'A living sky that follows the time of day!'], ['simple', 'Simple', 'For one with a simpler taste. Pick your background and make it your own!'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!'], ['duty', 'On Duty', 'Your chosen professional figure at work. Signify your role!'],
+  ['spiritual', 'Spiritual', 'A figure of light, adrift among the stars.'], ['lighthouse', 'Lighthouse', 'A steady beam over the water, all night long.'], ['watchtower', 'The Watchtower', 'Stand guard on a Roman wall, from dusk to dawn.'], ['campfire', 'Campfire', 'Billy on, swag out, Southern Cross overhead.'], ['city', 'City', 'More windows light up while you’re on shift.'], ['cosmos', 'Cosmos', 'A slow galaxy, a long way from work.']];
+const PAID_HOMES = HOMES.slice(2).map(([v]) => v), DRAWN = PAID_HOMES.slice(2), FIGURE_HOMES = ['philosophical', 'duty'];   // the drawn ones are in looks.js
+const onShift = () => { const p = meId(); return !!p && /on now/i.test(nowFor(p).label); };
+// What a drawn look needs to know: its own settings, the colour theme, and dark mode
+const drawnWith = (l, dark) => ({ form: l.form, sex: l.sex, drift: l.soar === 'drift' || l.soar === 'both', rise: l.soar === 'rise' || l.soar === 'both', on: onShift(), tint: l.accent || TINTS[l.theme] || '', grey: l.theme === 'ink' && !l.accent, dark });
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * k)); };
 
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -134,8 +138,8 @@ setInterval(() => { if (!document.hidden && document.activeElement !== $('#who-p
 
 /* ---------- Choosing between the two ---------- */
 function homePicker() {
-  const l = shownLook(), pic = own => uri(artSVG(own ? 'dawn' : 'day', false, l, false, own).svg), cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
-  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${v === 'duty' ? Duty.stage(l.who, l.sex, 'night') : pic(v !== 'first')}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
+  const l = shownLook(), pic = v => uri(homeArt(v, v === 'first' ? 'day' : v === 'philosophical' ? 'dawn' : v === 'campfire' || v === 'lighthouse' ? 'dusk' : 'night', false, l).svg), cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
+  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${v === 'duty' ? Duty.stage(l.who, l.sex, 'night') : pic(v)}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
   return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${shownHome() === v}">${mini(v)}<span><strong>${PAID_HOMES.includes(v) && !Native.plus ? LOCK : ''}${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
 }
 function setHome(v) {
@@ -143,7 +147,7 @@ function setHome(v) {
   if (PAID_HOMES.includes(v) && !Native.plus) {   // tried on, on the Customise screen, and kept once unlocked
     trying = v;
     if (currentView() !== 'look') { location.hash = 'look'; return; }
-  } else { trying = false; ui.home = v; if (ui.bg.mode === 'colour') ui.bg.mode = 'look'; saveUI(); }
+  } else { trying = false; ui.home = v; if (ui.bg.mode !== 'look') ui.bg.mode = 'look'; saveUI(); }
   applyLook(); render();
   const b = $(`[data-action="home"][data-v="${shownHome()}"]`); if (b) b.focus({ preventScroll: true });
 }

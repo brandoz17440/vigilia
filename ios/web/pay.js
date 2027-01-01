@@ -139,6 +139,7 @@ async function payPhoto() {
 /* ---------- Money rain ---------- */
 // The first time the app is opened on a payday
 function payRain() {
+  if (filming) return;   // after the opening film
   const p = state.settings.pay;
   if (!p || !p.rain || !isPayday(todayKey()) || ui.rained === todayKey()) return;
   ui.rained = todayKey(); saveUI();

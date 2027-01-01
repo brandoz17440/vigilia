@@ -4,7 +4,7 @@ import UIKit
 import WidgetKit
 
 /// Test builds only; none of this is in the App Store build.
-/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster, `-withpictures` with pictures on its notes. `-lookjson <json>` sets a style. `-withtips` leaves the first-visit tips to be seen. `-widgets` draws every widget, `-plain` in the Simple look. `-at HHmm` sets the page’s clock.
+/// `-fresh` starts with nothing saved. `-demo one|two` starts with an example roster, `-withpictures` with pictures on its notes. `-lookjson <json>` sets a style. `-withfilm` lets the opening film play. `-withtips` leaves the first-visit tips to be seen. `-widgets` draws every widget, `-plain` in the Simple look. `-at HHmm` sets the page’s clock.
 /// `-withplus` pretends Vigilia Plus is bought. `-hash <screen>` opens a screen, `-js <code>` runs a script once it's open.
 enum TestSetup {
     static var plus: Bool { ProcessInfo.processInfo.arguments.contains("-withplus") }
@@ -21,11 +21,12 @@ enum TestSetup {
     }
     static func prepare() {
         let args = ProcessInfo.processInfo.arguments, d = UserDefaults.standard
-        if args.contains("-fresh") { SavedItems.shared.replaceAll([:]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear(); NotePictures.clear(); if args.contains("-widgets") { SkyArt.clear() } }
+        if args.contains("-fresh") { SavedItems.shared.replaceAll(args.contains("-withfilm") ? [:] : ["ui": "{\"film\":true}"]); d.removeObject(forKey: "plus"); BackgroundPhoto.clear(); NotePictures.clear(); if args.contains("-widgets") { SkyArt.clear() } }
         if let n = value("demo") {
             var s = ["roster": demo(two: n == "two", pictures: args.contains("-withpictures"))]
             if let l = value("lookjson") { s["look"] = l }
-            var ui: [String: Any] = args.contains("-withtips") ? [:] : ["payAsked": true, "tips": ["calendar2", "notes", "compare", "setup", "look"]]
+            var ui: [String: Any] = args.contains("-withtips") ? [:] : ["payAsked": true, "tips": ["calendar2", "notes", "compare", "setup", "look2"]]
+            if !args.contains("-withfilm") { ui["film"] = true }
             if let u = value("uijson"), let o = try? JSONSerialization.jsonObject(with: Data(u.utf8)) as? [String: Any] { ui.merge(o) { $1 } }
             s["ui"] = String(data: try! JSONSerialization.data(withJSONObject: ui), encoding: .utf8)!
             SavedItems.shared.replaceAll(s)

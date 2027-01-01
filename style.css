@@ -11,3 +11,8 @@ h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 20px; text-wrap: balance; margin: 36px 0 8px; }
 p, ul { margin: 0 0 14px; } ul { padding-left: 20px; } li { margin-bottom: 6px; }
 a { color: var(--accent); } .muted { color: var(--muted); font-size: 15px; }
+
+/* theme.html */
+.open { display: inline-block; padding: 14px 26px; border-radius: 14px; background: #1b2550; color: #fff; font-weight: 600; text-decoration: none; }
+.code { padding: 12px; border-radius: 12px; background: rgba(128, 138, 170, 0.16); font: 13px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+[hidden] { display: none; }

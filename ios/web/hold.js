@@ -22,7 +22,7 @@ function openHold(cell) {
   const key = cell.dataset.key, pid = activePerson(), r = resolve(pid, key), leaves = state.types.filter(t => t.leave), shifts = state.types.filter(t => !t.leave), box = $('#hold');
   Native.send({ t: 'tick' }); held = key; heldNew = true; heldAt = performance.now();
   const row = (id, name, sw, tm) => `<button type="button" class="hrow" role="menuitemradio" aria-checked="${r.val === id}" data-action="hold-pick" data-v="${esc(id)}"><span class="sw${sw ? '' : ' offsw'}"${sw ? ` style="background:${sw}"` : ''}></span><span class="grow">${esc(name)}</span>${tm ? `<small aria-hidden="true">${tm}</small>` : ''}${r.val === id ? TICK : ''}</button>`;
-  const of = t => row(t.id, t.name, safeColor(t.color), fmtTime(startFor(t, key)));
+  const of = t => row(t.id, t.name, colourOf(t), fmtTime(startFor(t, key)));
   box.innerHTML = `<div class="holdback" data-action="hold-close"></div><div class="holdmenu" role="menu" aria-label="${esc(fmtLong(key))}">
       <p>${fmtShort(key)}<small>${esc(describe(r.val, key))}</small></p>
       <div class="holdlist"><h3>Leave</h3>${leaves.map(of).join('') || '<button type="button" class="hrow" role="menuitem" data-action="hold-first"><span class="sw" style="background:#1f8a52"></span><span class="grow">Annual Leave</span></button>'}
@@ -89,7 +89,7 @@ function sheetFill(s) {
   const lead = s.span ? 0 : (new Date(a * DAY_MS).getUTCDay() - state.settings.weekStart + 7) % 7, heads = Array.from({ length: 7 }, (_, i) => DOW[new Date((a - lead + i) * DAY_MS).getUTCDay()]);
   const cells = days.map(n => {
     const k = numToKey(n), v = fillVal(s, n), t = v && v !== 'off' ? typeById(v) : null, lab = t ? labelOf(t) : v === 'off' ? 'Off' : '', st = t ? startFor(t, k) : '';
-    return `<button type="button" class="cell${t ? ' filled' : v ? ' isoff' : ' empty'}${n === s.sel ? ' sel' : ''}"${t ? ` style="--c:${safeColor(t.color)};--t:${textOn(t.color)}"` : ''} data-action="fill-day" data-n="${n}" aria-pressed="${n === s.sel}" aria-label="${esc(fmtLong(k))}: ${v == null ? 'blank' : esc(describe(v, k))}"><span class="dtop"><span class="dnum">${+k.slice(8)}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : ''}</span></button>`;
+    return `<button type="button" class="cell${t ? ' filled' : v ? ' isoff' : ' empty'}${n === s.sel ? ' sel' : ''}"${t ? ` style="--c:${colourOf(t)};--t:${textOn(colourOf(t))}"` : ''} data-action="fill-day" data-n="${n}" aria-pressed="${n === s.sel}" aria-label="${esc(fmtLong(k))}: ${v == null ? 'blank' : esc(describe(v, k))}"><span class="dtop"><span class="dnum">${+k.slice(8)}</span></span><span class="lab${t && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st ? fmtTime(st) : ''}</span></button>`;
   }).join('');
   const back = s.span || 28, copy = days.slice(0, back).some(n => fillVal(s, n - back) != null), title = s.span ? `${fmtShort(numToKey(a))} to ${fmtShort(numToKey(b))}` : `${MONTH_FULL[+numToKey(a).slice(5, 7) - 1]} ${numToKey(a).slice(0, 4)}`;
   return `${sheetHead('Fill in a roster', crew().length > 1 ? esc(p.name) : 'For shifts that don’t repeat')}

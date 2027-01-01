@@ -35,8 +35,8 @@ const TOUR = [
     ${VIS.looks()}
     <ul class="tourlist">
       <li><strong>Payday</strong><span>Marked your way on your calendar, with money rain on the day.</span></li>
-      <li><strong>Backgrounds and glow</strong><span>Your own colours and patterns, in Setup under Appearance.</span></li>
-      <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock On duty, Philosophical, weather, themes and more.</span></li>
+      <li><strong>Backgrounds and glow</strong><span>Your own colours, moving gradients and patterns, in Setup under Appearance.</span></li>
+      <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock eight more looks, weather, colour themes and more.</span></li>
     </ul>
     <p class="muted">There’s a chapter on each part in the guide, in Setup under About.</p>` }
 ];
@@ -49,7 +49,7 @@ function tourGrid(s, live) {
   const cells = Array.from({ length: 28 }, (_, i) => {
     const key = numToKey(from + i), v = live && s.leave.has(i) ? 'L' : cyc.length ? cyc[i % cyc.length] : null, t = TOUR_TYPES[v];
     const cls = `cell${t ? ' filled' : v ? ' isoff' : ' empty'}`, st = t ? ` style="--c:${t.color};--t:${textOn(t.color)}"` : '';
-    const inner = `<span class="dtop"><span class="dnum">${+key.slice(8)}</span><span class="marks">${v === 'L' ? OV_MARK : ''}</span></span><span class="lab">${t ? t.label : v ? 'Off' : ''}</span>`;
+    const inner = `<span class="dtop"><span class="dnum">${+key.slice(8)}</span><span class="marks"></span></span><span class="lab">${t ? t.label : v ? 'Off' : ''}</span>`;
     return live ? `<button type="button" class="${cls}"${st} data-action="tour-day" data-i="${i}" aria-label="${fmtLong(key)}: ${tourName(v)}">${inner}</button>` : `<div class="${cls}"${st}>${inner}</div>`;
   }).join('');
   return `<div class="tourgrid"${live ? '' : ' aria-hidden="true"'}>${dowHeader().map(d => `<div class="dow"${live ? ' aria-hidden="true"' : ''}>${d}</div>`).join('')}${cells}</div>`;

@@ -12,8 +12,8 @@ const stillness = () => reduceMotion() || shownPace() === 'off';
 // What the screen's background is made of
 function backKind(l = shownLook()) {
   if (l.photo && Native.plus && Native.photo > 0) return 'photo';
-  if (ui.bg.mode === 'colour') return 'colour';
-  return { first: 'sky', philosophical: 'scene', duty: 'duty', simple: 'plain' }[shownHome()];
+  if (ui.bg.mode !== 'look') return ui.bg.mode;
+  return { first: 'sky', philosophical: 'scene', duty: 'duty', simple: 'plain' }[shownHome()] || 'drawn';
 }
 const uri = svg => `data:image/svg+xml,${encodeURIComponent(svg.replace(/\s*\n\s*/g, ''))}`;
 const fakeRandom = n => { const a = Math.sin(n * 127.1 + 11.7) * 43758.5453; return a - Math.floor(a); };
@@ -137,7 +137,13 @@ function weatherHTML(kind) {
 }
 
 /* ---------- Putting it on the screen ---------- */
-let drawnBack = {};
+let drawnBack = {}, ribbons = null;
+// The wave is drawn a frame at a time, so it has to be started, and stopped when it goes
+function ribbon(on) {
+  const cv = on && $('#sky canvas'), key = cv && JSON.stringify([ui.bg.grad.cols, stillness(), shownPace()]);
+  if (ribbons && (ribbons.cv !== cv || ribbons.key !== key)) { ribbons.stop(); ribbons = null; }
+  if (cv && !ribbons) ribbons = { cv, key, stop: Gradient.waves(cv, ui.bg.grad.cols, stillness() ? 0 : shownPace() === 'lively' ? 2 : 1) };
+}
 const putIn = (sel, html) => { if (drawnBack[sel] !== html) { drawnBack[sel] = html; $(sel).innerHTML = html; } };
 function renderBack() {
   const l = shownLook(), kind = backKind(l), root = document.documentElement, p = palette(l), phase = phaseNow(), dark = isDark(), pat = ui.bg.pattern;
@@ -148,6 +154,10 @@ function renderBack() {
     ground = kind === 'scene' ? `linear-gradient(${c[0]} 0, ${c[1]} calc(var(--rim) * 0.62), ${c[2]} calc(var(--rim) * 0.9), ${c[3]} calc(var(--rim) + 40px))` : `linear-gradient(${c[0]} 0, ${c[1]} max(290px, 38%), ${mix(c[1], c[2], 0.55)} 66%, ${c[2]} 88%)`;
   } else if (kind === 'duty') {
     over = 'light'; ground = top = Duty.top(l.who, phase, l, dark);
+  } else if (kind === 'drawn') {
+    const e = Looks.ends(shownHome(), phase, drawnWith(l, dark)); over = 'light'; top = e[0]; ground = `linear-gradient(${e[0]} 0 50%, ${e[1]} 50%)`;
+  } else if (kind === 'gradient') {
+    const g = ui.bg.grad, cols = g.move === 'day' ? Gradient.forHour(g.cols, phase) : g.cols; over = textOn(mix(cols[0], cols[1], 0.35)) === '#ffffff' ? 'light' : 'dark'; top = cols[0]; ground = Gradient.fill(cols);
   } else if (kind === 'colour') {
     const g = safeColor(ui.bg.colour); over = textOn(g) === '#ffffff' ? 'light' : 'dark'; top = mix(g, '#ffffff', 0.05);
     ground = `linear-gradient(${top}, ${g} 45%, ${mix(g, '#000000', 0.12)})`;
@@ -155,8 +165,10 @@ function renderBack() {
   root.dataset.back = kind; root.dataset.over = over; root.dataset.pace = stillness() ? 'off' : shownPace();
   root.toggleAttribute('data-float', kind !== 'plain' || pat !== 'none');
   root.style.setProperty('--topc', top);
+  root.style.setProperty('--k', Math.round(innerWidth / 402 * 10000) / 10000);
   $('#sky').style.background = ground;
-  putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : '');
+  putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : kind === 'drawn' ? Looks.stage(shownHome(), phase, drawnWith(l, dark)) : kind === 'gradient' ? Gradient.html(ui.bg.grad.cols, ui.bg.grad.move, 180, phase) : '');
+  ribbon(kind === 'gradient' && ui.bg.grad.move === 'wave');
   putIn('#pat', patternHTML(pat, over, ui.bg.strength, l.moving));
   putIn('#fx', stillness() ? '' : weatherHTML(l.weather));
   return { over, top };

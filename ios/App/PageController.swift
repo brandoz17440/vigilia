@@ -12,6 +12,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private(set) var web: WKWebView!
     private var ready = false
     private var waitingFile: String?
+    private var waitingTheme: String?
     private var lightBar = false
     private let tick = UISelectionFeedbackGenerator()
     private var notePicker: NotePicker?
@@ -93,6 +94,11 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     // MARK: files opened from Messages, Mail or Files
 
     func open(_ url: URL) {
+        if url.scheme == "vigilia-theme" {   // the page checks the code and asks before using any of it
+            guard let code = url.fragment, code.count < 6000 else { return }
+            if ready { tell("window.Vigilia.theme(c)", ["c": code]) } else { waitingTheme = code }
+            return
+        }
         guard url.isFileURL else { return }
         Self.read(url) { text in if self.ready { self.tell("window.Vigilia.file(t)", ["t": text ?? ""]) } else { self.waitingFile = text ?? "" } }
     }
@@ -124,6 +130,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             ready = true
             reply(true, nil)
             if let f = waitingFile { waitingFile = nil; tell("window.Vigilia.file(t)", ["t": f]) }
+            if let c = waitingTheme { waitingTheme = nil; tell("window.Vigilia.theme(c)", ["c": c]) }
             resume()
         case "save":
             if let k = m["k"] as? String, let v = m["v"] as? String { SavedItems.shared.set(k, v) }
@@ -171,6 +178,12 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             reply(true, nil)
         case "open": pickFile(reply)
         case "photo": pickPhoto(reply)
+        case "photo-set":   // the background that came with a theme
+            guard let s = m["data"] as? String, s.count < 8_000_000, let d = Data(base64Encoded: s) else { return reply(-1, nil) }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let v = UIImage(data: d).map(BackgroundPhoto.save) ?? -1
+                DispatchQueue.main.async { reply(v, nil) }
+            }
         case "photo-clear": BackgroundPhoto.clear(); reply(true, nil)
         default: reply(nil, "Unknown")
         }
