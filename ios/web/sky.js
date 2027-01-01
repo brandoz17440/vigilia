@@ -143,25 +143,23 @@ const thumbs = new Map(), toShoot = new Map(), latest = {}; let shooting = false
 const thumbKey = (home, phase, l) => JSON.stringify([home, phase, l.theme, l.accent, isDark(), FIGURE_HOMES.includes(home) ? l.who + l.sex : home === 'spiritual' ? l.form + l.sex : '']);
 function thumb(home, phase, l, slot = home) {
   const key = thumbKey(home, phase, l);
-  if (!thumbs.has(key)) { toShoot.set(slot, { key, make: () => home === 'duty' ? Duty.stage(l.who, l.sex, phase) : uri(homeArt(home, phase, false, l).svg) }); shootThumbs(); }
+  if (!thumbs.has(key)) { toShoot.set(slot, { key, make: () => home === 'duty' ? decodeURIComponent(Duty.stage(l.who, l.sex, phase).split(/,(.*)/s)[1]) : homeArt(home, phase, false, l).svg }); shootThumbs(latest[slot] ? 500 : 30); }
   const src = thumbs.get(key) || latest[slot]; if (thumbs.has(key)) latest[slot] = src;   // the one from before stays up until the new one is ready
   return `<img data-th="${esc(key)}" ${src ? `src="${src}"` : ''} alt="">`;
 }
-async function shootThumbs() {
+let thumbTimer = 0;
+function shootThumbs(wait) { clearTimeout(thumbTimer); thumbTimer = setTimeout(shootAll, wait); }   // with one already showing, it can wait until the tapping stops
+async function shootAll() {
   if (shooting) return; shooting = true;
   while (toShoot.size) {
-    await new Promise(r => setTimeout(r, 30));
     const [slot, { key, make }] = [...toShoot][0]; toShoot.delete(slot); let out = thumbs.get(key);
     if (!out) {
-      const src = out = make();
-      try {
-        const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
-        const cv = document.createElement('canvas'); cv.width = 420; cv.height = Math.round(img.naturalHeight * 420 / img.naturalWidth); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); out = cv.toDataURL('image/jpeg', 0.86);
-      } catch (_) { /* the drawing itself, then */ }
-      if (thumbs.size > 60) thumbs.delete(thumbs.keys().next().value);
+      const svg = make(); try { out = await photograph(svg, 420, 0, 0.86); } catch (_) { out = uri(svg); }   // the drawing itself, then
+      if (thumbs.size > 40) thumbs.delete(thumbs.keys().next().value);
       thumbs.set(key, out);
     }
     latest[slot] = out; document.querySelectorAll('img[data-th]').forEach(i => { if (i.dataset.th === key) i.src = out; });
+    await new Promise(r => setTimeout(r, 30));
   }
   shooting = false;
 }

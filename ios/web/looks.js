@@ -144,7 +144,7 @@ const Looks = (() => {
   const made = {};
   // One still picture, for the widgets and the pickers
   function picture(id, phase, wide, o = {}) {
-    const key = JSON.stringify([id, phase, wide, o]); if (made[key]) return made[key]; if (Object.keys(made).length > 60) for (const k in made) delete made[k];
+    const key = JSON.stringify([id, phase, wide, o]); if (made[key]) return made[key]; if (Object.keys(made).length > 12) for (const k in made) delete made[k];
     const inner = draw(id, phase, o, true), [top, foot] = ends(id, phase, o), [w, h, view] = wide ? [1092, 276, '-402 96 804 203'] : [510, 510, '80 10 322 322'], wash = (o.grey ? '<rect x="-420" y="-120" width="840" height="1000" fill="#777" style="mix-blend-mode:saturation"/>' : '') + washes(phase, o).map(([x, k]) => `<rect x="-420" y="-120" width="840" height="1000" fill="${x}" opacity="${k}"/>`).join('');
     return made[key] = { w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${view}" preserveAspectRatio="xMaxYMid slice"><rect x="-420" y="-120" width="840" height="1000" fill="${top}"/>${inner}${wash}${wide ? `<defs><linearGradient id="calm"><stop offset=".8" stop-color="${top}"/><stop offset="1" stop-color="${top}" stop-opacity="0"/></linearGradient></defs><rect x="-420" y="-120" width="520" height="1000" fill="url(#calm)"/>` : ''}</svg>` };
   }
