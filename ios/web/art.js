@@ -1,6 +1,6 @@
 'use strict';
 /* The widgets' skies. The page draws them, so they always match the app: four times of day, square for the small widget and wide for the others. */
-const ART_VERSION = 4, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
+const ART_VERSION = 5, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
 const keptLook = () => Native.plus ? mine().look : PLAIN;                       // what's saved, not what's being tried on
 const keptScene = () => Native.plus && PAID_HOMES.includes(mine().home) && mine().home;
 const plainWidgets = () => mine().home === 'simple';
