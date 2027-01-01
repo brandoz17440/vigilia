@@ -154,8 +154,9 @@ async function shootAll() {
   while (toShoot.size) {
     const [slot, { key, make }] = [...toShoot][0]; toShoot.delete(slot); let out = thumbs.get(key);
     if (!out) {
-      const svg = make(); try { out = await photograph(svg, 420, 0, 0.86); } catch (_) { out = uri(svg); }   // the drawing itself, then
-      if (thumbs.size > 40) thumbs.delete(thumbs.keys().next().value);
+      const svg = make(); try { out = await photograph(svg, 420, 0, 0.86); } catch (_) { out = uri(svg); }
+      out = short(out);   // the drawing itself, then
+      if (thumbs.size > 30) thumbs.delete(thumbs.keys().next().value);
       thumbs.set(key, out);
     }
     latest[slot] = out; document.querySelectorAll('img[data-th]').forEach(i => { if (i.dataset.th === key) i.src = out; });

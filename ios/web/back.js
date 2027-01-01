@@ -16,6 +16,16 @@ function backKind(l = shownLook()) {
   return { first: 'sky', philosophical: 'scene', duty: 'duty', simple: 'plain' }[shownHome()] || 'drawn';
 }
 const uri = svg => `data:image/svg+xml,${encodeURIComponent(svg.replace(/\s*\n\s*/g, ''))}`;
+// A picture's short address. Written out in full, the pictures on the Customise screen came to half a million letters, thrown away and built again on every tap
+const shortly = new Map();
+function short(data) {
+  if (!data.startsWith('data:')) return data;
+  let u = shortly.get(data); if (u) return u;
+  const cut = data.indexOf(','), head = data.slice(5, cut), body = data.slice(cut + 1);
+  u = URL.createObjectURL(new Blob([head.endsWith(';base64') ? Uint8Array.from(atob(body), c => c.charCodeAt(0)) : decodeURIComponent(body)], { type: head.split(';')[0] }));
+  if (shortly.size > 90) { const [k, old] = shortly.entries().next().value; shortly.delete(k); URL.revokeObjectURL(old); }
+  shortly.set(data, u); return u;
+}
 const fakeRandom = n => { const a = Math.sin(n * 127.1 + 11.7) * 43758.5453; return a - Math.floor(a); };
 
 /* ---------- First light, across the whole screen ---------- */

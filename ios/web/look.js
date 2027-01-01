@@ -105,7 +105,7 @@ function viewLook() {
   const pick = (key, list) => `<div class="picks" role="group">${list.map(([v, l]) => `<button type="button" class="chip" data-action="look-set" data-k="${key}" data-v="${v}" aria-pressed="${look[key] === v}">${l}</button>`).join('')}</div>`;
   const bg = ui.bg, g = ui.glow[glowDay], gr = bg.grad, sky = { first: 'The sky', simple: 'Plain', philosophical: 'The summit', duty: 'The scene' }[shownHome()] || 'The scene';
   const backs = [['look', sky], ['colour', 'Colour'], ['gradient', 'Gradient'], ['photo', 'Photo']], on = ['photo', 'colour', 'gradient'].includes(kind) ? kind : 'look';
-  const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${uri(u)}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
+  const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${short(uri(u))}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
   return `${backBar('set-look', 'Appearance', 'Customise', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
     ${tipCard('look')}
     ${plainCopy() ? '' : pinned()}
