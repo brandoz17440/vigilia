@@ -173,7 +173,7 @@ function previewHTML() {
   const days = [cell(5, w[0]), cell(6, w[1], { today: true, glow: glowColour('today') }), cell(7, w[2]), cell(8, null, { shared: true, glow: glowColour('shared') }), cell(9, null, { glow: off }), cell(10, al, { glow: glowColour('leave') }), cell(11, w[0], { pay: true, glow: pay.glow }), cell(12, null, { glow: off })];
   const month = Array.from({ length: 28 }, (_, i) => { const x = [0, 0, 1, 1, 2, 2, 9, 9, 9, 9][i % 10]; return i === 17 ? cell(i + 1, al, { glow: glowColour('leave') }) : cell(i + 1, x === 9 ? null : w[x], { today: i === 5, pay: i === 10, glow: x === 9 ? off : '' }); }).join('');
   const layer = (id, more = '') => `<div class="pvlayer ${id}" style="${more}">${$('#' + id).innerHTML}</div>`, pic = $('#photo').style;
-  return `<div class="pvphone" aria-hidden="true"><div class="pvin" style="width:${W}px;height:${Math.round(186 / k)}px;transform:scale(${k.toFixed(4)})">
+  return `<div class="pvphone${kind === 'gradient' ? '' : ' still'}" aria-hidden="true"><div class="pvin" style="width:${W}px;height:${Math.round(186 / k)}px;transform:scale(${k.toFixed(4)})">
       <div class="pvback">${kind === 'photo' ? `<div class="pvlayer" style="background:center/cover ${pic.backgroundImage.replace(/"/g, '&quot;')};filter:${pic.filter}"></div><div class="pvlayer" style="background:var(--page);opacity:${$('#photo-dim').style.opacity}"></div>` : ''}${layer('sky', `background:${$('#sky').style.background}`)}${layer('pat')}${layer('fx')}</div>
       <div class="pvwords"><b>On now</b><strong>${esc(w[0].name.length > 1 ? w[0].name : 'Day')}</strong></div>
       <div class="board"><div class="grid">${month}</div></div></div></div>

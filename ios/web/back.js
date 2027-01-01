@@ -8,7 +8,7 @@ const STRENGTHS = [[0.6, 'Faint'], [1, 'Medium'], [1.8, 'Strong']];
 const GROUNDS = ['#1d3557', '#0f5257', '#2f5d3a', '#7a2e4d', '#4b3a7a', '#8a4b2a', '#2b2f38', '#c9d8e8', '#d9e6d5', '#f1dcc9', '#ead4e2', '#f4efe3'];
 
 const shownPace = () => ui.pace === 'lively' && !Native.plus && currentView() !== 'look' ? 'calm' : ui.pace;
-const stillness = () => reduceMotion() || shownPace() === 'off';
+const stillness = () => Native.still || reduceMotion() || shownPace() === 'off';
 // What the screen's background is made of
 function backKind(l = shownLook()) {
   if (l.photo && Native.plus && Native.photo > 0) return 'photo';
@@ -168,6 +168,7 @@ function renderBack() {
   root.style.setProperty('--k', Math.round(innerWidth / 402 * 10000) / 10000);
   $('#sky').style.background = ground;
   putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : kind === 'drawn' ? Looks.stage(shownHome(), phase, drawnWith(l, dark)) : kind === 'gradient' ? Gradient.html(ui.bg.grad.cols, ui.bg.grad.move, 180, phase) : '');
+  if (kind === 'drawn' && !$('#sky .trimmed')) { Looks.trim($('#sky')); $('#sky .lkstage').classList.add('trimmed'); }
   ribbon(kind === 'gradient' && ui.bg.grad.move === 'wave');
   putIn('#pat', patternHTML(pat, over, ui.bg.strength, l.moving));
   putIn('#fx', stillness() ? '' : weatherHTML(l.weather));

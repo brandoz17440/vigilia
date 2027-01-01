@@ -76,6 +76,8 @@ small { font-size: 12.5px; }
 :root[data-app-theme="dark"] { --panel: color-mix(in srgb, var(--surface) 86%, transparent); }
 [data-float][data-over="light"]:not([data-back="photo"]) { --over: #fff; --overdim: rgba(255, 255, 255, 0.9); }
 [data-float][data-over="dark"]:not([data-back="photo"]) { --over: #141922; --overdim: rgba(20, 25, 34, 0.82); }
+/* The small phone is a picture of the sky, drawn in one go. Moving it as well would mean holding every layer twice */
+.pvphone.still :is(.pvlayer.sky, .pvlayer.pat) * { animation: none !important; will-change: auto !important; } .pvphone .planeway, .pvphone .train { display: none; }
 [data-pace="off"] :is(#back, .viz, .pvback) *, [data-pace="off"] .glow::after { animation: none !important; }
 
 /* First light */

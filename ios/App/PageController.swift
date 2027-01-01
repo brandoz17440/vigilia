@@ -46,12 +46,13 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     /// Loads the page with everything it needs to draw the calendar straight away.
-    private func load() {
+    private func load(at screen: String? = nil, still: Bool = false) {
         ready = false
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
         var boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
         boot["tester"] = false
+        boot["still"] = still
         #if TESTER
         boot["tester"] = true
         #endif
@@ -63,14 +64,21 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         #endif
         u.addUserScript(WKUserScript(source: "window.__boot=\(json);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         var home = Self.home
+        if let s = screen, let u = URL(string: Self.home.absoluteString + "#" + s) { home = u }
         #if DEBUG
         if let h = TestSetup.value("hash"), let u = URL(string: home.absoluteString + "#" + h) { home = u }
         if let js = TestSetup.value("js") { runWhenReady(js) }
         #endif
         web.load(URLRequest(url: home))
     }
-    // iOS ends a web view's process when memory runs short; start it again from what was saved
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
+    // iOS ends a web view's process when memory runs short. Start it again from what was saved, on the same screen.
+    // Twice within a minute means this phone is struggling, so the second time the sky keeps still until Vigilia is next opened
+    private var ended = Date.distantPast
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        let again = Date().timeIntervalSince(ended) < 60
+        ended = Date()
+        load(at: webView.url?.fragment, still: again)
+    }
 
     #if DEBUG
     private func runWhenReady(_ js: String, after wait: Double = 4) {   // a slow Mac can take longer than that to draw the page
