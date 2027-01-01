@@ -1,5 +1,5 @@
 /* ---------- The extra looks: every moving part only slides, turns or fades ---------- */
-.lkstage { position: absolute; left: 0; top: calc(var(--top) - 56px * var(--k, 1)); width: 402px; height: 874px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.lkstage.up { --up: 52px; } .lkstage { position: absolute; left: 0; top: calc(var(--top) - (56px + var(--up, 0px)) * var(--k, 1)); width: 402px; height: 874px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
 .lkwash { position: absolute; inset: -120px 0 -300px; } .lkshade { position: absolute; left: -90px; top: 30px; width: 390px; height: 240px; background: radial-gradient(closest-side, rgba(8, 16, 38, 0.4), rgba(8, 16, 38, 0.24) 55%, transparent); }
 .lk { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .lk.drift.a { animation: lkdrift 46s ease-in-out infinite alternate; } .lk.drift.b { animation: lkdrift 38s ease-in-out infinite alternate-reverse; }
