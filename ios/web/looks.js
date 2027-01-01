@@ -140,7 +140,7 @@ const Looks = (() => {
   const grey = v => { const y = rgb(v).reduce((t, x, j) => t + x * [0.3, 0.59, 0.11][j], 0); return hex([y, y, y]); };
   const ends = (id, phase, o = {}) => ENDS[id][phase].map(x => washes(phase, o).reduce((a, [w, k]) => mix(a, w, k), o.grey ? grey(x) : x));
   const over = (phase, o) => (o.grey ? '<i class="lkwash" style="background:#777;mix-blend-mode:saturation"></i>' : '') + washes(phase, o).map(([w, k]) => `<i class="lkwash" style="background:${w};opacity:${k}"></i>`).join('') + (phase === 'night' ? '' : '<i class="lkshade"></i>');   // the shade sits behind the words
-  const stage = (id, phase, o = {}) => `<div class="lkstage${id === 'city' ? ' up' : ''}">${draw(id, phase, o)}${over(phase, o)}</div>`;
+  const stage = (id, phase, o = {}) => `<div class="lkstage${{ city: ' up', campfire: ' camp' }[id] || ''}">${draw(id, phase, o)}${over(phase, o)}</div>`;
   const made = {};
   // One still picture, for the widgets and the pickers
   function picture(id, phase, wide, o = {}) {
