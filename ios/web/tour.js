@@ -20,22 +20,22 @@ const TOUR = [
     ${tourGrid(s, false)}
     <p class="muted">This is practice. Your own roster stays as it is.</p>` },
   { title: 'Change a day, keep the pattern', body: s => `
-    <p>Swapped a shift or booked leave? Tap that day, or press and hold it for a quick leave menu. The pattern carries on around it.</p>
-    <p class="tourcount" role="status">${s.leave.size ? `<strong>${s.leave.size} day${s.leave.size === 1 ? '' : 's'} of leave.</strong> Tap one again to put the shift back` : '<strong>Try it:</strong> tap a day to put leave on it'}</p>
+    <p>Swapped a shift or booked leave? Press and hold that day on your calendar and pick what it is now. The pattern carries on around it.</p>
+    <p class="tourcount" role="status">${s.leave.size ? `<strong>${s.leave.size} day${s.leave.size === 1 ? '' : 's'} of leave.</strong> Tap one again to put the shift back` : '<strong>Try it:</strong> tap a day here to put leave on it'}</p>
     ${tourGrid(s, true)}
-    <p class="muted">On your own calendar you can also add a note, with pictures if they help, or fill a whole block of leave at once.</p>` },
+    <p class="muted">On your own calendar, a tap opens that day’s note, and holding a day can fill a whole block of leave at once.</p>` },
   { title: 'Let your iPhone keep watch', body: () => `
     <div class="tournote" role="img" aria-label="A reminder that reads: Night at 2100, starts in 2 hours"><img src="icons/Night.png" alt=""><span><strong>Night at 2100</strong><span>Starts in 2 hours</span></span></div>
     <ul class="tourlist">
-      <li><strong>Reminders</strong><span>In Setup, turn on Shift reminders and pick how early.</span></li>
+      <li><strong>Reminders</strong><span>In Setup, under Reminders, turn them on and pick how early.</span></li>
       <li><strong>Widgets</strong><span>Hold an empty spot on your Home Screen, tap Edit or the plus sign, then search for Vigilia.</span></li>
       <li><strong>Pictures</strong><span>Tap the share button at the top to send someone your week, your month or your year.</span></li>
     </ul>` },
   { title: 'And there’s more', body: () => `
     ${VIS.looks()}
     <ul class="tourlist">
-      <li><strong>Payday</strong><span>Marked on your calendar, with money rain on the day.</span></li>
-      <li><strong>Backgrounds and glow</strong><span>Your own colours and patterns, under Customise.</span></li>
+      <li><strong>Payday</strong><span>Marked your way on your calendar, with money rain on the day.</span></li>
+      <li><strong>Backgrounds and glow</strong><span>Your own colours and patterns, in Setup under Appearance.</span></li>
       <li><strong>Vigilia Plus</strong><span>Compare rosters with someone, and unlock Philosophical, weather, themes and more.</span></li>
     </ul>
     <p class="muted">There’s a chapter on each part in the guide, in Setup under About.</p>` }

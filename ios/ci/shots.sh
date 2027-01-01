@@ -27,6 +27,13 @@ shot look-minimal 6 -fresh -demo two -withplus -lookjson '{"theme":"gum","shape"
 shot look-serif 6 -fresh -demo two -withplus -lookjson '{"theme":"cockcrow","font":"serif","size":"tall"}'
 shot look-mono 6 -fresh -demo two -withplus -lookjson '{"theme":"ink","font":"mono","shape":"square","size":"compact"}' -uijson '{"theme":"dark"}'
 shot setup 6 -fresh -demo two -withplus -hash setup
+shot set-roster 6 -fresh -demo two -withplus -hash set-roster
+shot set-look 6 -fresh -demo two -withplus -hash set-look
+shot figure-fire 6 -fresh -demo one -withplus -uijson '{"home":"philosophical"}' -lookjson '{"who":"fire"}'
+shot figure-guard 6 -fresh -demo one -withplus -uijson '{"home":"philosophical","theme":"dark"}' -lookjson '{"who":"guard","sex":"f"}'
+shot pinned 8 -fresh -demo two -withplus -hash look -js "0;scrollTo(0,900);"
+shot notes-scrolled 8 -fresh -demo two -withplus -withpictures -hash notes -js "0;scrollTo(0,30);"
+shot pay-marks 8 -fresh -demo one -js "0;Object.assign(state.settings.pay,{mark:'letter',letter:'P',pic:'notes',glow:'#e0a21b'});render();"
 shot figure 6 -fresh -demo two -withplus -lookjson '{"theme":"philosophical"}'
 shot figure-dark 6 -fresh -demo one -withplus -lookjson '{"theme":"philosophical","who":"police","sex":"f"}' -uijson '{"theme":"dark"}'
 shot figure-pick 8 -fresh -demo one -withplus -hash look -lookjson '{"theme":"philosophical","who":"nurse","sex":"m"}' -js "0;document.querySelector('.figures').scrollIntoView({block:'center'});"
@@ -48,12 +55,12 @@ shot customise 8 -fresh -demo one -withplus -hash look -js "0;document.querySele
 # every popup, to see that its buttons are there
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
-pop type "document.querySelector('[data-action=add-type],[data-action=edit-type]')?.click();" -withplus -hash setup
-pop pattern "document.querySelector('[data-action=add-pattern]').click();setTimeout(()=>{for(let i=0;i<6;i++)document.querySelectorAll('.palette button')[i>>1].click()},600);" -hash setup
-pop pay "openPay();" -hash setup
+pop type "document.querySelector('[data-action=add-type],[data-action=edit-type]')?.click();" -withplus -hash set-roster
+pop pattern "document.querySelector('[data-action=add-pattern]').click();setTimeout(()=>{for(let i=0;i<6;i++)document.querySelectorAll('.palette button')[i>>1].click()},600);" -hash set-roster
+pop pay "openPay();" -hash set-payday
 pop fill "openFill('a');for(const v of ['D','D','off','N'])document.querySelector('.palette [data-val='+v+']').click();"
 pop chapter "openSheet({kind:'chapter',id:'days',play:{}});" -hash guide
-pop share "document.querySelector('[data-action=share-open]')?.click();" -withplus -hash setup
+pop share "document.querySelector('[data-action=share-open]')?.click();" -withplus -hash set-files
 pop file-free "Vigilia.file(FILE);"
 pop file-plus "Vigilia.file(FILE);" -withplus
 # a roster file opened from outside the app

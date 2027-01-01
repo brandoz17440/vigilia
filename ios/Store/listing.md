@@ -22,13 +22,13 @@ Vigilia is a calendar for people whose week doesn’t run Monday to Friday.
 Tap your shifts in order, pick a start date, and the pattern repeats from there. Two days, two nights and four off. Eight on, six off. Anything up to 120 days long. If your shifts never repeat, fill in each week, fortnight or month as it comes out.
 
 YOUR ROSTER
-• Shift types with your own names, colours, start times and lengths
+• Shift types with your own names, start times and lengths, in pastel, bright, earthy or jewel colours
 • Different start times on chosen days, such as a later start on Fridays
-• Press and hold a day to put leave on it, or change a whole block, without breaking the pattern
+• Press and hold a day to change its shift or book leave, or change a whole block, without breaking the pattern
 • New roster coming? Add it with a start date and the old one hands over by itself
-• Notes on any date, with pictures, in a tab of their own
+• Tap a day to write a note on it, with pictures, and search them all in one tab
 • A list of your upcoming leave
-• Your payday, marked with an emoji you pick, with money falling when it comes around
+• Your payday, marked with an emoji, a letter, a glow or a picture, with money falling when it comes around
 
 A LOOK THAT KEEPS THE HOURS
 • First light: a living sky that fills the screen and moves from dawn to day, dusk and night
@@ -47,7 +47,7 @@ One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
 • Send your roster to someone else’s Vigilia, back up and restore
-• Philosophical: a figure on a summit above rolling fog, from a nurse to a free spirit, eight to choose from
+• Philosophical: a figure on a summit above rolling fog, from a nurse to a firefighter, ten to choose from
 • Rain, snow, shooting stars or fireflies, and livelier animations
 • Colour themes, your own photo, moving patterns, calendar styles, fonts and app icons
 

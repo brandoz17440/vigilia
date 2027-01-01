@@ -48,7 +48,7 @@ function calendarNotes() {
 }
 function noteChoices() {
   const row = (k, name, about) => `<div class="sechead"><span class="grow" id="${k}-lab"><strong>${name}</strong><small class="muted block">${about}</small></span><button type="button" class="switch" role="switch" aria-checked="${!!ui[k]}" aria-labelledby="${k}-lab" data-action="note-choice" data-k="${k}"><span></span></button></div>`;
-  return `<section class="card"><h2 class="h">Notes on your calendar</h2>
+  return `<section class="card"><h2 class="h sm">Notes on your calendar</h2>
     ${row('noteNext', 'Next note', 'The next one coming up, on a card.')}${row('noteLine', 'Timeline', 'Your next few notes, in order.')}
     <p class="hint">Turn on either, both or neither. Every note is always in the Notes tab.</p></section>`;
 }
@@ -104,7 +104,7 @@ function notePics(ne) {
 }
 function noteCardHTML(ne) {
   const isAdd = ne.mode === 'add', had = !isAdd && hasNote(ne.key);
-  return `<div class="nchead"><h2 class="h sm">${had ? 'Edit note' : 'Add note'}</h2>${isAdd ? '' : `<span>${fmtLong(ne.key)}</span>`}</div>
+  return `<div class="nchead"><h2 class="h sm">${ne.about ? fmtLong(ne.key) : had ? 'Edit note' : 'Add note'}</h2>${isAdd || ne.about ? '' : `<span>${fmtLong(ne.key)}</span>`}</div>${ne.about ? `<p class="ncday">${ne.about}</p>` : ''}
     ${isAdd ? `<input class="input" type="date" id="ne-date" data-field="ne-date" aria-label="Date" min="${todayKey()}" value="${esc(ne.key || '')}">` : ''}
     <textarea class="input" id="ne-text" data-field="ne-text" rows="3" maxlength="500" aria-label="Note" placeholder="e.g. Swap with Sam, start 0800">${esc(ne.text || '')}</textarea>
     <div class="npics" id="ne-pics">${notePics(ne)}</div>
@@ -199,6 +199,12 @@ function noteAction(a, el) {
   else if (a === 'note-past') { notePast = !notePast; $('#notelist').innerHTML = noteList(); }
   else if (a === 'note-style') { ui.noteStyle = el.dataset.v; saveUI(); render(); }
   else if (a === 'note-choice') { ui[el.dataset.k] = !ui[el.dataset.k]; saveUI(); Native.send({ t: 'tick' }); render(); const b = $(`[data-action="note-choice"][data-k="${el.dataset.k}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+// Tapping a day on the calendar. The shift is changed by holding the day instead
+function openDayNote(key) {
+  const pid = activePerson(); if (!pid) return;
+  const v = resolve(pid, key).val, t = v && v !== 'off' ? typeById(v) : null;
+  openNote({ mode: 'edit', key, text: state.notes[key] || '', pics: pics(key), about: `${t ? `<i class="dot" style="background:${safeColor(t.color)}"></i>` : ''}${esc(describe(v, key))}${pid === meId() && isPayday(key) ? ', payday' : ''}` });
 }
 // The note inside a day's popup
 function noteRow(key) {

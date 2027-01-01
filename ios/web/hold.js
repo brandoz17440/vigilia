@@ -1,5 +1,5 @@
 'use strict';
-/* Two quick ways to change days: press and hold one to put leave on it, and fill in a week, fortnight or month at a time for people whose shifts don't repeat. */
+/* Two quick ways to change days: press and hold one to change its shift or put leave on it, and fill in a week, fortnight or month at a time for people whose shifts don't repeat. */
 
 /* ---------- Press and hold ---------- */
 let holding = null, held = null, heldNew = false;   // a finger that's down, the day whose menu is open, and whether that finger is the last one to have touched the screen
@@ -19,21 +19,26 @@ mainEl.addEventListener('touchmove', e => { if (holding && Math.hypot(e.touches[
 document.addEventListener('contextmenu', e => { const c = e.target.closest('.cell[data-action="day"]'); if (c) { e.preventDefault(); if (!held) openHold(c); } });
 
 function openHold(cell) {
-  const key = cell.dataset.key, pid = activePerson(), r = resolve(pid, key), leaves = state.types.filter(t => t.leave), box = $('#hold');
+  const key = cell.dataset.key, pid = activePerson(), r = resolve(pid, key), leaves = state.types.filter(t => t.leave), shifts = state.types.filter(t => !t.leave), box = $('#hold');
   Native.send({ t: 'tick' }); held = key; heldNew = true;
-  const rows = leaves.map(t => `<button type="button" class="hrow" role="menuitemradio" aria-checked="${r.val === t.id}" data-action="hold-pick" data-v="${esc(t.id)}"><span class="sw" style="background:${safeColor(t.color)}"></span><span class="grow">${esc(t.name)}</span>${r.val === t.id ? TICK : ''}</button>`).join('');
+  const row = (id, name, sw, tm) => `<button type="button" class="hrow" role="menuitemradio" aria-checked="${r.val === id}" data-action="hold-pick" data-v="${esc(id)}"><span class="sw${sw ? '' : ' offsw'}"${sw ? ` style="background:${sw}"` : ''}></span><span class="grow">${esc(name)}</span>${tm ? `<small aria-hidden="true">${tm}</small>` : ''}${r.val === id ? TICK : ''}</button>`;
+  const of = t => row(t.id, t.name, safeColor(t.color), fmtTime(startFor(t, key)));
   box.innerHTML = `<div class="holdback" data-action="hold-close"></div><div class="holdmenu" role="menu" aria-label="${esc(fmtLong(key))}">
       <p>${fmtShort(key)}<small>${esc(describe(r.val, key))}</small></p>
-      ${rows || '<button type="button" class="hrow" role="menuitem" data-action="hold-first"><span class="sw" style="background:#1f8a52"></span><span class="grow">Annual Leave</span></button>'}
+      <div class="holdlist"><h3>Leave</h3>${leaves.map(of).join('') || '<button type="button" class="hrow" role="menuitem" data-action="hold-first"><span class="sw" style="background:#1f8a52"></span><span class="grow">Annual Leave</span></button>'}
+      <h3>Shifts</h3>${shifts.map(of).join('')}${row('off', 'Off', '', '')}</div>
       ${r.overridden ? `<button type="button" class="hrow" role="menuitem" data-action="hold-pick" data-v="__roster"><span class="sw roster"></span><span class="grow">${r.base == null ? 'Clear this day' : `Back to ${esc(r.base === 'off' ? 'Off' : typeById(r.base).name)}`}</span></button>` : ''}
-      <button type="button" class="hrow hmore" role="menuitem" data-action="hold-more"><span class="grow">All shifts and notes</span>${ICON_NEXT}</button></div>`;
+      <button type="button" class="hrow hmore" role="menuitem" data-action="hold-more"><span class="grow">More than one day</span>${ICON_NEXT}</button></div>`;
   box.hidden = false;
-  const m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 90, top = below ? c.bottom + 10 : Math.max(70, c.top - h - 10);
+  const list = box.querySelector('.holdlist'); list.style.maxHeight = `${Math.max(150, innerHeight - 330)}px`;
+  const m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 90, above = c.top - 10 - h > 60, top = below ? c.bottom + 10 : above ? c.top - h - 10 : Math.max(60, (innerHeight - 40 - h) / 2);
   m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.transformOrigin = `${c.left + c.width / 2 - left}px ${below ? 0 : h}px`;
   cell.classList.add('held');
+  const on = list.querySelector('[aria-checked="true"]'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetHeight + 70);
   if (!reduceMotion()) m.animate([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: SPRING });
   tipDone('hold');
 }
+$('#hold').addEventListener('touchmove', e => { const l = e.target.closest('.holdlist'); if ((!l || l.scrollHeight <= l.clientHeight + 1) && e.cancelable) e.preventDefault(); }, { passive: false });   // the page behind keeps still
 function closeHold() {
   if (!held) return;
   held = null; $('#hold').hidden = true; $('#hold').innerHTML = '';
@@ -52,7 +57,7 @@ function holdAction(a, el) {
   if (a === 'hold-first') { v = newId(); state.types.push({ id: v, name: 'Annual Leave', label: 'AL', color: '#1f8a52', start: '', off: true, leave: true, len: null, rules: [] }); }
   if (v !== '__roster' && resolve(pid, key).val === v) v = '__roster';   // the one that's on already: take it off
   setDay(pid, key, v); closeHold();
-  commit(v === '__roster' ? `${fmtShort(key)} put back` : `${typeById(v).name}, ${fmtShort(key)}`);
+  commit(v === '__roster' ? `${fmtShort(key)} put back` : `${v === 'off' ? 'Off' : typeById(v).name}, ${fmtShort(key)}`);
 }
 
 /* ---------- Rosters that don't repeat ---------- */

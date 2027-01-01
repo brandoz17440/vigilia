@@ -105,10 +105,9 @@ function viewLook() {
   const custom = look.accent && !ACCENTS.includes(look.accent) ? look.accent : '', bg = ui.bg, g = ui.glow[glowDay];
   const backs = [['look', { first: 'The sky', simple: 'Plain', philosophical: 'The summit' }[shownHome()]], ['colour', 'Colour'], ['photo', 'Photo']], on = kind === 'photo' ? 'photo' : kind === 'colour' ? 'colour' : 'look';
   const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${uri(u)}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
-  return `<div class="backbar"><a class="iconbtn" href="#setup" aria-label="Back to Setup">${ICON_PREV}</a><h2 class="h">Customise</h2>
-      <button type="button" class="btn sm" data-action="look-reset">Reset</button></div>
+  return `${backBar('set-look', 'Appearance', 'Customise', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
     ${tipCard('look')}
-    ${lookSample()}
+    ${pinned()}
     ${Native.plus ? '' : `<section class="card unlock tight"><p>Try anything here. What’s marked Plus stays once you unlock Vigilia Plus; the rest is yours to keep.</p>
       <div><button type="button" class="btn primary" data-action="plus" data-why="look">${LOCK} Unlock with Vigilia Plus</button></div></section>`}
     <section class="card"><h3 class="h sm">Look</h3>${homePicker()}</section>
@@ -130,7 +129,7 @@ function viewLook() {
       <div class="sechead"><span class="grow" id="moving-lab"><strong>Moving pattern</strong> ${lockTag()}</span><button type="button" class="switch" role="switch" aria-checked="${look.moving}" aria-labelledby="moving-lab" data-action="look-flip" data-k="moving"><span></span></button></div>`}</section>
     <section class="card"><h3 class="h sm">Glow</h3>
       <div class="picks" role="group" aria-label="Which days glow">${GLOW_DAYS.map(([v, l]) => `<button type="button" class="chip" data-action="glow-day" data-v="${v}" aria-pressed="${glowDay === v}">${ui.glow[v] ? `<i class="gdot" style="background:${ui.glow[v] === 'auto' ? 'var(--good)' : ui.glow[v]}"></i>` : ''}${l}</button>`).join('')}</div>
-      <p class="hint">${GLOW_DAYS.find(([v]) => v === glowDay)[2]}${glowDay === 'shared' && !Native.plus ? '. Needs a second person, with Vigilia Plus' : ''}.</p>
+      <p class="hint">${GLOW_DAYS.find(([v]) => v === glowDay)[2]}${glowDay === 'shared' && !Native.plus ? '. Needs a second person, with Vigilia Plus' : ''}. Payday’s glow is in Setup, under Payday.</p>
       ${swatchRow('glow-colour', [['', '', 'No glow'], ...GLOWS.map((c, i) => [i === 0 && glowDay === 'shared' ? 'auto' : c, i === 0 && glowDay === 'shared' ? 'var(--good)' : c, `Glow colour ${i + 1}`])], g, g && g !== 'auto' && !GLOWS.includes(g) ? g : '', 'look-glow', 'Your own glow colour')}</section>
     <section class="card"><h3 class="h sm">Animations</h3>
       <div class="sechead wrap"><span>Liveliness</span><span class="segmented" role="group" aria-label="Liveliness">${PACES.map(([v, l]) => `<button type="button" data-action="pace" data-v="${v}" aria-pressed="${shownPace() === v}">${v === 'lively' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</span></div>
@@ -138,7 +137,7 @@ function viewLook() {
       <span class="lbl">Weather ${lockTag()}</span>${pick('weather', WEATHER)}
       <span class="lbl">Changing month or screen ${lockTag()}</span>${pick('moves', MOVES)}
       <span class="lbl">What falls on payday ${lockTag()}</span>${pick('falls', FALLS)}
-      ${look.falls === 'emoji' ? `<div class="field"><label for="look-emoji">Your emoji</label><input class="input auto" id="look-emoji" maxlength="12" autocomplete="off" value="${esc(look.emoji)}"></div>` : ''}
+      ${look.falls === 'emoji' ? `<div class="field"><label for="look-emoji">Your emoji</label><input class="input auto" id="look-emoji" data-swap maxlength="12" autocomplete="off" value="${esc(look.emoji)}"></div>` : ''}
       <div><button type="button" class="btn sm" data-action="pay-play">See it fall</button></div></section>
     <section class="card"><div class="sechead"><h3 class="h sm">Calendar</h3>${lockTag()}</div>
       <span class="lbl">Day squares</span>${pick('shape', SHAPES)}
@@ -148,20 +147,31 @@ function viewLook() {
       <div class="icons">${ICONS.map(([v, l]) => `<button type="button" class="icon" data-action="look-icon" data-v="${v}" aria-pressed="${Native.icon === v}"><img src="icons/${v || 'Night'}.png" alt="" width="58" height="58"><span>${l}</span></button>`).join('')}</div>
     </section>`;
 }
-// Two weeks in the current style: your own if you have a pattern, otherwise an example
-function lookSample() {
-  const pid = meId(), mine = pid && hasPattern(pid);
-  const demo = [['D', '#2563c9', '0700'], ['D', '#2563c9', '0700'], ['A', '#d9911a', '1400'], ['A', '#d9911a', '1400'], ['N', '#6b42b8', '2100'], ['N', '#6b42b8', '2100'], null, null, null, null];
-  const first = keyToNum(todayKey()), lead = (keyDate(todayKey()).getUTCDay() - state.settings.weekStart + 7) % 7;
-  const cells = Array.from({ length: 14 }, (_, i) => {
-    const k = numToKey(first - lead + i);
-    const v = mine ? resolve(pid, k).val : null, t = mine ? (v && v !== 'off' ? typeById(v) : null) : null, d = mine ? null : demo[i % 10];
-    const c = t ? t.color : d ? d[1] : null, lab = t ? labelOf(t) : d ? d[0] : '';
-    const tm = t ? fmtTime(startFor(t, k)) : d ? d[2] : '';
-    const glow = i % 14 === 13 || i % 14 === 12 ? glowColour('shared') : glowOf(k, mine ? v : d ? 'x' : 'off', false);
-    return `<div class="cell ${c ? 'filled' : mine && v == null ? 'empty' : 'isoff'}${i === lead ? ' today' : ''}${glow ? ' glow' : ''}" style="${c ? `--c:${safeColor(c)};--t:${textOn(c)};` : ''}${glow ? `--g:${glow}` : ''}"><span class="dtop"><span class="dnum">${+k.slice(8)}</span></span><span class="lab${c && lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${tm}</span></div>`;
-  }).join('');
-  return `<div class="board"><div class="grid sample" role="img" aria-label="Preview of your calendar">${dowHeader().map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div></div>`;
+// Pinned to the top while you scroll: the whole screen in small, and a few days at full size
+function previewHTML() {
+  const l = shownLook(), kind = backKind(l), pid = meId(), W = Math.min(640, innerWidth), k = 112 / W, pay = state.settings.pay ? payLook(state.settings.pay) : payLook(cleanPay({ every: 7, date: todayKey() }));
+  const T = (label, color, start, leave) => ({ name: label, label, color, start, rules: [], leave }), work = state.types.filter(t => !t.off), demo = [T('D', '#2563c9', '07:00'), T('A', '#d9911a', '14:00'), T('N', '#6b42b8', '21:00')];
+  const w = [0, 1, 2].map(i => work[i] || demo.find(x => !work.some(y => y.color === x.color || labelOf(y) === x.label) && (demo.indexOf(x) >= i)) || demo[i]), al = state.types.find(t => t.leave) || T('AL', '#1f8a52', '', true);
+  const cell = (d, t, o = {}) => { const lab = t ? labelOf(t) : '', st = t && t.start ? fmtTime(t.start) : ''; return `<div class="cell${t ? ' filled' : ' isoff'}${o.today ? ' today' : ''}${o.shared ? ' shared' : ''}${o.glow ? ' glow' : ''}${o.pay ? pay.cls : ''}" style="${t ? `--c:${safeColor(t.color)};--t:${textOn(t.color)};` : ''}${o.glow ? `--g:${o.glow};` : ''}${o.pay ? pay.style : ''}">${o.pay ? pay.mark : ''}<span class="dtop"><span class="dnum">${d}</span></span><span class="lab${lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st || (o.shared ? SHARED_MARK : '')}</span></div>`; };
+  const off = glowColour('off');
+  const days = [cell(5, w[0]), cell(6, w[1], { today: true, glow: glowColour('today') }), cell(7, w[2]), cell(8, null, { shared: true, glow: glowColour('shared') }), cell(9, null, { glow: off }), cell(10, al, { glow: glowColour('leave') }), cell(11, w[0], { pay: true, glow: pay.glow }), cell(12, null, { glow: off })];
+  const month = Array.from({ length: 28 }, (_, i) => { const x = [0, 0, 1, 1, 2, 2, 9, 9, 9, 9][i % 10]; return i === 17 ? cell(i + 1, al, { glow: glowColour('leave') }) : cell(i + 1, x === 9 ? null : w[x], { today: i === 5, pay: i === 10, glow: x === 9 ? off : '' }); }).join('');
+  const layer = (id, more = '') => `<div class="pvlayer ${id}" style="${more}">${$('#' + id).innerHTML}</div>`, pic = $('#photo').style;
+  return `<div class="pvphone" aria-hidden="true"><div class="pvin" style="width:${W}px;height:${Math.round(186 / k)}px;transform:scale(${k.toFixed(4)})">
+      <div class="pvback">${kind === 'photo' ? `<div class="pvlayer" style="background:center/cover ${pic.backgroundImage.replace(/"/g, '&quot;')};filter:${pic.filter}"></div><div class="pvlayer" style="background:var(--page);opacity:${$('#photo-dim').style.opacity}"></div>` : ''}${layer('sky', `background:${$('#sky').style.background}`)}${layer('pat')}${layer('fx')}</div>
+      <div class="pvwords"><b>On now</b><strong>${esc(w[0].name.length > 1 ? w[0].name : 'Day')}</strong></div>
+      <div class="board"><div class="grid">${month}</div></div></div></div>
+    <div class="pvside"><div class="pvhead"><strong>Preview</strong><button type="button" class="tourlink" data-action="pv-fold" aria-expanded="${!ui.pvSmall}">${ui.pvSmall ? 'Bigger' : 'Smaller'}</button></div>
+      <div class="pvgrid" role="img" aria-label="Preview of your calendar">${days.join('')}</div></div>`;
+}
+const pinned = () => `<div class="pin${ui.pvSmall ? ' small' : ''}" id="pin"><div class="pv" id="pv"></div></div>`;
+let pvWait = 0;
+function drawPreview() { const el = $('#pv'); if (el) el.innerHTML = previewHTML(); }
+const previewSoon = () => { if (!pvWait) pvWait = requestAnimationFrame(() => { pvWait = 0; drawPreview(); }); };
+// Plays a way of changing month on the little calendar
+function playMove(v, box) {
+  const mv = moveFrames(v, 1, 'none'); if (!box || !mv || stillness()) return;
+  box.animate(mv.out, { duration: mv.ms[0] * 1.6, easing: 'ease-in', fill: 'forwards' }).onfinish = e => { box.animate(mv.in, { duration: mv.ms[1] * 1.4, easing: mv.ease }); e.target.cancel(); };
 }
 async function lookAction(a, el) {
   const v = el.dataset.v;
@@ -174,6 +184,7 @@ async function lookAction(a, el) {
   else if (a === 'look-photo-clear') { look.photo = false; Native.photo = 0; Native.send({ t: 'photo-clear' }); }
   else if (a === 'look-icon') { needPlus('look', () => setIcon(v)); return; }
   saveLook(); applyLook(); render();
+  if (a === 'look-set' && el.dataset.k === 'moves') document.querySelectorAll('#pv :is(.pvgrid, .grid)').forEach(g => playMove(v, g));
 }
 async function choosePhoto() {
   let v = 0;
@@ -206,12 +217,12 @@ function lookInput(t, done) {
   const v = t.value;
   if (t.id === 'look-accent') look.accent = v.toLowerCase();
   if (t.id === 'look-ground') ui.bg.colour = v.toLowerCase();
-  if (t.id === 'look-glow') { ui.glow[glowDay] = v.toLowerCase(); document.querySelectorAll('.sample .cell.glow').forEach(c => c.style.setProperty('--g', v)); }
+  if (t.id === 'look-glow') { ui.glow[glowDay] = v.toLowerCase(); }
   if (t.id === 'look-blur') look.blur = +v;
   if (t.id === 'look-dim') look.dim = +v;
-  if (t.id === 'look-emoji') { const e = oneEmoji(v); if (e) look.emoji = e; if (!done) return; }
+  if (t.id === 'look-emoji') { const e = oneEmoji(v); if (e) { look.emoji = e; if (t.value !== e) t.value = e; saveLook(); } if (!done) return; }
   if (t.type === 'color') pickedOwn(t);
-  applyLook();
+  applyLook(); previewSoon();
   if (done) { saveLook(); saveUI(); }
 }
 // Shows the person's own colour as the one that's picked, without redrawing

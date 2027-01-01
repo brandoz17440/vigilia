@@ -5,7 +5,6 @@ const fileName = s => String(s).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s
 
 function filesCard() {
   return `<section class="card">
-      <h2 class="h">Share and back up</h2>
       <div class="rows">
         <button type="button" class="row" data-action="share-open">${Native.plus ? '' : LOCK}<span class="grow">Send a roster to someone<small>They can open it in Vigilia and compare.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="backup">${Native.plus ? '' : LOCK}<span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, shift types, notes and pictures in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
@@ -17,7 +16,7 @@ function filesCard() {
 async function shareBackup() {
   const json = JSON.stringify({ app: 'vigilia', kind: 'backup', version: 1, exported: new Date().toISOString(), data: state });
   let ok = false;
-  try { ok = await Native.call({ t: 'backup', name: `Vigilia backup ${todayKey()}.vigilia`, text: json, ids: Object.values(state.pics).flat() }) === true; } catch (_) { /* nothing was shared */ }
+  try { ok = await Native.call({ t: 'backup', name: `Vigilia backup ${todayKey()}.vigilia`, text: json, ids: keptPics() }) === true; } catch (_) { /* nothing was shared */ }
   if (ok) { ui.lastBackup = todayKey(); saveUI(); render(); showToast('Backup shared', false); }
 }
 function openShare() {

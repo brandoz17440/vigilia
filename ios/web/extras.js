@@ -7,7 +7,7 @@ function remindCard() {
   const r = ui.remind;
   const timed = state.types.some(t => !t.off && (t.start || t.rules.length));
   return `<section class="card">
-      <div class="sechead"><h2 class="h">Shift reminders</h2>
+      <div class="sechead"><h2 class="h sm">Shift reminders</h2>
         <button type="button" class="switch" role="switch" aria-checked="${r.on}" aria-label="Shift reminders" data-action="remind-toggle"><span></span></button></div>
       ${r.on ? `<div class="sechead"><label for="remind-lead">Remind me before each shift</label>
         <select class="input auto" id="remind-lead">${LEADS.map(([v, l]) => `<option value="${v}" ${v === r.lead ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
@@ -56,7 +56,6 @@ function sendRoster() {
 
 function aboutCard() {
   return `<section class="card">
-      <h2 class="h">About</h2>
       ${Native.plus ? `<p class="plusline">${TICK} Vigilia Plus is unlocked <a class="tourlink" href="#plus">See what’s in it</a></p>` : `<a class="lockrow" href="#plus">${LOCK}<span>What’s in Vigilia Plus</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>`}
       ${Native.tester ? `<div class="sechead"><span class="grow" id="tester-lab"><strong>Vigilia Plus for testing</strong><small class="muted block">Only in this TestFlight build. Nothing is bought.</small></span><button type="button" class="switch" role="switch" aria-checked="${Native.plus}" aria-labelledby="tester-lab" data-action="tester"><span></span></button></div>` : ''}
       <div class="rows">

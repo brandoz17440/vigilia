@@ -25,7 +25,7 @@ enum TestSetup {
         if let n = value("demo") {
             var s = ["roster": demo(two: n == "two", pictures: args.contains("-withpictures"))]
             if let l = value("lookjson") { s["look"] = l }
-            var ui: [String: Any] = args.contains("-withtips") ? [:] : ["payAsked": true, "tips": ["calendar", "notes", "compare", "setup", "look"]]
+            var ui: [String: Any] = args.contains("-withtips") ? [:] : ["payAsked": true, "tips": ["calendar2", "notes", "compare", "setup", "look"]]
             if let u = value("uijson"), let o = try? JSONSerialization.jsonObject(with: Data(u.utf8)) as? [String: Any] { ui.merge(o) { $1 } }
             s["ui"] = String(data: try! JSONSerialization.data(withJSONObject: ui), encoding: .utf8)!
             SavedItems.shared.replaceAll(s)

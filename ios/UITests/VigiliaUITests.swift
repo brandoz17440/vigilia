@@ -23,6 +23,8 @@ final class VigiliaUITests: XCTestCase {
         for _ in 1...3 { box.tap(); if app.keyboards.firstMatch.waitForExistence(timeout: 6) { break } }
         XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard didn’t come up", line: line); sleep(1); box.typeText(text)
     }
+    /// Opens one part of Setup
+    private func section(_ t: String, _ line: UInt = #line) { tab("Setup"); let l = app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH %@", t)).firstMatch; XCTAssertTrue(l.waitForExistence(timeout: 12), "no “\(t)” in Setup", line: line); l.tap(); sleep(1) }
     private func sees(_ t: String, _ s: TimeInterval = 12) -> Bool { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "(elementType == %d OR elementType == %d) AND label CONTAINS[c] %@", XCUIElement.ElementType.staticText.rawValue, XCUIElement.ElementType.button.rawValue, t)).firstMatch.waitForExistence(timeout: s) }
 
     func test1SettingUpFromNothing() {
@@ -44,7 +46,7 @@ final class VigiliaUITests: XCTestCase {
         tap("Add type"); let t = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(t.waitForExistence(timeout: 8)); sleep(1); type("Night", into: t); shot("keyboard-type")
         if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
         tap("Save"); sleep(1); shot("after-type")
-        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup")
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); section("Rosters and shifts")
         XCTAssertTrue(sees("Sam")); XCTAssertTrue(sees("Night"), "what you enter should still be there after a restart"); shot("after-restart")
     }
 
@@ -56,9 +58,9 @@ final class VigiliaUITests: XCTestCase {
         button("Unlock for").tap()
         XCTAssertTrue(button("Add person").waitForExistence(timeout: 25), "Compare should unlock by itself once paid"); sleep(2); shot("bought")
         XCTAssertFalse(button("Restore purchase").exists, "the purchase screen should close"); XCTAssertFalse(button("Unlock with Vigilia Plus").exists)
-        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup"); XCTAssertTrue(button("Add person").waitForExistence(timeout: 10), "should stay unlocked after a restart")
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); section("Rosters and shifts"); XCTAssertTrue(button("Add person").waitForExistence(timeout: 10), "should stay unlocked after a restart")
         let t = try XCTUnwrap(store.allTransactions().first); try store.refundTransaction(identifier: t.identifier)
-        app.terminate(); app.launch(); sleep(4); tab("Setup"); XCTAssertTrue(button("Add someone else").waitForExistence(timeout: 15), "a refund should lock it again")
+        app.terminate(); app.launch(); sleep(4); section("Rosters and shifts"); XCTAssertTrue(button("Add someone else").waitForExistence(timeout: 15), "a refund should lock it again")
     }
 
     func test3SharingAPicture() {
@@ -74,7 +76,7 @@ final class VigiliaUITests: XCTestCase {
     }
 
     func test5Reminders() {
-        start("-fresh", "-demo", "one"); tab("Setup")
+        start("-fresh", "-demo", "one"); section("Reminders")
         let s = app.webViews.switches["Shift reminders"].firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10))
         for _ in 0..<6 where !s.isHittable { app.swipeUp() }
         s.tap()
@@ -102,11 +104,11 @@ final class VigiliaUITests: XCTestCase {
 
     /// First light to begin with, Simple when asked for, and it stays that way
     func test7SwitchingBetweenTheTwoLooks() {
-        start("-fresh", "-demo", "one"); shot("first-light"); tab("Setup")
+        start("-fresh", "-demo", "one"); shot("first-light"); section("Appearance")
         let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Simple")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10))
         for _ in 0..<8 where !s.isHittable { app.swipeUp() }
         sleep(2); s.tap(); sleep(1); XCTAssertEqual(s.value as? String, "1", "Simple should be picked once it’s tapped"); shot("look-picker"); tab("Calendar"); shot("simple")
-        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); shot("simple-restart"); tab("Setup")
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); shot("simple-restart"); section("Appearance")
         XCTAssertTrue(s.waitForExistence(timeout: 10)); XCTAssertEqual(s.value as? String, "1", "Simple should still be picked after a restart")
     }
 
@@ -123,12 +125,21 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Sliders"].exists, "the colour panel should stay open while a slider moves"); shot("colour-panel-after")
     }
 
-    /// Holding a day opens the leave menu; what's picked there lands on the day
+    /// Tapping a day opens its note and nothing else
+    func test11TappingADay() {
+        start("-fresh", "-demo", "one"); let day = button(": Night 2100-0700"); XCTAssertTrue(day.waitForExistence(timeout: 12)); let when = String(day.label.prefix { $0 != ":" })
+        day.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let box = app.webViews.textViews["Note"].firstMatch; XCTAssertTrue(box.waitForExistence(timeout: 8), "a tap should open the day’s note"); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 12), "the keyboard should be up, ready to type"); sleep(1); shot("tap-note")
+        XCTAssertFalse(button("As rostered").exists, "the shifts belong to the hold menu"); box.typeText("Bring the spare keys"); button("Save").tap(); sleep(1)
+        XCTAssertTrue(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS 'has a note'", when)).firstMatch.waitForExistence(timeout: 8), "the day should show it has a note")
+    }
+
+    /// Holding a day opens a menu of every shift, leave first; what's picked there lands on the day
     func test10HoldingADay() {
         start("-fresh", "-demo", "one"); let day = button(": Night 2100-0700"); XCTAssertTrue(day.waitForExistence(timeout: 12)); let when = String(day.label.prefix { $0 != ":" })
         day.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.0)
-        let leave = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Annual Leave")).firstMatch
-        XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the leave menu"); sleep(2); XCTAssertTrue(leave.exists, "the lift that ends the hold shouldn’t close the menu"); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let list = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND elementType != %d", "Annual Leave", XCUIElement.ElementType.staticText.rawValue)), leave = list.firstMatch
+        XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the menu"); sleep(2); XCTAssertTrue(leave.exists, "the lift that ends the hold shouldn’t close the menu"); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(button("\(when): Annual Leave").waitForExistence(timeout: 8), "the leave should be on that day"); sleep(1); shot("hold-after")
     }
 
@@ -140,6 +151,6 @@ final class VigiliaUITests: XCTestCase {
         XCTAssertTrue(sees("Which one is you?", 60)); XCTAssertFalse(button("Unlock").exists, "importing should be free"); sleep(1)
         app.webViews.switches["Alex"].firstMatch.tap(); sleep(1); shot("web-import"); app.webViews.buttons["Import"].firstMatch.tap()
         XCTAssertTrue(sees("Roster imported")); XCTAssertTrue(sees(": Night 2100-0700"), "the calendar should be Alex’s"); sleep(1); shot("web-imported")
-        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Setup"); XCTAssertTrue(sees("Alex"), "should still be there after a restart"); XCTAssertTrue(sees("Annual Leave"))
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(3); section("Rosters and shifts"); XCTAssertTrue(sees("Alex"), "should still be there after a restart"); XCTAssertTrue(sees("Annual Leave"))
     }
 }

@@ -1,6 +1,6 @@
 'use strict';
 /* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical comes with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
-const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above rolling fog']];
+const HOMES = [['first', 'First light', 'A living sky that follows the day'], ['simple', 'Simple', 'Just the words and your calendar'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!']];
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * k)); };
 
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -113,12 +113,17 @@ function renderTop() {
   $('#mark').innerHTML = markSVG();
   const list = crew(), pick = view === 'calendar' && list.length > 1;
   $('#who').innerHTML = pick ? `<select id="who-pick" aria-label="Whose roster">${list.map(p => `<option value="${esc(p.id)}"${p.id === activePerson() ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
+  drawPreview();
   topBar();
 }
-// The bar at the very top is clear to begin with, and fills in once the page has slid up under it
+// The bar at the very top is clear to begin with. It fills in over the first few points of a scroll, before any words reach it, and by degrees, so there's no switching to flicker
+let barAt = -1;
 function topBar() {
-  const past = window.scrollY > Math.max(6, $('#hero').offsetHeight - 26), float = document.documentElement.hasAttribute('data-float') && document.documentElement.dataset.back !== 'photo';
-  document.documentElement.classList.toggle('past', past);
+  const at = Math.round(Math.min(1, Math.max(0, window.scrollY / 12)) * 50) / 50, float = document.documentElement.hasAttribute('data-float') && document.documentElement.dataset.back !== 'photo';
+  if (at !== barAt) { barAt = at; $('.barfill').style.opacity = at; }
+  const pin = $('#pin'), stuck = !!pin && window.scrollY > 4 && pin.getBoundingClientRect().top <= $('header.top').offsetHeight + 3;
+  if (pin) pin.classList.toggle('stuck', stuck);
+  document.documentElement.classList.toggle('pinned', stuck);
   const bar = { t: 'bar', light: float ? backdrop.over === 'light' : isDark(), bg: float ? backdrop.top : palette().bg }, key = JSON.stringify(bar);
   if (key !== sentBar) { sentBar = key; Native.send(bar); }
 }
