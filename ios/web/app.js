@@ -678,6 +678,8 @@ const viewSection = id => backBar('setup', 'Setup', SECTIONS[id][0]) + SECTIONS[
 
 /* ---------- Sheets ---------- */
 let sheetCloseTimer = null;
+let pageAt = 0;   // where the page was before a popup opened. iOS can slide it along to make room for the keyboard, and doesn't always put it back
+const pageBack = () => { if (Math.abs(window.scrollY - pageAt) > 1) window.scrollTo(0, pageAt); };
 function openSheet(obj) {
   sheet = obj;
   clearTimeout(sheetCloseTimer);
@@ -685,7 +687,7 @@ function openSheet(obj) {
   wrap.classList.remove('closing');
   panel.style.transform = '';
   renderSheet();
-  if (wrap.hidden) { wrap.hidden = false; void panel.offsetHeight; }
+  if (wrap.hidden) { pageAt = window.scrollY; wrap.hidden = false; void panel.offsetHeight; }
   wrap.classList.add('open');
   document.body.style.overflow = 'hidden';
   const focusEl = obj.focus ? $(obj.focus) : null;
@@ -700,6 +702,7 @@ function closeSheet(immediate) {
     wrap.classList.remove('open', 'closing');
     panel.innerHTML = ''; panel.style.transform = '';
     document.body.style.overflow = '';
+    pageBack();
   };
   if (panel.contains(document.activeElement)) document.activeElement.blur();
   clearTimeout(sheetCloseTimer);
