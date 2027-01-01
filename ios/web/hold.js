@@ -2,7 +2,7 @@
 /* Two quick ways to change days: press and hold one to change its shift or put leave on it, and fill in a week, fortnight or month at a time for people whose shifts don't repeat. */
 
 /* ---------- Press and hold ---------- */
-let holding = null, held = null, heldNew = false;   // a finger that's down, the day whose menu is open, and whether that finger is the last one to have touched the screen
+let heldAt = 0, holding = null, held = null, heldNew = false;   // a finger that's down, the day whose menu is open, and whether that finger is the last one to have touched the screen
 document.addEventListener('pointerdown', () => { heldNew = false; }, true);
 mainEl.addEventListener('touchstart', e => {
   clearTimeout(holding && holding.timer); holding = null;
@@ -20,7 +20,7 @@ document.addEventListener('contextmenu', e => { const c = e.target.closest('.cel
 
 function openHold(cell) {
   const key = cell.dataset.key, pid = activePerson(), r = resolve(pid, key), leaves = state.types.filter(t => t.leave), shifts = state.types.filter(t => !t.leave), box = $('#hold');
-  Native.send({ t: 'tick' }); held = key; heldNew = true;
+  Native.send({ t: 'tick' }); held = key; heldNew = true; heldAt = performance.now();
   const row = (id, name, sw, tm) => `<button type="button" class="hrow" role="menuitemradio" aria-checked="${r.val === id}" data-action="hold-pick" data-v="${esc(id)}"><span class="sw${sw ? '' : ' offsw'}"${sw ? ` style="background:${sw}"` : ''}></span><span class="grow">${esc(name)}</span>${tm ? `<small aria-hidden="true">${tm}</small>` : ''}${r.val === id ? TICK : ''}</button>`;
   const of = t => row(t.id, t.name, safeColor(t.color), fmtTime(startFor(t, key)));
   box.innerHTML = `<div class="holdback" data-action="hold-close"></div><div class="holdmenu" role="menu" aria-label="${esc(fmtLong(key))}">
@@ -30,8 +30,9 @@ function openHold(cell) {
       ${r.overridden ? `<button type="button" class="hrow" role="menuitem" data-action="hold-pick" data-v="__roster"><span class="sw roster"></span><span class="grow">${r.base == null ? 'Clear this day' : `Back to ${esc(r.base === 'off' ? 'Off' : typeById(r.base).name)}`}</span></button>` : ''}
       <button type="button" class="hrow hmore" role="menuitem" data-action="hold-more"><span class="grow">More than one day</span>${ICON_NEXT}</button></div>`;
   box.hidden = false;
-  const list = box.querySelector('.holdlist'); list.style.maxHeight = `${Math.max(150, innerHeight - 330)}px`;
-  const m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 90, above = c.top - 10 - h > 60, top = below ? c.bottom + 10 : above ? c.top - h - 10 : Math.max(60, (innerHeight - 40 - h) / 2);
+  const list = box.querySelector('.holdlist'); m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), room = Math.max(c.top - 70, innerHeight - c.bottom - 100);
+  list.style.maxHeight = `${Math.max(168, room - (m.offsetHeight - list.offsetHeight))}px`;   // the longer side of the day, so the menu doesn't cover it
+  const W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 90, above = c.top - 10 - h > 60, top = below ? c.bottom + 10 : above ? c.top - h - 10 : Math.max(60, (innerHeight - 40 - h) / 2);
   m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.transformOrigin = `${c.left + c.width / 2 - left}px ${below ? 0 : h}px`;
   cell.classList.add('held');
   const on = list.querySelector('[aria-checked="true"]'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetHeight + 70);
@@ -51,6 +52,7 @@ function setDay(pid, key, v) {
 }
 function holdAction(a, el) {
   const key = held, pid = activePerson();
+  if (heldNew && performance.now() - heldAt < 1500) return;   // and that tap mustn't pick whatever the menu has under the finger
   if (a === 'hold-close') { if (!heldNew) closeHold(); return; }   // iOS can turn the lift that follows a hold into a tap on whatever is there now, up to a second later
   if (a === 'hold-more') { closeHold(); openDay(key); return; }
   let v = el.dataset.v;
