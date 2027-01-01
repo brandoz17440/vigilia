@@ -74,10 +74,11 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     // iOS ends a web view's process when memory runs short. Start it again from what was saved, on the same screen.
     // Twice within a minute means this phone is struggling, so the second time the sky keeps still until Vigilia is next opened
     private var ended = Date.distantPast
+    private var screen: String?   // which one is showing, as the page tells it
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         let again = Date().timeIntervalSince(ended) < 60
         ended = Date()
-        load(at: webView.url?.fragment, still: again)
+        load(at: screen, still: again)
     }
 
     #if DEBUG
@@ -149,6 +150,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             let saved = SkyArt.save(p, key: k)
             if saved { WidgetCenter.shared.reloadAllTimelines() }
             reply(saved, nil)
+        case "screen": screen = m["v"] as? String; reply(true, nil)
         case "tick": tick.selectionChanged(); reply(true, nil)
         case "bar":
             lightBar = m["light"] as? Bool ?? false

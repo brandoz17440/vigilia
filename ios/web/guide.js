@@ -17,7 +17,7 @@ const tipName = id => ({ hold: 'calendar2', calendar: 'calendar2', look: 'look2'
 function tipDone(id) { id = tipName(id); if (ui.tips.includes(id)) return; ui.tips.push(id); saveUI(); }
 let onScreen = null;
 // A tip has had its turn once the person moves on
-function leftScreen() { if (onScreen && setupProgress().done && $('.tip')) tipDone(onScreen); onScreen = currentView(); if (onScreen !== 'look') trying = false; else lookFor = ui.person && ui.person !== meId() && OWN[ui.person] ? ui.person : ''; }
+function leftScreen() { if (onScreen && setupProgress().done && $('.tip')) tipDone(onScreen); const was = onScreen; onScreen = currentView(); if (was !== onScreen) Native.send({ t: 'screen', v: onScreen }); if (onScreen !== 'look') trying = false; else lookFor = ui.person && ui.person !== meId() && OWN[ui.person] ? ui.person : ''; }
 
 /* ---------- Pictures for the guide ---------- */
 const vcell = (d, lab, col, more = '', tm = '') => `<div class="cell${col ? ' filled' : ' isoff'}${more}"${col ? ` style="--c:${col};--t:${textOn(col)}"` : more.includes('glow') ? ' style="--g:var(--gs)"' : ''}><span class="dtop"><span class="dnum">${d}</span></span><span class="lab">${lab}</span><span class="tm">${tm || (more.includes('shared') ? SHARED_MARK : '')}</span></div>`;
