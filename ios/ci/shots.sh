@@ -44,7 +44,7 @@ shot notes-line-dark 6 -fresh -demo one -withpictures -hash notes -uijson '{"the
 shot notes-home 8 -fresh -demo one -withpictures -uijson '{"noteLine":true}' -js "0;document.querySelector('.nextnote').scrollIntoView({block:'center'});"
 shot simple-two 6 -fresh -demo two -withplus -uijson '{"home":"simple"}'
 # build 12: the places, gradients, the opening and themes
-for p in "spiritual 2240 rise" "spiritual 0620 flame" "lighthouse 1808 rise" "lighthouse 2240 rise" "watchtower 0941 rise" "watchtower 2240 rise" "campfire 2240 rise" "campfire 0941 rise" "city 2240 rise" "city 0941 rise" "cosmos 2240 rise" "cosmos 0941 rise"; do set -- $p; at $2; shot place-$1-$2 6 -fresh -demo one -withplus -at $T -uijson "{\"home\":\"$1\"}" -lookjson "{\"form\":\"$3\",\"sex\":\"f\",\"soar\":\"both\"}"; done
+for p in "campfire 1808 rise" "city 1808 rise" "spiritual 2240 rise" "spiritual 0620 flame" "lighthouse 1808 rise" "lighthouse 2240 rise" "watchtower 0941 rise" "watchtower 2240 rise" "campfire 2240 rise" "campfire 0941 rise" "city 2240 rise" "city 0941 rise" "cosmos 2240 rise" "cosmos 0941 rise"; do set -- $p; at $2; shot place-$1-$2 6 -fresh -demo one -withplus -at $T -uijson "{\"home\":\"$1\"}" -lookjson "{\"form\":\"$3\",\"sex\":\"f\",\"soar\":\"both\"}"; done
 at 0941
 for m in drift aurora wave; do shot grad-$m 7 -fresh -demo one -at $T -uijson "{\"bg\":{\"mode\":\"gradient\",\"pattern\":\"none\",\"grad\":{\"cols\":[\"#07203f\",\"#14618a\",\"#4fc3c7\"],\"move\":\"$m\"}}}"; done
 shot x 14 -fresh -demo one -withplus -uijson '{"home":"lighthouse"}'; shot widgets-lighthouse 5 -widgets -lettering sage
@@ -54,8 +54,6 @@ shot theme-share 8 -fresh -demo two -withplus -uijson '{"home":"cosmos"}' -hash 
 shot picker 8 -fresh -demo two -withplus -hash look -js "0;document.querySelector('.hue').scrollIntoView({block:'center'});"
 shot grad-picker 8 -fresh -demo two -hash look -uijson '{"bg":{"mode":"gradient","pattern":"none"}}' -js "0;document.querySelector('.grads').scrollIntoView({block:'center'});"
 shot own-theirs 8 -fresh -demo two -withplus -js "0;OWN.j=cleanDesign({home:'cosmos',look:{theme:'evening'},tones:{D:'#b02a4c'}});ui.person='j';render();"
-# a theme's link opened while Vigilia is closed
-shot x 5 -fresh -demo one; most 60 xcrun simctl terminate "$DEV" $ID; xcrun simctl openurl "$DEV" "vigilia-theme://add#eyJ2IjogMSwgIm4iOiAiSGFyYm91ciIsICJoIjogImxpZ2h0aG91c2UiLCAiYyI6IFtbNywgIiNiMDJhNGMiXV19"; sleep 12; xcrun simctl io "$DEV" screenshot --type=png $OUT/theme-link-cold.png 2>/dev/null
 # backgrounds, weather, payday and the guide
 shot back-colour 6 -fresh -demo two -withplus -uijson '{"bg":{"mode":"colour","colour":"#7a2e4d","pattern":"mandala","strength":1.8},"glow":{"shared":"#e0a21b","off":"","leave":"","today":""}}'
 shot back-soul 6 -fresh -demo one -uijson '{"bg":{"mode":"colour","colour":"#4b3a7a","pattern":"soul","strength":1.8}}'

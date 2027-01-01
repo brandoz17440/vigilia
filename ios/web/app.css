@@ -1120,6 +1120,7 @@ a.btn { color: inherit; }
 [data-pace="off"] .plane, [data-pace="off"] .steam { opacity: 0; }
 .figure img { display: block; width: 100%; border-radius: inherit; aspect-ratio: 86 / 122; object-fit: cover; }
 .viz.quad > img { width: 100%; height: 118px; object-fit: cover; object-position: 70% 60%; }
+.mini { background: #1b2550; } .mini.simple { background: #eef1f4; } .mini img:not([src]) { visibility: hidden; }
 .mini.duty { background: #0e1630; }
 .mini.duty img { height: 86px; object-position: 92% 50%; }
 .mini.duty .mt { height: 77px; }

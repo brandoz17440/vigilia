@@ -17,7 +17,10 @@ const Gradient = (() => {
   }
   // Silk ribbons of light: fine lines that share a curve, drawn slowly enough to spare the battery
   function waves(canvas, cols, speed = 1) {   // at speed 0 it's drawn once and left
-    const dark = textOn(three(cols)[1]) === '#ffffff', ctx = canvas.getContext('2d'); let on = true, last = 0;
+    const dark = textOn(three(cols)[1]) === '#ffffff', ctx = canvas.getContext('2d'); let on = true, last = 0, held = false;
+    // The small phone on the Customise screen shows the same ribbon
+    const copy = () => { const p = document.querySelector('.pvphone canvas'); if (!p || !canvas.width) return; if (p.width !== canvas.width) { p.width = canvas.width; p.height = canvas.height; } const x = p.getContext('2d'); x.clearRect(0, 0, p.width, p.height); x.drawImage(canvas, 0, 0); };
+    const still = () => { if (!on || !canvas.isConnected) return; copy(); setTimeout(still, 600); };
     const draw = now => {
       if (!on || !canvas.isConnected) return; if (speed && !document.hidden) requestAnimationFrame(draw); else if (speed) setTimeout(() => requestAnimationFrame(draw), 900); if (now - last < 32 && last) return; last = now;
       const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(2, devicePixelRatio || 1); if (!w) return; if (canvas.width !== Math.round(w * k)) { canvas.width = w * k; canvas.height = h * k; } ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
@@ -28,6 +31,7 @@ const Gradient = (() => {
         ctx.beginPath(); for (let x = -8; x <= w + 8; x += 8) ctx.lineTo(x, y(x, 0)); for (let x = w + 8; x >= -8; x -= 8) ctx.lineTo(x, y(x, 1)); ctx.fillStyle = g; ctx.fill();
         for (let i = 0; i <= 16; i++) { const s = i / 16; ctx.beginPath(); for (let x = -8; x <= w + 8; x += 8) ctx.lineTo(x, y(x, s)); ctx.strokeStyle = `rgba(${ink},${(heavy * (i === 0 || i === 16 ? 1 : 0.16 + 0.2 * Math.sin(s * Math.PI))).toFixed(3)})`; ctx.lineWidth = i === 0 || i === 16 ? 1.3 : 0.7; ctx.stroke(); }
       });
+      if (speed) copy(); else if (!held) { held = true; still(); }
     };
     requestAnimationFrame(draw); return () => { on = false; };
   }

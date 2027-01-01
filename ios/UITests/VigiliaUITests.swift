@@ -181,7 +181,7 @@ final class VigiliaUITests: XCTestCase {
         c.tap(); sleep(1); XCTAssertEqual(c.value as? String, "1"); tab("Calendar"); shot("own-mine")
         let who = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Whose roster'")).firstMatch; XCTAssertTrue(who.waitForExistence(timeout: 8)); who.tap()
         let jordan = app.buttons["Jordan"].firstMatch; XCTAssertTrue(jordan.waitForExistence(timeout: 8)); jordan.tap(); sleep(2); shot("own-theirs-tapped")
-        section("Appearance"); XCTAssertTrue(c.waitForExistence(timeout: 12))
+        section("Appearance"); XCTAssertTrue(c.waitForExistence(timeout: 12)); XCTAssertNotEqual(c.value as? String, "1", "Setup wears your own look")
     }
 
     /// A backup from the older web version: free to import, and it asks whose phone this is

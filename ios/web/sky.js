@@ -1,5 +1,5 @@
 'use strict';
-/* The top of the app: the sky, what you're on now, and the emblem. First light and Simple are both free, and Philosophical and On duty come with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
+/* The top of the app: the sky, what you're on now, and the emblem. First Light and Simple are free, and the rest come with Vigilia Plus; the choice is ui.home. back.js draws what's behind. */
 const HOMES = [['first', 'First Light', 'A living sky that follows the time of day!'], ['simple', 'Simple', 'For one with a simpler taste. Pick your background and make it your own!'], ['philosophical', 'Philosophical', 'A summit above a rolling fog. Choose your figure to ponder the horizon ahead!'], ['duty', 'On Duty', 'Your chosen professional figure at work. Signify your role!'],
   ['spiritual', 'Spiritual', 'A figure of light, adrift among the stars.'], ['lighthouse', 'Lighthouse', 'A steady beam over the water, all night long.'], ['watchtower', 'The Watchtower', 'Stand guard on a Roman wall, from dusk to dawn.'], ['campfire', 'Campfire', 'Billy on, swag out, Southern Cross overhead.'], ['city', 'City', 'More windows light up while you’re on shift.'], ['cosmos', 'Cosmos', 'A slow galaxy, a long way from work.']];
 const PAID_HOMES = HOMES.slice(2).map(([v]) => v), DRAWN = PAID_HOMES.slice(2), FIGURE_HOMES = ['philosophical', 'duty'];   // the drawn ones are in looks.js
@@ -136,10 +136,38 @@ window.addEventListener('scroll', topBar, { passive: true });
 document.addEventListener('change', e => { if (e.target.id !== 'who-pick') return; ui.person = e.target.value; saveUI(); render(); popGrid(); });
 setInterval(() => { if (!document.hidden && document.activeElement !== $('#who-pick')) renderTop(); }, 20000);
 
-/* ---------- Choosing between the two ---------- */
+/* ---------- Choosing one ---------- */
+// The drawings are far too detailed to draw ten at a time on every tap, so each is made into a small photograph once and that's shown from then on
+const thumbs = new Map(), toShoot = new Map(), latest = {}; let shooting = false;
+// What a picture depends on, and nothing else: a new font or weather shouldn't have them all drawn again
+const thumbKey = (home, phase, l) => JSON.stringify([home, phase, l.theme, l.accent, isDark(), FIGURE_HOMES.includes(home) ? l.who + l.sex : home === 'spiritual' ? l.form + l.sex : '']);
+function thumb(home, phase, l, slot = home) {
+  const key = thumbKey(home, phase, l);
+  if (!thumbs.has(key)) { toShoot.set(slot, { key, make: () => home === 'duty' ? Duty.stage(l.who, l.sex, phase) : uri(homeArt(home, phase, false, l).svg) }); shootThumbs(); }
+  const src = thumbs.get(key) || latest[slot]; if (thumbs.has(key)) latest[slot] = src;   // the one from before stays up until the new one is ready
+  return `<img data-th="${esc(key)}" ${src ? `src="${src}"` : ''} alt="">`;
+}
+async function shootThumbs() {
+  if (shooting) return; shooting = true;
+  while (toShoot.size) {
+    await new Promise(r => setTimeout(r, 30));
+    const [slot, { key, make }] = [...toShoot][0]; toShoot.delete(slot); let out = thumbs.get(key);
+    if (!out) {
+      const src = out = make();
+      try {
+        const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
+        const cv = document.createElement('canvas'); cv.width = 420; cv.height = Math.round(img.naturalHeight * 420 / img.naturalWidth); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); out = cv.toDataURL('image/jpeg', 0.86);
+      } catch (_) { /* the drawing itself, then */ }
+      if (thumbs.size > 60) thumbs.delete(thumbs.keys().next().value);
+      thumbs.set(key, out);
+    }
+    latest[slot] = out; document.querySelectorAll('img[data-th]').forEach(i => { if (i.dataset.th === key) i.src = out; });
+  }
+  shooting = false;
+}
 function homePicker() {
-  const l = shownLook(), pic = v => uri(homeArt(v, v === 'first' ? 'day' : v === 'philosophical' ? 'dawn' : v === 'campfire' || v === 'lighthouse' ? 'dusk' : 'night', false, l).svg), cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
-  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : `<img src="${v === 'duty' ? Duty.stage(l.who, l.sex, 'night') : pic(v)}" alt="">`}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
+  const l = shownLook(), when = { first: 'day', philosophical: 'dawn', campfire: 'dusk', lighthouse: 'dusk' }, cells = 'dd..aann....dd'.split('').map(x => `<s class="${x === '.' ? '' : x}"></s>`).join('');
+  const mini = v => `<span class="mini ${v}" aria-hidden="true">${v === 'simple' ? '' : thumb(v, when[v] || 'night', l)}<i class="mt"><b></b><b></b></i><i class="mg">${cells}</i></span>`;
   return `<div class="homes" role="group" aria-label="Look">${HOMES.map(([v, name, about]) => `<button type="button" class="home" data-action="home" data-v="${v}" aria-pressed="${shownHome() === v}">${mini(v)}<span><strong>${PAID_HOMES.includes(v) && !Native.plus ? LOCK : ''}${name}</strong><small>${about}</small></span></button>`).join('')}</div>`;
 }
 function setHome(v) {

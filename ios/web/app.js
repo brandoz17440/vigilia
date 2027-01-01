@@ -664,7 +664,7 @@ function setupCalendar() {
         </span></div></section>`;
 }
 const setupAppearance = () => `<section class="card"><h2 class="h sm">Look</h2>
-      ${homePicker()}${{ photo: '<p class="hint">Your background photo takes the place of the sky.</p>', colour: '<p class="hint">Your background colour takes the place of the sky.</p>' }[backKind()] || ''}
+      ${homePicker()}${{ photo: '<p class="hint">Your background photo takes the place of the sky.</p>', colour: '<p class="hint">Your background colour takes the place of the sky.</p>', gradient: '<p class="hint">Your gradient takes the place of the sky.</p>' }[backKind()] || ''}
       <div class="sechead wrap"><span>Light or dark</span>
         <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) =>
           `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div></section>

@@ -19,9 +19,9 @@ function cleanDesign(o) {
   return { look: cleanLook(d.look), home: HOMES.some(([v]) => v === d.home) ? d.home : 'first', bg: cleanBg(d.bg), glow: cleanGlow(d.glow), pace: PACES.some(([v]) => v === d.pace) ? d.pace : 'calm', tones: t };
 }
 function putOn(d) { look = { ...d.look }; ui.home = d.home; ui.bg = copyOf(d.bg); ui.glow = { ...d.glow }; ui.pace = d.pace; tones = { ...d.tones }; }
-// Who the screen should be dressed for: the roster you're looking at, if it has a look of its own. Compare and the widgets keep yours
+// Who the screen should be dressed for: the roster on the calendar, if it has a look of its own. Every other screen is yours, and so are the widgets
 function wearer() {
-  const v = currentView(), p = !Native.plus || v === 'compare' ? '' : v === 'look' ? lookFor : ui.person;
+  const v = currentView(), p = !Native.plus ? '' : v === 'look' ? lookFor : v === 'calendar' ? ui.person : '';
   return p && p !== meId() && OWN[p] && inCrew(p) ? p : '';
 }
 function dress() {
@@ -65,9 +65,9 @@ const paidParts = d => [PAID_HOMES.includes(d.home) && `the ${HOMES.find(([v]) =
 
 /* ---------- Small pictures of a theme ---------- */
 function themePic(d, c = []) {
-  const phase = phaseNow(), bg = d.bg, mode = bg.mode, pic = mode === 'look' && d.home !== 'simple' ? uri(homeArt(d.home, phase, false, d.look).svg) : '';
+  const phase = phaseNow(), bg = d.bg, mode = bg.mode, pic = mode === 'look' && d.home !== 'simple' ? thumb(d.home, phase, d.look, 'theme' + JSON.stringify(d).length + d.home) : '';
   const back = mode === 'colour' ? bg.colour : mode === 'gradient' ? Gradient.fill(bg.grad.cols) : '', cols = [6, 13, 21].map((h, i) => { const near = [...c].sort((x, y) => Math.abs(x[0] - h) - Math.abs(y[0] - h))[0]; return near ? near[1] : ['#2563c9', '#d9911a', '#6b42b8'][i]; });
-  return `<span class="mini${mode === 'look' && d.home === 'simple' ? ' simple' : d.home === 'duty' && mode === 'look' ? ' duty' : ''}" aria-hidden="true" ${back ? `style="background:${back}"` : ''}>${pic ? `<img src="${pic}" alt="">` : ''}<i class="mt"><b></b><b></b></i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s${x === '.' ? '' : ` style="background:${cols['dan'.indexOf(x)]}"`}></s>`).join('')}</i></span>`;
+  return `<span class="mini${mode === 'look' && d.home === 'simple' ? ' simple' : d.home === 'duty' && mode === 'look' ? ' duty' : ''}" aria-hidden="true" ${back ? `style="background:${back}"` : ''}>${pic}<i class="mt"><b></b><b></b></i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s${x === '.' ? '' : ` style="background:${cols['dan'.indexOf(x)]}"`}></s>`).join('')}</i></span>`;
 }
 
 /* ---------- On the Customise screen ---------- */
@@ -77,7 +77,7 @@ function whoseLook() {
   return `<section class="card"><h3 class="h sm">Whose look</h3>
       <div class="picks" role="group" aria-label="Whose look">${crew().map(x => `<button type="button" class="chip" data-action="own-who" data-v="${x.id === meId() ? '' : esc(x.id)}" aria-pressed="${(x.id === meId() ? '' : x.id) === p}">${esc(x.name)}</button>`).join('')}</div>
       ${p ? `<span class="segmented wide" role="group" aria-label="${name}’s look"><button type="button" data-action="own-look" data-v="" aria-pressed="${!OWN[p]}">Same as mine</button><button type="button" data-action="own-look" data-v="own" aria-pressed="${!!OWN[p]}">Its own look</button></span>
-      <p class="hint">${OWN[p] ? `Everything below changes ${name}’s roster only.` : `${name}’s roster wears your look. Give it one of its own to change it.`}</p>` : '<p class="hint">Compare and the widgets always wear yours.</p>'}</section>`;
+      <p class="hint">${OWN[p] ? `Everything below changes ${name}’s roster only.` : `${name}’s roster wears your look. Give it one of its own to change it.`}</p>` : '<p class="hint">Pick someone else to give their calendar a look of its own. Every other screen, and your widgets, wear yours.</p>'}</section>`;
 }
 const plainCopy = () => !!lookFor && lookFor !== meId() && inCrew(lookFor) && !OWN[lookFor];   // a roster that wears yours: nothing of its own to change
 function tonesCard() {

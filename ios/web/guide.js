@@ -72,7 +72,7 @@ const PLUS_TOUR = [
   { id: 'duty', title: 'On Duty', vis: 'duty', text: 'Ten figures at work: beside a patrol car, hosing down a fire, on the ward, down the mine and more. Each scene changes with the hour.', go: ['#look', 'Pick your scene'] },
   { id: 'soul', title: 'Spiritual', vis: 'soul', text: 'A glowing figure adrift in the cosmos. Four forms to pick from, and it can float, wander, or rise without end.', go: ['#look', 'Choose your figure'] },
   { id: 'scenes', title: 'Five more places', vis: 'scenes', text: 'A lighthouse, a Roman watchtower, a campfire, a city that lights up while you work, and a slow galaxy.', go: ['#look', 'Choose a place'] },
-  { id: 'each', title: 'A look for every roster', vis: 'each', text: 'Give each person’s roster its own look and shift colours. Vigilia changes as you switch between them.', go: ['#look', 'Choose whose look'] },
+  { id: 'each', title: 'A look for every roster', vis: 'each', text: 'Give each person’s roster its own look and shift colours. The calendar changes as you switch between them.', go: ['#look', 'Choose whose look'] },
   { id: 'weather', title: 'Weather in your sky', vis: 'weather', text: 'Rain, snow, shooting stars or fireflies behind your calendar, and a livelier sky if you want one.', go: ['#look', 'Choose the weather'] },
   { id: 'moves', title: 'Your own way of moving', vis: 'moves', text: 'Change how months and screens come and go. Tap one to see it.', go: ['#look', 'Choose a move'] },
   { id: 'colours', title: 'Colour themes', vis: 'colours', text: 'Six more, each in light and dark, plus any accent colour. The sky and your widgets change with them.', go: ['#look', 'Choose a theme'] },
