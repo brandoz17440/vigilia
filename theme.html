@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A theme for Vigilia</title><meta name="description" content="Someone shared a Vigilia theme with you."><meta property="og:title" content="A theme for Vigilia"><meta property="og:image" content="https://brandoz17440.github.io/vigilia/banner.jpg"><meta name="theme-color" content="#1b2550"><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png"></head>
+<body><img class="banner" src="banner.jpg" width="1920" height="640" alt="Eight shift workers on a mountain ridge at sunrise, under the words: Every shift, for years ahead"><main>
+<header><img src="icon.png" alt=""><h1 id="name">A theme for Vigilia</h1></header>
+<div id="got" hidden>
+<p>Open it in Vigilia to see it before you use it. Your shifts and notes stay as they are.</p>
+<p><a class="open" id="open">Open in Vigilia</a></p>
+<h2>Nothing happened?</h2>
+<p>This needs Vigilia on your iPhone. You can also copy the code below, then in Vigilia go to Setup, Appearance, Customise, and tap “Add a theme”.</p>
+<p class="code" id="code"></p>
+</div>
+<p id="none">This link has no theme in it. Ask for it again, or read the <a href="index.html">help page</a>.</p>
+</main>
+<script>
+// The theme is the part after the # in the address. Browsers don't send that part to the website, so it stays on this phone
+var code = location.hash.slice(1);
+if (/^[A-Za-z0-9_-]{20,6000}$/.test(code)) {
+  document.getElementById('open').href = 'vigilia-theme://add#' + code;
+  document.getElementById('code').textContent = code;
+  document.getElementById('got').hidden = false; document.getElementById('none').hidden = true;
+  try {
+    var t = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); })));
+    if (typeof t.n === 'string' && t.n) document.getElementById('name').textContent = t.n.slice(0, 30);
+  } catch (e) { /* keeps the plain heading */ }
+}
+</script>
+</body></html>

@@ -325,13 +325,13 @@ function hideToast() {
 function init() {
   loadUI();
   loadLook();
-  loadThemes();
   const kept = Native.get(KEY_DATA);
   try {
     state = normalise(JSON.parse(kept || 'null'));
     if (kept) Native.send({ t: 'note-keep', ids: keptPics() });   // lets the app clear out pictures no note has used for a week
   } catch (_) { state = blankState(); }
   lastSaved = JSON.stringify(state);
+  loadThemes();
   applyLook();
   if (!ui.payAsked && setupProgress().roster) ui.payAsked = true;   // already set up before paydays came along: it's in Setup when they want it
   render();

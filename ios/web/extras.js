@@ -61,7 +61,7 @@ function aboutCard() {
       <div class="rows">
         <a class="row" href="#guide"><span class="grow">See how Vigilia works<small>The quick start, and a chapter on each part</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
         <button type="button" class="row" data-action="plus-restore"><span class="grow">Restore purchase</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
-        <div class="row still"><span class="grow" id="open-lab">Show the emblem when Vigilia opens<small>Three seconds, each time it starts afresh</small></span><button type="button" class="switch" role="switch" aria-checked="${ui.opening}" aria-labelledby="open-lab" data-action="opening"><span></span></button></div>
+        <div class="row still"><span class="grow" id="open-lab">Show the logo each time Vigilia opens<small>About three seconds</small></span><button type="button" class="switch" role="switch" aria-checked="${ui.opening}" aria-labelledby="open-lab" data-action="opening"><span></span></button></div>
         <a class="row" href="https://brandoz17440.github.io/vigilia/privacy.html"><span class="grow">Privacy policy</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
         <a class="row" href="https://brandoz17440.github.io/vigilia/"><span class="grow">Help and support</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a>
       </div>

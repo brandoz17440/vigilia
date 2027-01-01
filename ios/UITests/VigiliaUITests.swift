@@ -102,7 +102,7 @@ final class VigiliaUITests: XCTestCase {
         app.terminate(); app.launchArguments = []; app.launch(); sleep(3); tab("Notes"); XCTAssertTrue(button("Dinner with Jordan, picture").waitForExistence(timeout: 10), "the picture should still be there after a restart"); shot("notes-restart")
     }
 
-    /// First light to begin with, Simple when asked for, and it stays that way
+    /// First Light to begin with, Simple when asked for, and it stays that way
     func test7SwitchingBetweenTheTwoLooks() {
         start("-fresh", "-demo", "one"); shot("first-light"); section("Appearance")
         let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Simple")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10))
@@ -115,10 +115,10 @@ final class VigiliaUITests: XCTestCase {
     /// On duty: picked with its figure, and still there after a restart
     func test12OnDuty() {
         start("-fresh", "-demo", "one", "-withplus"); section("Appearance")
-        let d = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "On duty")).firstMatch; XCTAssertTrue(d.waitForExistence(timeout: 10)); d.tap(); sleep(1); XCTAssertEqual(d.value as? String, "1", "On duty should be picked once it’s tapped"); shot("duty-picker")
+        let d = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "On Duty")).firstMatch; XCTAssertTrue(d.waitForExistence(timeout: 10)); d.tap(); sleep(1); XCTAssertEqual(d.value as? String, "1", "On duty should be picked once it’s tapped"); shot("duty-picker")
         app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH %@", "Customise")).firstMatch.tap(); sleep(2)
         let f = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "The Firefighter")).firstMatch; XCTAssertTrue(f.waitForExistence(timeout: 10))
-        for _ in 0..<8 where !(f.isHittable && f.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<18 where !(f.isHittable && f.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
         sleep(1); f.tap(); sleep(1); XCTAssertEqual(f.value as? String, "1", "the firefighter should be picked"); shot("duty-customise"); tab("Calendar"); shot("duty-calendar")
         app.terminate(); app.launchArguments = ["-withplus"]; app.launch(); sleep(3); shot("duty-restart"); section("Appearance"); XCTAssertTrue(d.waitForExistence(timeout: 10)); XCTAssertEqual(d.value as? String, "1", "On duty should still be picked after a restart")
     }
@@ -127,7 +127,7 @@ final class VigiliaUITests: XCTestCase {
     func test9TheColourPanelStaysOpen() {
         start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
         let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
-        for _ in 0..<6 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<18 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
         sleep(3); let sliders = app.buttons["Sliders"].firstMatch
         // A freshly started simulator can fail to bring up Apple’s panel the first time; another tap has to work
         for n in 1...3 where !sliders.exists { own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); if sliders.waitForExistence(timeout: 15) { print("SAW the panel after tap", n) } }
@@ -152,6 +152,33 @@ final class VigiliaUITests: XCTestCase {
         let list = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND elementType != %d", "Annual Leave", XCUIElement.ElementType.staticText.rawValue)), leave = list.firstMatch
         XCTAssertTrue(leave.waitForExistence(timeout: 8), "holding a day should open the menu"); sleep(2); XCTAssertTrue(leave.exists, "the lift that ends the hold shouldn’t close the menu"); shot("hold"); leave.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(button("\(when): Annual Leave").waitForExistence(timeout: 8), "the leave should be on that day"); sleep(1); shot("hold-after")
+    }
+
+    /// The emblem draws itself the first time Vigilia opens, then stays away
+    func test13TheOpening() {
+        start("-fresh", "-demo", "one", "-withfilm"); XCTAssertTrue(button("Skip").waitForExistence(timeout: 5), "the opening should play the first time"); shot("opening")
+        XCTAssertTrue(button("Skip").waitForNonExistence(timeout: 12), "the opening should end by itself"); sleep(1); shot("opening-after")
+        app.terminate(); app.launchArguments = []; app.launch(); XCTAssertTrue(button("Picture").waitForExistence(timeout: 40)); XCTAssertFalse(button("Skip").exists, "once is enough")
+        section("About"); let tv = app.webViews.buttons["Television"].firstMatch; for _ in 0..<6 where !tv.isHittable { app.swipeUp() }
+        for _ in 1...3 { tv.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        XCTAssertTrue(button("Skip").waitForExistence(timeout: 6), "three taps on the television should play it again"); button("Skip").tap(); XCTAssertTrue(button("Skip").waitForNonExistence(timeout: 6))
+    }
+
+    /// A theme's link opens it for a look first, and it stays once it's used
+    func test14AThemeFromALink() {
+        start("-fresh", "-demo", "two", "-withplus"); app.open(URL(string: "vigilia-theme://add#eyJ2IjogMSwgIm4iOiAiSGFyYm91ciIsICJoIjogImxpZ2h0aG91c2UiLCAiYyI6IFtbNywgIiNiMDJhNGMiXV19")!)
+        XCTAssertTrue(sees("Harbour", 20), "the theme should open"); sleep(1); shot("theme-in"); tap("Use this theme"); sleep(2); shot("theme-on")
+        app.terminate(); app.launchArguments = ["-withplus"]; app.launch(); sleep(3); section("Appearance")
+        let l = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Lighthouse")).firstMatch; XCTAssertTrue(l.waitForExistence(timeout: 12)); XCTAssertEqual(l.value as? String, "1", "the theme should still be on after a restart")
+    }
+
+    /// One roster with a look of its own: Vigilia changes as you switch, and your own look comes back
+    func test15ALookForOneRoster() {
+        start("-fresh", "-demo", "two", "-withplus", "-hash", "look")
+        let j = app.webViews.switches["Jordan"].firstMatch; XCTAssertTrue(j.waitForExistence(timeout: 12)); for _ in 0..<6 where !j.isHittable { app.swipeUp(velocity: .slow) }
+        j.tap(); sleep(1); let own = app.webViews.switches["Its own look"].firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 8)); own.tap(); sleep(1); shot("own-look")
+        let c = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Cosmos")).firstMatch; XCTAssertTrue(c.waitForExistence(timeout: 8)); for _ in 0..<12 where !(c.isHittable && c.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
+        c.tap(); sleep(1); XCTAssertEqual(c.value as? String, "1"); tab("Calendar"); shot("own-mine"); tap("Alex"); sleep(1); shot("own-menu")
     }
 
     /// A backup from the older web version: free to import, and it asks whose phone this is

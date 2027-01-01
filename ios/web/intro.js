@@ -1,155 +1,40 @@
 'use strict';
-/* The opening film: the same watch, kept through the ages. It plays once for someone new, and again for anyone who finds the hidden button in Setup.
-   Each scene is put on the page just before it's needed and taken off after, so the phone only draws one or two at a time. */
+/* The opening: the emblem draws itself, the name rises, and the page comes through the middle of it. About three seconds.
+   Vigilia used to have a longer film here, with a watch from each age. It's in the history at 60f16af. */
 const Intro = (() => {
-  const { r, p, l, c, e, g, many, rnd, grad, rad, box, glow, blur, lay, flame, stars } = Ink;
-  const flip = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${inner}</g>`;
-  const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
-  const S = {};
-
-  // ---------- The word itself: the night cut into four
+  const { c, g, glow, lay, stars, many } = Ink;
   const arcs = (q, w, col, cls = '') => many(4, i => `<path class="arc a${i} ${cls}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${i * 90 - 90})" d="M${(q * Math.sin(0.16)).toFixed(2)} ${(-q * Math.cos(0.16)).toFixed(2)}A${q} ${q} 0 0 1 ${(q * Math.cos(0.16)).toFixed(2)} ${(-q * Math.sin(0.16)).toFixed(2)}"/>`);
-  S.word = () => stars(170, 874, 0.9) + lay('', g('translate(201 330)', glow(0, 0, 110, '#ffcf8a', 0.3) + `<g class="arcspin">${arcs(56, 5, '#f4e4c0', 'draw')}</g>` + `<g class="popin">${c(0, 0, 13, '#ffd98a')}</g>`)) + `<div class="film-word"><b>vigilia</b><i>Latin. A watch kept through the night.</i><span>Rome split the dark into four of them.</span></div>`;
-
-  // ---------- Rome: a legionary beside the camp fire
-  const legionary = () => {
-    const skin = '#b9805b', red = '#a3262f', red2 = '#6f1723', st = '#98a2b1', st2 = '#5d6779', st3 = '#cfd6df', lea = '#6b4426';
-    return p('M14 -176C34 -172 46 -150 48 -116C52 -84 54 -56 50 -34C36 -28 22 -30 12 -36z', red2)   // cloak, behind
-      + p('M-14 -66L-16 -30L-15 -8H-4L-2 -32L2 -66zM8 -66L10 -32L12 -8H23L22 -32L26 -66z', skin) + p('M8 -66L10 -32L12 -8H23L22 -32L26 -66z', '#000', 0.18) + p('M-18 -9H-3V0H-23C-24 -5 -21 -7 -18 -9zM10 -9H24V0H5C4 -5 7 -7 10 -9z', lea) + l('M-16 -14H-4M-16 -20H-3M11 -14H23M11 -20H22', lea, 2)
-      + p('M-22 -104H28L32 -62C18 -56 -10 -56 -24 -62z', red) + many(7, i => p(`M${-20 + i * 7} -98H${-14.5 + i * 7}V-70L${-17 + i * 7} -66L${-20 + i * 7} -70z`, i % 2 ? '#7a4d2b' : lea) + c(-17.2 + i * 7, -74, 1.1, '#d9b25a')) + p('M14 -104H28L32 -62C26 -59 20 -58 14 -57.500z', red2, 0.55)
-      + p('M-26 -172C-22 -180 -8 -184 4 -184C18 -184 30 -180 34 -170L30 -102H-22z', st2) + many(6, i => p(`M${-25 + i * 0.7} ${-158 + i * 9.4}C-8 ${-153 + i * 9.4} 16 ${-153 + i * 9.4} ${33 - i * 0.7} ${-158 + i * 9.4}V${-151 + i * 9.4}C16 ${-146 + i * 9.4} -8 ${-146 + i * 9.4} ${-25 + i * 0.7} ${-151 + i * 9.4}z`, st)) + p('M12 -184C24 -183 31 -179 34 -170L30 -102H16C20 -130 20 -160 12 -184z', '#1a2032', 0.32) + r(-22, -106, 52, 7, lea) + r(0, -108, 11, 10, '#d9b25a', 2)
-      + p('M-30 -150C-36 -166 -28 -180 -10 -184L-4 -166C-14 -164 -20 -158 -21 -148zM38 -150C42 -166 36 -180 18 -184L12 -166C22 -164 28 -158 29 -148z', st) + l('M-27 -166C-22 -173 -16 -176 -8 -177M-24 -157C-20 -164 -14 -168 -7 -169', st3, 1.4, 0.7) + l('M35 -166C31 -173 25 -176 17 -177', st2, 1.6)
-      + l('M-28 -152C-36 -140 -42 -130 -46 -122', skin, 10) + l('M-29 -152L-37 -138', red, 12) + c(-47, -121, 6, skin)   // near arm, on the spear
-      + l('M-47 2V-262', '#7c5433', 4) + l('M-47 -262V-300', st, 2.6) + p('M-47 -318L-43 -300H-51z', st3) + p('M-50.500 -264H-43.500L-42 -254H-52z', st2)
-      + r(-6, -192, 17, 14, skin) + p('M-11 -214C-12 -222 -6 -228 4 -228C14 -228 18 -220 17 -210C16 -198 10 -190 2 -190C-4 -190 -8 -194 -10 -200L-15 -204L-11 -208z', skin) + l('M-8 -211L-4 -211.500', '#2a1a18', 1.8) + l('M-10 -198H-5', '#7e4f38', 1.4)
-      + p('M-15 -215C-17 -236 -6 -246 6 -246C22 -246 28 -232 26 -214L38 -196C34 -192 26 -192 20 -196L17 -212L4 -215z', st) + p('M-17 -217H20L20 -212H-18z', st3) + p('M4 -214H14L12 -193C8 -189 4 -190 1 -194z', st) + l('M4 -214H14L12 -193C8 -189 4 -190 1 -194z', st2, 1) + p('M14 -246C26 -242 28 -230 26 -214L38 -196C34 -192 28 -192 24 -194L18 -212C20 -226 20 -238 14 -246z', '#1a2032', 0.35)
-      + p('M-22 -232C-24 -258 -6 -272 12 -270C34 -268 42 -250 38 -226C32 -240 24 -248 8 -249C-6 -250 -16 -244 -22 -232z', '#c22c36') + many(9, i => l(`M${-18 + i * 6.4} ${[-240, -247, -250, -250.500, -250, -249, -246, -240, -232][i]}L${-21 + i * 7.3} ${[-252, -262, -267, -269, -269, -267, -262, -254, -243][i]}`, '#7c1822', 1.2, 0.6))
-      // the shield, resting on the ground
-      + g('translate(52 -60)', p('M-28 -62C-12 -70 14 -70 28 -62V58C14 66 -12 66 -28 58z', '#b02a33') + p('M10 -68C17 -67 23 -65 28 -62V58C23 61 17 63 10 64z', '#5c1420', 0.5) + l('M-28 -62C-12 -70 14 -70 28 -62V58C14 66 -12 66 -28 58z', '#d9b25a', 3) + r(-28, -6, 56, 8, '#d9b25a', 0, 0.9) + r(-3.500, -66, 7, 129, '#d9b25a', 0, 0.9) + c(0, -2, 13, '#d9b25a') + c(0, -2, 8.500, '#a98436') + p('M-5 -18C-18 -24 -22 -40 -20 -50C-10 -46 -5 -36 -4 -24zM5 -18C18 -24 22 -40 20 -50C10 -46 5 -36 4 -24zM-5 14C-18 20 -22 36 -20 46C-10 42 -5 32 -4 20zM5 14C18 20 22 36 20 46C10 42 5 32 4 20z', '#e7c46a', 0.9))
-      + l('M-26 -172C-25 -150 -23 -126 -22 -104M-16 -215C-17 -228 -12 -238 -6 -242M-15 -60L-17 -30', '#ffb45e', 2.2, 0.8);
-  };
-  const tent = (x, y, s, o = 1) => at(x, y, s, p('M-50 0L0 -62L50 0z', '#4a3540', o) + p('M0 -62L50 0H24z', '#2f2230', o) + p('M-12 0L0 -50L12 0z', '#1a1220', o) + l('M0 -62V-70M-50 0L-62 6M50 0L62 6', '#1a1220', 2, o));
-  S.rome = () => stars(130, 430) + lay('far', p('M0 470C60 440 120 446 190 458C260 434 330 440 402 420V874H0z', '#1b1a44') + many(4, i => c(40 + i * 96, [462, 449, 448, 434][i], 2.2, '#ffb45e') + glow(40 + i * 96, [462, 449, 448, 434][i], 22, '#ff9a3c', 0.8)))
-    + lay('mid', box(0, 540, 402, 400, [[0, '#2b1c38'], [0.25, '#1d1228'], [1, '#08060f']]) + p('M0 512L0 560H402V506z', '#241a3a') + many(27, i => p(`M${i * 15.500 - 4} 548V${500 - rnd(i) * 7}L${i * 15.500 + 2} ${490 - rnd(i) * 7}L${i * 15.500 + 8} ${500 - rnd(i) * 7}V548z`, i % 2 ? '#2f2136' : '#261a2e')) + l('M0 520H402', '#1a1220', 4) + tent(66, 566, 1.15) + tent(150, 556, 0.8, 0.9) + tent(366, 560, 0.9, 0.9))
-    + lay('near', glow(118, 628, 300, '#ff8a2e', 0.62) + e(118, 668, 92, 12, '#05030a', 0.5) + many(11, i => e(62 + i * 11.2, 665 + Math.sin(i) * 3, 8.5, 6, '#5d4650')) + l('M84 662L150 644M86 644L152 662M110 664L124 638', '#4a2a1c', 12) + l('M84 660L150 642', '#ff9a3c', 2, 0.7)) + lay('near', flame(118, 660, 1.9) + flame(92, 662, 1.1, 1) + flame(145, 662, 1.05, 1)) + lay('near', many(3, a => `<g class="spark k${a}">${many(9, j => c((84 + rnd(a * 9 + j) * 76).toFixed(0), (560 - rnd(a * 9 + j + 30) * 130).toFixed(0), (1 + rnd(a + j) * 1.8).toFixed(1), j % 2 ? '#ffd25a' : '#ff8a2e', 0.9))}</g>`))
-    + lay('near', e(282, 694, 92, 10, '#05030a', 0.55) + at(268, 692, 1.12, legionary()));
-
-  // ---------- The Middle Ages: a knight on his horse, above the castle
-  const knight = () => {
-    const cl = '#1f3f7a', cl2 = '#122650', gold = '#e0b652', st = '#aab4c2', st2 = '#667187', st3 = '#dfe5ec', h = '#2a1d1c', h2 = '#402c28';
-    const leg = (x, bend = 0, k = 0) => `<g class="hoof k${k}">` + p(`M${x - 7} -52L${x - 5} -24L${x - 5 + bend} -8H${x + 5 + bend}L${x + 6} -24L${x + 8} -52z`, h2) + p(`M${x - 6 + bend} -9H${x + 6 + bend}L${x + 9 + bend} 0H${x - 8 + bend}z`, '#0d090c') + '</g>';
-    return p('M-104 -122C-126 -118 -136 -92 -130 -62C-128 -46 -134 -34 -138 -26C-122 -30 -112 -46 -112 -66C-112 -86 -106 -100 -100 -110z', h) + g('translate(8 2)', leg(-88, 0, 1) + leg(56, 0, 2)) + leg(-72, 0, 3) + leg(78, 3, 0)
-      // the horse's cloth, neck and head
-      + p('M52 -148C66 -168 78 -190 94 -208C104 -208 114 -202 118 -194L112 -166C104 -158 98 -140 94 -118L96 -38C84 -32 72 -44 60 -36C48 -30 38 -44 26 -38C14 -32 2 -46 -10 -40C-24 -34 -36 -46 -48 -40C-62 -34 -72 -46 -84 -40C-94 -36 -104 -40 -110 -44C-114 -78 -116 -116 -98 -134C-70 -150 -20 -136 10 -138C28 -139 42 -140 52 -148z', cl)
-      + p('M94 -118L96 -38C84 -32 72 -44 60 -36L62 -96C72 -104 84 -110 94 -118zM-98 -134C-116 -116 -114 -78 -110 -44C-104 -40 -94 -36 -84 -40C-88 -70 -92 -100 -84 -136z', cl2, 0.8) + l('M96 -40C84 -34 72 -46 60 -38C48 -32 38 -46 26 -40C14 -34 2 -48 -10 -42C-24 -36 -36 -48 -48 -42C-62 -36 -72 -48 -84 -42C-94 -38 -104 -42 -110 -46', gold, 4)
-      + [[-66, -84], [-28, -96], [-50, -62], [38, -74], [70, -140], [84, -84], [-90, -102], [10, -62]].map(([x, y]) => p(`M${x} ${y - 9}C${x + 7} ${y - 3} ${x + 4} ${y + 2} ${x} ${y}C${x - 4} ${y + 2} ${x - 7} ${y - 3} ${x} ${y - 9}zM${x - 4} ${y + 1}H${x + 4}V${y + 3}H${x - 4}zM${x} ${y}L${x + 3} ${y + 8}H${x - 3}z`, gold, 0.9)).join('')
-      + p('M92 -206L96 -228L106 -208zM104 -206L112 -224L116 -202z', h) + p('M92 -208C104 -214 118 -208 124 -196L150 -166C154 -158 150 -150 142 -149C134 -148 126 -152 120 -158L104 -166C96 -176 90 -192 92 -208z', h2) + p('M100 -211C110 -213 119 -207 124 -196L150 -166L140 -162L112 -190z', st) + p('M124 -196L150 -166L145 -164L118 -192z', st2, 0.7) + c(113, -188, 3, '#0d090c') + l('M130 -160L112 -172L104 -196M128 -158C100 -150 70 -142 44 -150', '#7a4a26', 2.4) + c(143, -157, 1.8, '#0d090c')
-      // the knight: saddle, leg, body
-      + p('M-34 -136C-36 -156 -30 -160 -26 -158L-22 -144H26C30 -156 38 -158 38 -148L34 -132C10 -126 -14 -128 -34 -136z', '#6b3d22') + p('M-8 -148C6 -152 20 -148 24 -138C28 -122 26 -106 20 -92L26 -78H6L2 -94C6 -110 0 -124 -12 -134z', st) + l('M20 -116C14 -112 8 -112 3 -115', st2, 2) + p('M2 -82H26L36 -76V-70H2z', st2) + p('M1 -70H30V-66H1z', '#6b3d22')
-      + p('M-24 -206C-18 -214 22 -214 28 -206C30 -184 24 -164 24 -142C12 -134 -12 -134 -24 -142C-26 -164 -28 -184 -24 -206z', '#b5303a') + p('M12 -212C22 -211 27 -209 28 -206C30 -184 24 -164 24 -142C20 -139 16 -138 12 -137.500C18 -162 18 -190 12 -212z', '#6a1622', 0.55) + p('M-22 -172L1 -194L26 -172V-161L1 -183L-22 -161z', gold, 0.95) + p('M-20 -154L1 -174L24 -154V-149L1 -168L-20 -149z', gold, 0.6) + r(-24, -158, 48, 6, '#4a2a1a')
-      + p('M-24 -208C-36 -204 -40 -192 -38 -180L-24 -176L-16 -196z', st) + l('M-32 -184C-34 -170 -26 -160 -10 -158', st, 11) + p('M26 -208C38 -206 42 -194 40 -182L28 -178L18 -196z', st) + l('M34 -186C40 -172 50 -166 60 -168', st, 10) + c(62, -168, 7, st2)
-      + l('M62 -70V-330', '#8a5a34', 4.600) + p('M62 -352L67 -328H57z', st3) + `<g class="sway3">${p('M62 -326C40 -332 24 -318 -4 -324L10 -312L-6 -298C20 -292 40 -306 62 -298z', '#b5303a')}${p('M62 -316C44 -320 30 -310 14 -312C30 -304 46 -312 62 -308z', gold)}</g>`
-      + p('M-17 -252C-16 -262 18 -262 20 -252L22 -214C14 -206 -10 -206 -18 -214z', st) + p('M8 -259C14 -258 19 -256 20 -252L22 -214C18 -210 14 -208 8 -207z', st2, 0.75) + r(-15, -238, 34, 4.500, '#14161f', 1) + l('M4 -258V-208', st3, 2.6) + many(6, i => c(8 + (i % 3) * 4, -226 + Math.floor(i / 3) * 5, 1, '#14161f')) + l('M-17 -250C-16 -236 -17 -224 -18 -214M-24 -204C-27 -190 -26 -170 -24 -150M52 -148C66 -168 78 -190 94 -208', '#cfe0ff', 2, 0.55)
-      + g('translate(-28 -158) rotate(-6)', p('M-18 -28H18V2C18 20 6 30 0 34C-6 30 -18 20 -18 2z', '#b5303a') + p('M0 -28H18V2C18 20 6 30 0 34z', '#7e1d29') + l('M-18 -28H18V2C18 20 6 30 0 34C-6 30 -18 20 -18 2z', gold, 2.6) + p('M-18 6L0 -12L18 6V16L0 -2L-18 16z', gold) + [[-9, -18], [9, -18], [0, 20]].map(([a, b]) => p(`M${a} ${b - 5}L${a + 4} ${b}L${a} ${b + 5}L${a - 4} ${b}z`, gold)).join(''));
-  };
-  const castle = (x, y, s) => at(x, y, s, [[-70, 74, 30], [-36, 52, 44], [6, 100, 32], [38, 60, 40], [76, 84, 26]].map(([a, h, w]) => r(a, -h, w, h + 20, '#1a2450') + many(Math.floor(w / 8), i => r(a + i * 9, -h - 6, 5.500, 7, '#1a2450')) + (h > 70 ? p(`M${a - 3} ${-h - 4}L${a + w / 2} ${-h - 36}L${a + w + 3} ${-h - 4}z`, '#232c5e') : '')).join('') + [[-58, -52], [20, -76], [20, -48], [88, -60], [54, -38], [-16, -32]].map(([a, b]) => r(a, b, 5, 9, '#ffcf7a', 2.5) + glow(a + 2, b + 4, 13, '#ffb45e', 0.7)).join(''));
-  S.knight = () => stars(140, 420) + lay('far', glow(292, 250, 190, '#cfe0ff', 0.5) + c(292, 250, 62, '#eaf0fb') + c(272, 234, 11, '#c9d4ea', 0.6) + c(312, 268, 15, '#c9d4ea', 0.5) + c(304, 226, 6, '#c9d4ea', 0.6)) + lay('mid', p('M0 520C50 480 80 486 110 470C170 462 210 500 262 508C310 490 360 500 402 486V874H0z', '#202c62') + castle(96, 482, 1.05)) + lay('driftx', many(5, i => e(60 + i * 84, 540 + (i % 2) * 18, 110, 14, '#8fa4dc', 0.17)))
-    + lay('near', p('M0 672C80 640 150 652 220 644C300 636 360 652 402 640V874H0z', '#10173a') + p('M0 700C90 676 190 690 402 668V874H0z', '#0a0e26') + many(40, i => l(`M${(rnd(i) * 402).toFixed(0)} ${(662 + rnd(i + 7) * 60).toFixed(0)}q3 -12 ${(rnd(i + 3) * 12 - 6).toFixed(0)} -20`, '#253470', 1.8, 0.8)) + '') + lay('near ride', e(206, 660, 140, 9, '#05070f', 0.5) + `<g class="trot">${flip(206, 658, 1.16, knight())}</g>`);
-
-  // ---------- The age of steam and sail: a captain on his bridge
-  const captain = () => {
-    const co = '#141c36', co2 = '#0b1124', gold = '#d9ae4e', skin = '#c98f6b';
-    return p('M-26 -40L-24 -4H-4L0 -44L6 -4H26L28 -40z', '#0d1226') + p('M-27 -6H-3V2H-29zM4 -6H27L30 2H4z', '#06080f')
-      + p('M-34 -172C-26 -180 -12 -184 0 -184S26 -180 34 -172C38 -140 34 -116 32 -100C36 -74 40 -50 42 -26C28 -18 14 -18 3 -20L0 -62L-3 -20C-14 -18 -28 -18 -42 -26C-40 -50 -36 -74 -32 -100C-34 -116 -38 -140 -34 -172z', co) + p('M10 -183C22 -181 30 -177 34 -172C38 -140 34 -116 32 -100C36 -74 40 -50 42 -26C34 -21 26 -19 18 -19C22 -70 22 -130 10 -183z', co2, 0.7) + l('M0 -180V-64', '#060a18', 1.6) + r(-32, -106, 64, 6, co2) + [[-9, -103], [9, -103], [-9, -88], [9, -88]].map(([x, y]) => c(x, y, 2.4, gold)).join('')
-      + p('M-36 -174C-28 -182 -18 -184 -14 -183L-12 -174C-20 -174 -28 -172 -34 -166zM36 -174C28 -182 18 -184 14 -183L12 -174C20 -174 28 -172 34 -166z', gold) + many(5, i => l(`M${-34 + i * 3.4} -170V-162M${34 - i * 3.4} -170V-162`, gold, 1.6))
-      + l('M-32 -162C-42 -140 -42 -122 -30 -106', co, 15) + l('M-31 -108C-22 -98 -14 -96 -5 -98', co, 13) + l('M32 -162C42 -140 42 -122 30 -106', co2, 15) + l('M31 -108C22 -98 14 -96 5 -98', co, 13) + l('M-13 -102L-10 -92M-16 -101L-13 -91M13 -102L10 -92M16 -101L13 -91', gold, 1.6) + e(0, -96, 8, 6, skin) + l('M-5 -99C0 -95 3 -95 6 -98', '#8a5a3e', 1.4)
-      + r(-7, -196, 14, 16, skin) + p('M-14 -186C-6 -180 6 -180 14 -186L16 -174C6 -168 -6 -168 -16 -174z', co2) + e(0, -206, 14, 17, skin) + p('M-15 -212C-17 -196 -14 -184 0 -180C14 -184 17 -196 15 -212C13 -204 10 -201 0 -201S-13 -204 -15 -212z', '#d8d2ca') + p('M-9 -198C-5 -203 -2 -202 0 -200C2 -202 5 -203 9 -198C5 -195 2 -196 0 -198C-2 -196 -5 -195 -9 -198z', '#f1ede6') + l('M-9 -210H-4M4 -210H9', '#2a1a18', 2.2) + l('M-10.500 -213.500L-3.500 -213M10.500 -213.500L3.500 -213', '#d8d2ca', 1.8) + l('M0 -209L-1.800 -204H1', '#9a6446', 1.3) + p('M-18 -214C-28 -224 -26 -234 -12 -238C-4 -240 4 -240 12 -238C26 -234 28 -224 18 -214z', co) + r(-17, -224, 34, 7, '#05070f', 2) + l('M-17 -221H17', gold, 1.8) + p('M-17 -217.500C-10 -211 10 -211 17 -217.500C12 -219.500 -12 -219.500 -17 -217.500z', '#05070f') + c(0, -229, 3, gold) + l('M-34 -168C-37 -144 -35 -120 -33 -104M-41 -28C-39 -52 -36 -74 -32 -98', '#ffcf8a', 2.2, 0.7);
-  };
-  const wheel = (x, y, q) => g(`translate(${x} ${y})`, `<g class="steer">${many(8, i => `<g transform="rotate(${i * 45})">${r(-3, -q * 1.28, 6, q * 1.28, '#8a5a30', 3)}${r(-4.500, -q * 1.34, 9, q * 0.26, '#a9713e', 4)}</g>`)}<circle r="${q * 0.9}" fill="none" stroke="#8a5a30" stroke-width="${q * 0.19}"/><circle r="${q * 0.9}" fill="none" stroke="#c48a50" stroke-width="2" opacity=".7"/><circle r="${q * 0.5}" fill="none" stroke="#6b4322" stroke-width="5"/>${c(0, 0, q * 0.2, '#d9ae4e')}${c(0, 0, q * 0.09, '#8a6a24')}</g>`);
-  S.ship = () => stars(150, 480) + `<div class="swell">` + lay('', glow(112, 300, 150, '#f6e6c0', 0.5) + c(112, 300, 36, '#f6e6c0') + c(102, 290, 7, '#dcc8a0', 0.5) + c(122, 312, 9, '#dcc8a0', 0.4) + box(-60, 486, 522, 400, [[0, '#2b4a78'], [0.2, '#173056'], [1, '#08142c']]) + many(15, i => r(112 - 16 - (i % 3) * 12 - i * 2.4, 492 + i * 9, 32 + (i % 3) * 24 + i * 4.8, 2.4, '#f6e6c0', 1.2, 0.66 - i * 0.04)) + p('M-60 486C0 480 60 482 120 486H-60z', '#1c3560'))
-    // the ship ahead: bow, foremast, sails and funnel smoke
-    + lay('', p('M120 640L206 520L292 640z', '#2a2130') + l('M206 520V470', '#3a2c30', 5) + l('M206 620V196', '#2c2230', 9) + l('M118 262H294M132 366H280', '#2c2230', 6) + `<g class="belly">${p('M124 266C150 276 262 276 288 266C282 300 280 330 284 360C252 350 160 350 128 360C132 330 130 300 124 266z', '#c9c0ae')}${p('M206 274C240 274 270 272 288 266C282 300 280 330 284 360C262 353 234 351 206 351z', '#8f8a90', 0.6)}${p('M138 370C164 380 250 380 274 370C268 398 266 420 270 440C240 430 172 430 142 440C146 420 144 398 138 370z', '#b5ad9f')}${p('M206 378C234 378 260 376 274 370C268 398 266 420 270 440C250 433 228 431 206 431z', '#7d7988', 0.6)}</g>` + l('M206 200L60 640M206 200L352 640M206 200L96 640M206 200L316 640', '#1a1424', 1.8, 0.85) + many(9, i => l(`M${170 - i * 9.800} ${300 + i * 38}H${183 - i * 7.500}M${242 + i * 9.800} ${300 + i * 38}H${229 + i * 7.500}`, '#1a1424', 1.3, 0.7))) + '</div>' + lay('spray', many(26, i => c((20 + rnd(i) * 362).toFixed(0), (500 + rnd(i + 9) * 110).toFixed(0), (1.2 + rnd(i + 3) * 3.4).toFixed(1), '#dff0ff', +(0.35 + rnd(i + 5) * 0.5).toFixed(2))))
-    + lay('near', box(0, 636, 402, 240, [[0, '#4a2f22'], [0.3, '#2f1d18'], [1, '#0e0809']]) + many(13, i => l(`M${201 + (i - 6) * 26} 636L${201 + (i - 6) * 62} 874`, '#120a0a', 1.6, 0.6)) + r(0, 586, 402, 9, '#8a5a30', 3) + r(0, 586, 402, 3, '#c48a50', 2, 0.8) + many(14, i => p(`M${8 + i * 30} 595H${16 + i * 30}L${18 + i * 30} 616L${15 + i * 30} 640H${9 + i * 30}L${6 + i * 30} 616z`, '#6b4322')) + r(0, 636, 402, 7, '#6b4322')
-      + glow(304, 592, 170, '#ffb45e', 0.7) + p('M282 700L288 614H320L326 700z', '#5a3822') + p('M306 614H320L326 700H308z', '#2f1c12', 0.6) + p('M284 614C284 586 324 586 324 614z', '#d9ae4e') + p('M291 612C291 594 317 594 317 612z', '#fff0c0') + r(280, 612, 48, 7, '#a9782e', 2) + c(304, 584, 4, '#d9ae4e') + e(304, 704, 40, 6, '#05030a', 0.5) + e(124, 706, 70, 9, '#05030a', 0.5)
-      + r(214, 636, 8, 70, '#5a3822') + wheel(218, 634, 42) + at(128, 704, 1.16, captain()));
-
-  // ---------- Second World War: a piquet behind the sandbags
-  const digger = () => {
-    const kh = '#6d6844', kh2 = '#48452e', kh3 = '#8d8759', web = '#a59a6c', skin = '#c08862', st = '#3a3f38';
-    return p('M-20 -62L-22 -8H-4L0 -60L5 -8H23L22 -62z', kh2) + p('M-23 -26H-4V-8H-23zM5 -26H24V-8H5z', web) + p('M-24 -9H-3V2H-28C-29 -4 -27 -7 -24 -9zM5 -9H25C28 -7 30 -4 29 2H5z', '#1a1612')
-      + p('M-33 -168C-24 -177 -10 -180 0 -180S24 -177 33 -168C36 -140 32 -118 31 -104L38 -44C22 -36 12 -38 3 -40L0 -76L-3 -40C-12 -38 -22 -36 -38 -44L-31 -104C-32 -118 -36 -140 -33 -168z', kh) + p('M8 -180C20 -178 28 -174 33 -168C36 -140 32 -118 31 -104L38 -44C30 -40 24 -39 17 -39C22 -90 20 -140 8 -180z', kh2, 0.65) + l('M0 -176V-82', kh2, 1.6) + r(-32, -112, 64, 9, web) + r(-30, -124, 16, 16, web, 2) + r(14, -124, 16, 16, web, 2) + l('M-25 -124V-170M25 -124V-170', web, 5) + r(-16, -150, 32, 30, kh3, 3) + l('M-16 -140H16', kh2, 1.6) + r(-6, -144, 12, 7, web, 1.5) + e(-25, -96, 9, 12, '#575a3a') + r(-28, -110, 6, 6, '#2a2a20', 1)
-      + l('M-32 -158C-42 -138 -44 -122 -38 -106L-26 -92', kh, 15) + c(-24, -90, 6.500, skin) + l('M32 -158C43 -140 44 -126 34 -118L22 -136', kh2, 15) + c(21, -139, 6.500, skin)
-      // rifle on the far shoulder
-      + l('M20 -96L32 -226', '#5a3a22', 8) + p('M14 -88L26 -86L24 -104L16 -106z', '#5a3a22') + l('M30 -206L36 -262', st, 4.400) + l('M36 -262L40 -298', '#b9c2c8', 3) + l('M22 -110C10 -140 14 -180 31 -214', web, 2.6)
-      + r(-7, -192, 14, 16, skin) + p('M-15 -184C-6 -177 6 -177 15 -184L17 -172C6 -166 -6 -166 -17 -172z', kh2) + e(0, -204, 13.500, 17, skin) + p('M-13.500 -206C-14 -192 -8 -187 0 -187S14 -192 13.500 -206L11 -198C8 -194 -8 -194 -11 -198z', '#8a5a3c', 0.55) + l('M-8 -205H-3.500M3.500 -205H8', '#1f1612', 2.3) + l('M-9 -208.500L-3 -208M9 -208.500L3 -208', '#4a3222', 1.6) + l('M0 -204L-1.600 -199H1.200M-4 -194C-1 -193 2 -193 4 -194', '#7e4f38', 1.3) + p('M-32 -212C-30 -216 -20 -218 -18 -224C-14 -236 14 -236 18 -224C20 -218 30 -216 32 -212C30 -206 -30 -206 -32 -212z', '#5a5a3c') + p('M6 -233C12 -231 16 -229 18 -224C20 -218 30 -216 32 -212C31 -209 20 -208 10 -207.500C14 -216 12 -226 6 -233z', '#35361f', 0.7) + l('M-14 -210C-15 -198 -10 -190 -4 -188', '#2a2a20', 1.8) + l('M-33 -166C-36 -142 -33 -120 -31 -106M-32 -212C-29 -216 -20 -218 -18 -224', '#ffcf8a', 2.2, 0.75);
-  };
-  const bag = (x, y, w, s) => `<g transform="translate(${x} ${y}) rotate(${(rnd(s) * 6 - 3).toFixed(1)})">${p(`M${-w / 2} 0C${-w / 2 - 4} -14 ${-w / 2 + 6} -22 ${-w / 4} -21C${-w / 8} -24 ${w / 8} -24 ${w / 4} -21C${w / 2 - 6} -22 ${w / 2 + 4} -14 ${w / 2} 0C${w / 2 - 4} 4 ${-w / 2 + 4} 4 ${-w / 2} 0z`, ['#8a7a54', '#7a6b48', '#95855d'][s % 3])}${p(`M${-w / 2} 0C${-w / 2 + 4} 4 ${w / 2 - 4} 4 ${w / 2} 0C${w / 2 + 2} -5 ${w / 2} -9 ${w / 2 - 2} -12C${w / 4} -4 ${-w / 4} -3 ${-w / 2} 0z`, '#3a3222', 0.45)}${l(`M${-w / 2 + 4} -15L${-w / 2 - 1} -19M${w / 4} -18C${w / 8} -16 ${-w / 8} -16 ${-w / 4} -18`, '#4a4028', 1.2, 0.7)}</g>`;
-  S.war = () => stars(110, 440, 0.8) + [[74, 560, -24, 'a'], [214, 548, 6, 'b'], [356, 556, 22, 'c']].map(([x, y, d, k]) => `<div class="search ${k}" style="left:${x / 4.02}%;top:${y / 8.74}%;--d:${d}deg"><svg viewBox="-80 -620 160 620">${(([a, u]) => a + p('M-3 0L-54 -620H54L3 0z', u))(grad([[0, '#cfe0ff', 0], [0.5, '#cfe0ff', 0.2], [1, '#e8f0ff', 0.62]]))}</svg></div>`).join('') + lay('driftx', e(120, 236, 90, 15, '#56658c', 0.45) + e(290, 190, 110, 17, '#56658c', 0.4) + e(220, 300, 76, 11, '#56658c', 0.35)) + lay('bombers', many(3, i => g(`translate(${i * 46} ${(i % 2) * 22}) scale(.8)`, p('M0 0C10 -4 40 -4 54 0L62 -10H66L64 3C50 7 14 7 0 0zM20 1L30 -16H37L34 1zM20 4L26 16H33L34 4z', '#0b1124'))))
-    + [[70, 250, 'a'], [300, 330, 'b'], [180, 180, 'c']].map(([x, y, k]) => lay('burst ' + k, glow(x, y, 46, '#ffdba0', 0.95) + c(x, y, 5, '#fff3d6'))).join('')
-    + lay('mid', p('M0 560L46 548L96 556L150 540L214 552L276 538L330 550L402 536V874H0z', '#1a2340') + [[40, 556], [120, 552], [330, 552]].map(([x, y]) => p(`M${x - 26} ${y + 6}C${x - 24} ${y - 22} ${x + 24} ${y - 22} ${x + 26} ${y + 6}z`, '#141b34') + p(`M${x - 7} ${y + 6}V${y - 8}H${x + 7}V${y + 6}z`, '#0b1022')).join('') + box(0, 566, 402, 320, [[0, '#26283a'], [0.35, '#1b1a22'], [1, '#08080c']]))
-    + lay('mid', many(7, i => l(`M${10 + i * 62} 606L${30 + i * 62} 560M${30 + i * 62} 606L${10 + i * 62} 560`, '#0d0f18', 3)) + l('M0 578' + many(40, i => `q5 -9 10 0`), '#3a3f52', 1.4) + l('M0 594' + many(40, i => `q5 8 10 0`), '#3a3f52', 1.4))
-    + lay('near', glow(96, 636, 170, '#ffb45e', 0.75) + e(262, 744, 90, 10, '#05030a', 0.5) + at(262, 742, 1.2, digger()) + many(2, row => many(6, i => bag(20 + i * 52 - (row % 2) * 26, 726 - row * 20, 54, i + row * 7))) + many(3, i => bag(22 + i * 50, 686, 52, i + 20)) + many(9, i => bag(16 + i * 50, 748, 54, i + 31)) + many(9, i => bag(-8 + i * 50, 770, 54, i + 43))
-      // a hurricane lamp
-      + r(80, 658, 32, 7, '#3a3f38', 2) + r(84, 646, 24, 13, '#4b5148', 3) + p('M86 646C82 632 84 622 90 616H102C108 622 110 632 106 646z', '#ffe2a0', 0.92) + flame(96, 645, 0.34) + r(87, 608, 18, 9, '#4b5148', 2) + r(91, 602, 10, 7, '#3a3f38', 1) + l('M82 652C74 630 80 606 96 596C112 606 118 630 110 652', '#4b5148', 2.400));
-
-  // ---------- Tonight: an officer in a patrol car, from the back seat. The driver sits on the right
-  S.tonight = () => lay('', box(0, 0, 402, 874, [[0, '#060a1e'], [0.35, '#141e48'], [0.56, '#2c3568'], [0.57, '#12162c'], [1, '#05070f']]))
-    + lay('mid', many(24, i => { const s = i % 2 ? 1 : -1, k = Math.floor(i / 2), x = 201 + s * (26 + k * 16), w = 17, h = 60 + k * 15 + rnd(i) * 46; return r((x - (s < 0 ? w : 0)).toFixed(0), (500 - h).toFixed(0), w + 1, h, ['#18204a', '#1d2656', '#131a3e'][i % 3]) + many(9, j => rnd(i * 9 + j) > 0.45 ? r((x - (s < 0 ? w : 0) + 3 + (j % 2) * 7).toFixed(0), (508 - h + Math.floor(j / 2) * 13).toFixed(0), 4, 6, rnd(i + j) > 0.75 ? '#9fd8ff' : '#ffdf9c', 0, 0.75) : ''); }) + p('M196 500H206L420 720H-18z', '#1b2036') + many(5, i => p(`M${200.4 - i * 0.7} ${508 + i * i * 9}H${201.600 + i * 0.7}L${202.600 + i * 1.5} ${514 + i * i * 12}H${199.400 - i * 1.5}z`, '#e9edf2', 0.65)))
-    + lay('lampsgo', many(5, i => { const k = 1 + i * 0.9, x = 30 * k, y = 500 - 46 * k; return [-1, 1].map(s => l(`M${201 + s * x} 502V${y}L${201 + s * (x - 9 * k)} ${y - 2}`, '#2c3868', 1.2 * k) + glow(201 + s * (x - 9 * k), y, 15 * k, '#ffe2a0', 0.9) + e(201 + s * (x - 9 * k), y, 3.4 * k, 1.3 * k, '#fff3cf')).join(''); }))
-    + `<div class="wash blue"></div><div class="wash red"></div>`
-    + lay('near', p('M0 0H402V874H0zM34 236C60 214 340 214 368 236L398 560C330 588 72 588 4 560z', '#070912', 1, 'fill-rule="evenodd"') + l('M34 236C60 214 340 214 368 236L398 560', '#1d2340', 3) + l('M34 236L4 560', '#1d2340', 3)
-      // mirror, with the officer's eyes
-      + r(197, 214, 8, 24, '#0b0e1a') + r(128, 236, 146, 44, '#0b0e1a', 14) + box(134, 241, 134, 34, [[0, '#2a345f'], [1, '#161d3c']], 10) + `<g>${p('M148 274C150 250 252 250 254 274z', '#b9805b')}${p('M146 250C160 241 242 241 256 250L252 255C236 249 166 249 150 255z', '#16110f')}${l('M166 257C173 253.500 182 253.500 189 257M213 257C220 253.500 229 253.500 236 257', '#241a18', 3.2)}${[177.5, 224.500].map(x => e(x, 264.500, 10, 4.800, '#f4f1ea') + `<g class="look">${c(x, 264.500, 4.400, '#3a2a20') + c(x + 1.3, 263, 1.2, '#fff')}</g>` + l(`M${x - 10.500} 263.500C${x - 5} 258.500 ${x + 5} 258.500 ${x + 10.500} 263.500`, '#241a18', 1.8)).join('')}</g>`
-      // dashboard
-      + box(0, 556, 402, 330, [[0, '#161b2e'], [0.25, '#0d101d'], [1, '#05060c']]) + p('M0 574C110 546 292 546 402 574V590C292 562 110 562 0 590z', '#232a44') + r(120, 586, 96, 62, '#05070f', 7) + box(125, 591, 86, 52, [[0, '#123c5c'], [1, '#0c2740']], 4) + l('M130 630L150 612L166 622L186 602L206 610', '#5fd0ff', 2) + l('M140 596V638M170 596V638M196 596V638M130 606H206M130 622H206', '#2f6f95', 0.8, 0.7) + `<g class="blink">${c(186, 602, 3.4, '#ffe2a0')}</g>` + glow(168, 617, 90, '#3fa9e0', 0.35) + r(132, 660, 72, 20, '#0b0e1a', 4) + many(5, i => c(142 + i * 13, 670, 3, ['#5ef0a0', '#ffcf6b', '#ff5b5b', '#5fd0ff', '#5fd0ff'][i])) + l('M110 612C96 640 100 680 116 706C126 722 122 742 108 752', '#05070f', 4) + r(98, 590, 22, 34, '#1a2038', 5) + many(4, i => l(`M103 ${598 + i * 5}H115`, '#3a4468', 1.6))
-      // wheel, officer and seats
-      + `<circle cx="300" cy="640" r="66" fill="none" stroke="#05060c" stroke-width="15"/><circle cx="300" cy="640" r="66" fill="none" stroke="#2c3558" stroke-width="2.4" opacity=".8"/>` + p('M240 636H360V650C330 664 270 664 240 650z', '#0b0e1a') + glow(300, 604, 44, '#8fd0ff', 0.4)
-      + p('M196 874C198 760 214 724 252 710L286 702H322L356 710C390 722 402 760 402 800V874z', '#1b2746') + p('M262 708C266 760 262 820 258 874H358C352 820 350 760 348 708L322 702H286z', '#11182c') + p('M270 744H340V758H270z', '#d7dde6', 0.8) + l('M222 760C214 720 222 690 238 664', '#1b2746', 26) + l('M238 672L243 656', '#b9805b', 15) + e(243, 650, 11, 9, '#b9805b') + r(288, 682, 32, 26, '#a9714e') + e(304, 662, 27, 33, '#b9805b') + p('M276 668C272 640 284 624 304 624S336 640 332 668C332 684 322 692 304 692S276 684 276 668z', '#1c1514') + p('M266 646C252 634 256 614 276 608C292 603 318 603 334 608C354 614 356 634 342 646z', '#1b2746') + p('M268 640H340L338 654C318 660 290 660 270 654z', '#0a0e1c') + l('M272 612C290 606 318 606 336 612', '#2f3e68', 2) + l('M330 690C338 700 336 712 342 724', '#d7dde6', 1.8) + p('M-10 874V742C-8 712 22 700 60 700C98 700 120 714 122 742V874z', '#0d1120') + p('M26 704V672C26 650 90 650 90 672V704z', '#0d1120') + l('M0 744C4 716 26 706 60 706', '#232a44', 2) + l('M222 764C224 740 236 720 256 712', '#5f8fff', 2.4, 0.7));
-
-  // ---------- Every watch since, then the emblem
-  const TILES = [['police', 'f'], ['nurse', 'm'], ['fire', 'm'], ['paramedic', 'f'], ['worker', 'm'], ['guard', 'f'], ['doctor', 'f'], ['retail', 'm'], ['office', 'f'], ['spirit', 'm']];
-  S.many = () => `<div class="film-tiles">${TILES.map(([id, sex], i) => `<i style="--i:${i};background-image:url(&quot;${Duty.stage(id, sex, i % 3 === 1 ? 'day' : 'night')}&quot;)"></i>`).join('')}</div>`;
-  S.mark = () => stars(150, 874, 0.9) + lay('', glow(201, 372, 260, '#ffcf8a', 0.28)) + lay('', g('translate(201 372)', `<g class="popin">${glow(0, 0, 70, '#ffd98a', 0.8) + c(0, 0, 24, '#ffd98a')}</g>` + `<g class="arcspin">${arcs(70, 12, '#f4e4c0', 'draw')}</g><circle class="shock" r="70" fill="none" stroke="#ffd98a" stroke-width="3"/>`)) + `<div class="film-name">${[...'Vigilia'].map((x, i) => `<b style="--i:${i}">${x}</b>`).join('')}</div><div class="film-line"><span>Know your watch.</span> <span>Keep your watch.</span></div>`;
-
-  // what, when it starts, how long it stays, and where its light comes from: the lamp, fire or moon of the scene before
-  const REEL = [['word', 0, 2.9], ['rome', 2.3, 2.6, '50% 38%'], ['knight', 4.3, 2.6, '29% 73%'], ['ship', 6.3, 2.6, '73% 29%'], ['war', 8.3, 2.6, '76% 68%'], ['tonight', 10.3, 2.8, '24% 72%'], ['many', 12.5, 2.5, '50% 62%'], ['mark', 14.4, 4, '50% 42%']];
-  const LOGO = [['mark', 0, 4]], LENGTH = 17.7;
-  const scene = id => { Ink.n = 0; Ink.tag = 'in' + id; return `<div class="film-cam">${S[id]()}</div>`; };
-  let box0 = null, timers = [];
-  function stop(done) { timers.forEach(clearTimeout); timers = []; if (!box0) return; const b = box0; box0 = null; b.classList.add('over'); setTimeout(() => b.remove(), 700); if (done) done(); }
-  // Plays in `where`: the whole film, or the emblem alone (`brief`). Someone who has asked for less movement gets the emblem, standing still
-  function play(where, done, brief, still) {
-    stop(); const b = box0 = document.createElement('div'), reel = brief || still ? LOGO : REEL, end = brief || still ? 3.4 : LENGTH; b.className = 'film' + (still ? ' still' : ''); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Vigilia. Know your watch. Keep your watch.');
-    b.innerHTML = '<button type="button" class="film-skip">Skip</button>'; where.append(b); b.querySelector('.film-skip').onclick = () => stop(done);
-    for (const [id, from, secs, light] of reel) {
-      let el; const show = () => { el = document.createElement('div'); el.className = `film-scene ${id}${light ? ' iris' : ''}`; el.style.setProperty('--secs', secs + 's'); if (light) { el.style.setProperty('--at', light); } el.innerHTML = scene(id); const skip = b.querySelector('.film-skip'); b.insertBefore(el, skip); if (light) { const ring = document.createElement('i'), [x, y] = light.split(' '); ring.className = 'film-ring'; ring.style.cssText = `left:${x};top:${y}`; b.insertBefore(ring, skip); setTimeout(() => ring.remove(), 700); } };
-      if (from) timers.push(setTimeout(show, from * 1000)); else show();
-      if (id !== 'mark') timers.push(setTimeout(() => el && el.remove(), (from + secs) * 1000));
-    }
-    timers.push(setTimeout(() => stop(done), end * 1000));
+  const mark = () => { Ink.n = 0; Ink.tag = 'in'; return stars(150, 874, 0.9) + lay('', glow(201, 372, 260, '#ffcf8a', 0.28)) + lay('', g('translate(201 372)', `<g class="popin">${glow(0, 0, 70, '#ffd98a', 0.8) + c(0, 0, 24, '#ffd98a')}</g>` + `<g class="arcspin">${arcs(70, 12, '#f4e4c0', 'draw')}</g><circle class="shock" r="70" fill="none" stroke="#ffd98a" stroke-width="3"/>`)) + `<div class="film-name">${[...'Vigilia'].map((x, i) => `<b style="--i:${i}">${x}</b>`).join('')}</div><div class="film-line"><span>Know your watch.</span> <span>Keep your watch.</span></div>`; };
+  let box = null, timer = 0;
+  function stop(done) { clearTimeout(timer); if (!box) return; const b = box; box = null; b.classList.add('over'); setTimeout(() => b.remove(), 700); if (done) done(); }
+  // Someone who has asked their iPhone for less movement sees it standing still
+  function play(where, done, still) {
+    stop(); const b = box = document.createElement('div'); b.className = 'film' + (still ? ' still' : ''); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Vigilia. Know your watch. Keep your watch.');
+    b.innerHTML = `<div class="film-cam">${mark()}</div><button type="button" class="film-skip">Skip</button>`; where.append(b); b.querySelector('.film-skip').onclick = () => stop(done);
+    timer = setTimeout(() => stop(done), 3400);
   }
-  return { play, stop, scene, REEL, LENGTH };
+  return { play, stop };
 })();
 
 /* ---------- When it plays ---------- */
-// Once for someone new, and once for anyone who had Vigilia before the film did. After that, only the emblem, and only if it's asked for in Setup
+// Once for someone new, and once for anyone who had Vigilia before it did. After that, only if the switch in Setup is on
 function openingFilm() {
-  const first = !ui.film; if (!first && !ui.opening) return false;
-  if (first) { ui.film = true; saveUI(); }
-  showFilm(!first); return true;
+  if (ui.film && !ui.opening) return false;
+  if (!ui.film) { ui.film = true; saveUI(); }
+  showLogo(); return true;
 }
 let filming = false;
-function showFilm(brief) {
-  filming = true; Native.send({ t: 'bar', light: true, bg: '#04050f' });
-  Intro.play(document.body, () => { filming = false; sentBar = ''; topBar(); payRain(); }, brief, reduceMotion());
+function showLogo() {
+  filming = true; Native.send({ t: 'bar', light: true, bg: '#070a20' });
+  Intro.play(document.body, () => { filming = false; sentBar = ''; topBar(); payRain(); }, reduceMotion());
 }
-// The television in Setup, under About: three taps bring the film back
+// The television in Setup, under About: three taps show the opening again
 const TV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="scr" x="3" y="7" width="18" height="12.500" rx="2.500"/><path d="M8 3.500L12 7l4-3.500"/></svg>';
 const TV_HINTS = ['', 'Something flickered. Tap it again.', 'It’s warming up. Once more.'];
 let tvTaps = 0, tvTimer = 0;
 function tvTap() {
   tvTaps++; Native.send({ t: 'tick' }); clearTimeout(tvTimer); const again = () => { tvTaps = 0; if (currentView() === 'set-about') tvShow(); };
-  if (tvTaps > 2) { again(); showFilm(false); return; }
+  if (tvTaps > 2) { again(); showLogo(); return; }
   tvShow(); tvTimer = setTimeout(again, 6000);
 }
 function tvShow() { const b = $('#tv'); if (b) { b.dataset.n = tvTaps; $('#tv-hint').textContent = TV_HINTS[tvTaps]; } }
