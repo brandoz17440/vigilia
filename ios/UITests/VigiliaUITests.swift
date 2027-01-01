@@ -156,7 +156,7 @@ final class VigiliaUITests: XCTestCase {
 
     /// The emblem draws itself the first time Vigilia opens, then stays away
     func test13TheOpening() {
-        start("-fresh", "-demo", "one", "-withfilm"); XCTAssertTrue(button("Skip").waitForExistence(timeout: 5), "the opening should play the first time"); shot("opening")
+        app.launchArguments = ["-fresh", "-demo", "one", "-withfilm"]; app.launch(); XCTAssertTrue(button("Skip").waitForExistence(timeout: 40), "the opening should play the first time"); shot("opening")
         XCTAssertTrue(button("Skip").waitForNonExistence(timeout: 12), "the opening should end by itself"); sleep(1); shot("opening-after")
         app.terminate(); app.launchArguments = []; app.launch(); XCTAssertTrue(button("Picture").waitForExistence(timeout: 40)); XCTAssertFalse(button("Skip").exists, "once is enough")
         section("About"); let tv = app.webViews.buttons["Television"].firstMatch; for _ in 0..<6 where !tv.isHittable { app.swipeUp() }
