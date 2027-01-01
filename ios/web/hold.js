@@ -30,9 +30,9 @@ function openHold(cell) {
       ${r.overridden ? `<button type="button" class="hrow" role="menuitem" data-action="hold-pick" data-v="__roster"><span class="sw roster"></span><span class="grow">${r.base == null ? 'Clear this day' : `Back to ${esc(r.base === 'off' ? 'Off' : typeById(r.base).name)}`}</span></button>` : ''}
       <button type="button" class="hrow hmore" role="menuitem" data-action="hold-more"><span class="grow">More than one day</span>${ICON_NEXT}</button></div>`;
   box.hidden = false;
-  const list = box.querySelector('.holdlist'); m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), room = Math.max(c.top - 70, innerHeight - c.bottom - 100);
+  const list = box.querySelector('.holdlist'), m = box.querySelector('.holdmenu'), c = cell.getBoundingClientRect(), room = Math.max(c.top - 70, innerHeight - c.bottom - 100);
   list.style.maxHeight = `${Math.max(168, room - (m.offsetHeight - list.offsetHeight))}px`;   // the longer side of the day, so the menu doesn't cover it
-  const W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 90, above = c.top - 10 - h > 60, top = below ? c.bottom + 10 : above ? c.top - h - 10 : Math.max(60, (innerHeight - 40 - h) / 2);
+  const W = innerWidth, w = m.offsetWidth, h = m.offsetHeight, left = Math.min(W - w - 12, Math.max(12, c.left + c.width / 2 - w / 2)), below = c.bottom + 10 + h < innerHeight - 86, above = c.top - 10 - h > 56, top = below ? c.bottom + 10 : above ? c.top - h - 10 : Math.max(60, (innerHeight - 40 - h) / 2);
   m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.transformOrigin = `${c.left + c.width / 2 - left}px ${below ? 0 : h}px`;
   cell.classList.add('held');
   const on = list.querySelector('[aria-checked="true"]'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetHeight + 70);
