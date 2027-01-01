@@ -1,0 +1,103 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=8EAD6859-92EA-4677-8095-6F38CFAA90A9" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 test-without-building
+
+Retrying tests on failure. Running tests repeatedly up to 3 times.
+
+2027-01-01 16:02:34.992807+0000 Vigilia[34607:95797] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 701B7711-8494-4F86-A2D8-8EB19830717B])
+2027-01-01 16:02:37.880629+0000 Vigilia[34607:93887] [Process] WebContent process (0x1190b00c0) took 3.196814 seconds to launch
+2027-01-01 16:02:37.968668+0000 Vigilia[34607:93887] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2027-01-01 16:02:37.969121+0000 Vigilia[34607:93887] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2027-01-01 16:02:37.969545+0000 Vigilia[34607:93887] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2027-01-01 16:02:38.460966+0000 Vigilia[34607:93887] [Process] GPU process (0x1191041e0) took 3.546244 seconds to launch
+2027-01-01 16:02:39.219119+0000 Vigilia[34607:93887] [Process] Networking process (0x1190e3940) took 4.231233 seconds to launch
+2027-01-01 16:03:05.238438+0000 Vigilia[34607:93887] [Process] 0x1190b00c0 - [PID=35199] WebProcessProxy::didBecomeUnresponsive:
+2027-01-01 16:03:05.239053+0000 Vigilia[34607:93887] [Process] 0x10a82fc20 - [pageProxyID=7, webPageID=8, PID=35199] WebPageProxy::processDidBecomeUnresponsive:
+Test Suite 'All tests' started at 2027-01-01 16:03:07.159.
+Test Suite 'VigiliaTests.xctest' started at 2027-01-01 16:03:07.162.
+Test Suite 'NotePictureTests' started at 2027-01-01 16:03:07.163.
+Test Case '-[VigiliaTests.NotePictureTests testABackupCarriesItsPictures]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testABackupCarriesItsPictures]' passed (0.150 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testABackupWithoutPicturesIsUntouched]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testABackupWithoutPicturesIsUntouched]' passed (0.005 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testNamesCantReachOtherFiles]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testNamesCantReachOtherFiles]' passed (0.004 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testOnlyOldUnusedPicturesAreCleared]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testOnlyOldUnusedPicturesAreCleared]' passed (0.014 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testSavingMakesASmallerCopy]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testSavingMakesASmallerCopy]' passed (0.117 seconds).
+Test Suite 'NotePictureTests' passed at 2027-01-01 16:03:07.469.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.290 (0.306) seconds
+Test Suite 'RosterTests' started at 2027-01-01 16:03:07.472.
+Test Case '-[VigiliaTests.RosterTests testDays]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testDays]' passed (0.024 seconds).
+Test Case '-[VigiliaTests.RosterTests testNextShiftAcrossNewYear]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testNextShiftAcrossNewYear]' passed (0.013 seconds).
+Test Case '-[VigiliaTests.RosterTests testNightRunsPastMidnight]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testNightRunsPastMidnight]' passed (0.109 seconds).
+Test Case '-[VigiliaTests.RosterTests testReminders]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testReminders]' passed (17.584 seconds).
+Test Case '-[VigiliaTests.RosterTests testRemindersStayUnderApplesLimitAndWarnBeforeRunningOut]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testRemindersStayUnderApplesLimitAndWarnBeforeRunningOut]' passed (0.021 seconds).
+Test Suite 'RosterTests' passed at 2027-01-01 16:03:25.237.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 17.751 (17.765) seconds
+Test Suite 'ShopTests' started at 2027-01-01 16:03:25.238.
+Test Case '-[VigiliaTests.ShopTests testAskToBuyWaitsThenUnlocks]' started (Iteration 1 of 3).
+2027-01-01 16:04:06.359840+0000 Vigilia[34607:93887] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+Test Case '-[VigiliaTests.ShopTests testAskToBuyWaitsThenUnlocks]' passed (50.432 seconds).
+Test Case '-[VigiliaTests.ShopTests testBuyingUnlocksAndIsRemembered]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.ShopTests testBuyingUnlocksAndIsRemembered]' passed (5.236 seconds).
+Test Case '-[VigiliaTests.ShopTests testFailedPurchaseStaysLocked]' started (Iteration 1 of 3).
+2027-01-01 16:04:21.968595+0000 Vigilia[34607:101525] [Default] Purchase did not return a transaction: Error Domain=ASDErrorDomain Code=511 "Received failure in response from Xcode" UserInfo={NSDebugDescription=Received failure in response from Xcode, NSUnderlyingError=0x600000c51dd0 {Error Domain=AMSErrorDomain Code=305 "Server Error The server encountered an error" UserInfo={AMSURL=http://localhost:52981/WebObjects/MZBuy.woa/wa/inAppBuy, AMSDescription=Server Error, NSDebugDescription=Server Error The server encountered an error, AMSServerErrorCode=511, AMSStatusCode=200, AMSServerPayload={
+    "app-list" =     (
+                {
+            "app-item-id" = 0;
+            bid = "io.github.brandoz17440.vigilia";
+            environment = Xcode;
+            "offer-name" = "io.github.brandoz17440.vigilia.plus";
+            "original-purchase-date" = "2027-01-01 16:04:21 +0000";
+            "purchase-date" = "2027-01-01 16:04:21 +0000";
+            quantity = 1;
+            "transaction-id" = 0;
+            "transaction-receipt" = "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCeWpDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTNNREV3TVRFMk1EUXhNMW9YRFRJNE1ERXdNVEUyTURReE0xb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCUEk4dVdrZG9oREd6QUcrRUNTRGRwWnU0VjNBWUdFaHNSRndiSjJZczVOeWZZRmtRcnJ6S0lJTGp2RVBUUUY1ZmNmUTZkRkxmYjA5bDBkOE80YXpLOHlqVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFJ3QXdSQUlnSWFJVTVGbjZ4bUpnNHo1XC9FR3RER1VoU1dNZkNwRXNHU3VMZmhrYVAxMndDSUFJS3FtZEF5RjQzM3lBc3Q0aE83VXBLaGxGeDdWTjBZWDZyVDVFZzhFSDQiXX0.eyJwcm9kdWN0SWQiOiJpby5naXRodWIuYnJhbmRvejE3NDQwLnZpZ2lsaWEucGx1cyIsImJ1bmRsZUlkIjoiaW8uZ2l0aHViLmJyYW5kb3oxNzQ0MC52aWdpbGlhIiwiY3VycmVuY3kiOiJBVUQiLCJvcmlnaW5hbFB1cmNoYXNlRGF0ZSI6MTc5ODgxOTQ2MTg3MCwic2lnbmVkRGF0ZSI6MTc5ODgxOTQ2MTg3NCwic3RvcmVmcm9udCI6IkFVUyIsInN0b3JlZnJvbnRJZCI6IjE0MzQ2MCIsInRyYW5zYWN0aW9uSWQiOiIwIiwicHVyY2hhc2VEYXRlIjoxNzk4ODE5NDYxODcwLCJhcHBUcmFuc2FjdGlvbklkIjoiMCIsInRyYW5zYWN0aW9uUmVhc29uIjoiUFVSQ0hBU0UiLCJwcmljZSI6OTkwLCJlbnZpcm9ubWVudCI6Ilhjb2RlIiwidHlwZSI6Ik5vbi1Db25zdW1hYmxlIiwicXVhbnRpdHkiOjEsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJkZXZpY2VWZXJpZmljYXRpb24iOiJwZTlJMjlKODYyVkN4N1NGaGxLbDZrZXJTdDdmNGZHcEd3RDdod3JhMzNRc0g5cUZFdnVFSlN3TGVxY0RPQTlRIiwiaW5BcHBPd25lcnNoaXBUeXBlIjoiUFVSQ0hBU0VEIiwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiI0ZjY1OTFlOS1mMDY1LTQzNGYtYWM2NC1iMTMzMzVlMDg3NDEifQ.vRjrXpOgKb6Xi0tOA_UByvvhlUxiKsDnXqfOFi2fQbtg7FpWPkd15KfHSJgNZd3z1iCp8enN5W7Ksofe0wTM-A";
+        }
+    );
+    "cancel-purchase-batch" = 1;
+    "download-queue-item-count" = 1;
+    dsid = 17322632127;
+    failureType = 511;
+    jingleAction = inAppBuy;
+    jingleDocType = inAppSuccess;
+    pings =     (
+    );
+}, AMSFailureReason=The server encountered an error}}}
+Test Case '-[VigiliaTests.ShopTests testFailedPurchaseStaysLocked]' passed (2.829 seconds).
+Test Case '-[VigiliaTests.ShopTests testPriceComesFromTheStore]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.ShopTests testPriceComesFromTheStore]' passed (0.308 seconds).
+Test Case '-[VigiliaTests.ShopTests testRefundLocksAgain]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.ShopTests testRefundLocksAgain]' passed (2.252 seconds).
+Test Suite 'ShopTests' passed at 2027-01-01 16:04:26.309.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 61.058 (61.071) seconds
+Test Suite 'VigiliaTests.xctest' passed at 2027-01-01 16:04:26.311.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 79.099 (79.148) seconds
+Test Suite 'All tests' passed at 2027-01-01 16:04:26.312.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 79.099 (79.153) seconds
+2027-01-01 16:04:26.595099+0000 Vigilia[34607:101644] [Default] [51c63f6f_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+2027-01-01 16:04:57.630563+0000 VigiliaUITests-Runner[37302:102230] [Default] Running tests...
+2027-01-01 16:06:07.604307+0000 VigiliaUITests-Runner[37302:102230] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/vigilia/vigilia/ios/build/dd/Logs/Test/Test-Vigilia-2027.01.01_15-58-30-+0000.xcresult
+
+2027-01-01 16:10:18.701 xcodebuild[32064:85469] [MT] IDETestOperationsObserverDebug: 702.980 elapsed -- Testing started completed.
+2027-01-01 16:10:18.702 xcodebuild[32064:85469] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2027-01-01 16:10:18.703 xcodebuild[32064:85469] [MT] IDETestOperationsObserverDebug: 702.980 sec, +702.979 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/vigilia/vigilia/ios/build/dd/Logs/Test/Test-Vigilia-2027.01.01_15-58-30-+0000.xcresult
+
+Testing failed:
+	VigiliaUITests-Runner (37302) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started
