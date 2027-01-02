@@ -1,0 +1,2234 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=FE35E0E6-E9D0-43D9-B622-8DC82794E7D8" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 test-without-building
+
+Retrying tests on failure. Running tests repeatedly up to 3 times.
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:FE35E0E6-E9D0-43D9-B622-8DC82794E7D8, OS:26.2, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:x86_64, id:FE35E0E6-E9D0-43D9-B622-8DC82794E7D8, OS:26.2, name:iPhone 17 Pro Max }
+2027-01-02 02:43:09.392296+0000 Vigilia[5082:22540] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: B8BBC820-C62B-4FDD-99B4-96925968E409])
+2027-01-02 02:43:10.210462+0000 Vigilia[5082:22174] [Process] GPU process (0x1101041e0) took 1.025331 seconds to launch
+2027-01-02 02:43:12.668656+0000 Vigilia[5082:22174] [Process] Networking process (0x110128100) took 3.428563 seconds to launch
+2027-01-02 02:43:12.792892+0000 Vigilia[5082:22174] [Process] 0x1100b00c0 - [PID=5183] WebProcessProxy::didBecomeUnresponsive:
+2027-01-02 02:43:12.793038+0000 Vigilia[5082:22174] [Process] 0x103039a18 - [pageProxyID=7, webPageID=8, PID=5183] WebPageProxy::processDidBecomeUnresponsive:
+Test Suite 'All tests' started at 2027-01-02 02:43:12.865.
+Test Suite 'VigiliaTests.xctest' started at 2027-01-02 02:43:12.867.
+Test Suite 'NotePictureTests' started at 2027-01-02 02:43:12.867.
+Test Case '-[VigiliaTests.NotePictureTests testABackupCarriesItsPictures]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testABackupCarriesItsPictures]' passed (0.139 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testABackupWithoutPicturesIsUntouched]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testABackupWithoutPicturesIsUntouched]' passed (0.001 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testNamesCantReachOtherFiles]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testNamesCantReachOtherFiles]' passed (0.001 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testOnlyOldUnusedPicturesAreCleared]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testOnlyOldUnusedPicturesAreCleared]' passed (0.005 seconds).
+Test Case '-[VigiliaTests.NotePictureTests testSavingMakesASmallerCopy]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.NotePictureTests testSavingMakesASmallerCopy]' passed (0.059 seconds).
+Test Suite 'NotePictureTests' passed at 2027-01-02 02:43:13.480.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.206 (0.613) seconds
+Test Suite 'RosterCalendarTests' started at 2027-01-02 02:43:13.481.
+Test Case '-[VigiliaTests.RosterCalendarTests testADeletedCalendarStaysDeleted]' started (Iteration 1 of 3).
+2027-01-02 02:43:13.562263+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2027-01-02 02:43:13.562757+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2027-01-02 02:43:13.563417+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2027-01-02 02:43:13.565181+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2027-01-02 02:43:13.736910+0000 Vigilia[5082:22760] [ResourceLoadStatistics] WebContent[5183] Unable to filter tracking query parameters (missing data)
+Test Case '-[VigiliaTests.RosterCalendarTests testADeletedCalendarStaysDeleted]' passed (3.153 seconds).
+Test Case '-[VigiliaTests.RosterCalendarTests testItKeepsUpWithTheRoster]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterCalendarTests testItKeepsUpWithTheRoster]' passed (2.910 seconds).
+Test Case '-[VigiliaTests.RosterCalendarTests testItLeavesAPersonsOwnEntriesAlone]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterCalendarTests testItLeavesAPersonsOwnEntriesAlone]' passed (0.471 seconds).
+Test Case '-[VigiliaTests.RosterCalendarTests testOddEntriesAreRefused]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterCalendarTests testOddEntriesAreRefused]' passed (0.007 seconds).
+Test Suite 'RosterCalendarTests' passed at 2027-01-02 02:43:20.025.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 6.540 (6.545) seconds
+Test Suite 'RosterTests' started at 2027-01-02 02:43:20.026.
+Test Case '-[VigiliaTests.RosterTests testDays]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testDays]' passed (0.003 seconds).
+Test Case '-[VigiliaTests.RosterTests testNextShiftAcrossNewYear]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testNextShiftAcrossNewYear]' passed (0.002 seconds).
+Test Case '-[VigiliaTests.RosterTests testNightRunsPastMidnight]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testNightRunsPastMidnight]' passed (0.003 seconds).
+Test Case '-[VigiliaTests.RosterTests testReminders]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testReminders]' passed (0.013 seconds).
+Test Case '-[VigiliaTests.RosterTests testRemindersStayUnderApplesLimitAndWarnBeforeRunningOut]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.RosterTests testRemindersStayUnderApplesLimitAndWarnBeforeRunningOut]' passed (0.018 seconds).
+Test Suite 'RosterTests' passed at 2027-01-02 02:43:20.069.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.039 (0.043) seconds
+Test Suite 'SavedItemsTests' started at 2027-01-02 02:43:20.077.
+Test Case '-[VigiliaTests.SavedItemsTests testLooksAndThemesAreKept]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.SavedItemsTests testLooksAndThemesAreKept]' passed (0.003 seconds).
+Test Suite 'SavedItemsTests' passed at 2027-01-02 02:43:20.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Suite 'ShopTests' started at 2027-01-02 02:43:20.082.
+Test Case '-[VigiliaTests.ShopTests testAskToBuyWaitsThenUnlocks]' started (Iteration 1 of 3).
+2027-01-02 02:43:20.814765+0000 Vigilia[5082:22760] [ResourceLoadStatistics] WebContent[5183] Unable to hide query parameters from script (missing data)
+2027-01-02 02:43:20.840178+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+Test Case '-[VigiliaTests.ShopTests testAskToBuyWaitsThenUnlocks]' passed (2.010 seconds).
+Test Case '-[VigiliaTests.ShopTests testBuyingUnlocksAndIsRemembered]' started (Iteration 1 of 3).
+2027-01-02 02:43:22.110034+0000 Vigilia[5082:22561] [Default] [3a40874b_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+Test Case '-[VigiliaTests.ShopTests testBuyingUnlocksAndIsRemembered]' passed (0.524 seconds).
+Test Case '-[VigiliaTests.ShopTests testFailedPurchaseStaysLocked]' started (Iteration 1 of 3).
+2027-01-02 02:43:22.803634+0000 Vigilia[5082:22552] [Default] Purchase did not return a transaction: Error Domain=ASDErrorDomain Code=511 "Received failure in response from Xcode" UserInfo={NSDebugDescription=Received failure in response from Xcode, NSUnderlyingError=0x600000c48d20 {Error Domain=AMSErrorDomain Code=305 "Server Error The server encountered an error" UserInfo={AMSURL=http://localhost:51262/WebObjects/MZBuy.woa/wa/inAppBuy, AMSDescription=Server Error, NSDebugDescription=Server Error The server encountered an error, AMSServerErrorCode=511, AMSStatusCode=200, AMSServerPayload={
+    "app-list" =     (
+                {
+            "app-item-id" = 0;
+            bid = "io.github.brandoz17440.vigilia";
+            environment = Xcode;
+            "offer-name" = "io.github.brandoz17440.vigilia.plus";
+            "original-purchase-date" = "2027-01-02 02:43:22 +0000";
+            "purchase-date" = "2027-01-02 02:43:22 +0000";
+            quantity = 1;
+            "transaction-id" = 0;
+            "transaction-receipt" = "eyJraWQiOiJBcHBsZV9YY29kZV9LZXkiLCJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsIng1YyI6WyJNSUlCeXpDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTNNREV3TWpBeU5ETXlNVm9YRFRJNE1ERXdNakF5TkRNeU1Wb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCSlwvZlFjZEFPVUtTbEhqNWJHejU5dHhPZTJYSkxZdkFMMXcxRyt3ZUw3QStJRktERTBnQ0dDY3pcL1o4U3VVdGxJUU12TzVzcVJ2dlJpWFF0SVY5OXdGMmpUREJLTUJJR0ExVWRFd0VCXC93UUlNQVlCQWY4Q0FRQXdKQVlEVlIwUkJCMHdHNEVaVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEFPQmdOVkhROEJBZjhFQkFNQ0I0QXdDZ1lJS29aSXpqMEVBd0lEU0FBd1JRSWdXbHd1MlVkbHV3NGRjdU5tY1ZEanE3dW15RlpUSjA3d05qQ3lLcUcrakJ3Q0lRRGZzcEYrbjFFV0lCWGlXRVFrU1RBZ2srZjhReU01ekFPc2c3VnVaTlpPTnc9PSJdfQ.eyJwcmljZSI6OTkwLCJkZXZpY2VWZXJpZmljYXRpb24iOiIzS01rMis2YVBzNEIrcGs3WlRodjFHS3lscTV3c1Rsc0JaM0dJb0xqTkZWaUNRMlU5Vmc4a3huWlZRQzkwaEJRIiwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3OTg4NTc4MDI3NTEsInB1cmNoYXNlRGF0ZSI6MTc5ODg1NzgwMjc1MSwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiIxNDUzYmYxZi0yNDNlLTQ1MzEtODMwNS00Yzk2OTg2N2M1ZTQiLCJzdG9yZWZyb250IjoiQVVTIiwidHJhbnNhY3Rpb25JZCI6IjAiLCJ0cmFuc2FjdGlvblJlYXNvbiI6IlBVUkNIQVNFIiwiYnVuZGxlSWQiOiJpby5naXRodWIuYnJhbmRvejE3NDQwLnZpZ2lsaWEiLCJpbkFwcE93bmVyc2hpcFR5cGUiOiJQVVJDSEFTRUQiLCJhcHBUcmFuc2FjdGlvbklkIjoiMCIsImVudmlyb25tZW50IjoiWGNvZGUiLCJxdWFudGl0eSI6MSwic3RvcmVmcm9udElkIjoiMTQzNDYwIiwicHJvZHVjdElkIjoiaW8uZ2l0aHViLmJyYW5kb3oxNzQ0MC52aWdpbGlhLnBsdXMiLCJzaWduZWREYXRlIjoxNzk4ODU3ODAyNzUyLCJvcmlnaW5hbFRyYW5zYWN0aW9uSWQiOiIwIiwiY3VycmVuY3kiOiJBVUQiLCJ0eXBlIjoiTm9uLUNvbnN1bWFibGUifQ.ZWFf-R6La1PR-8Tf8XD6mIXvVT9DXZ5Fnpw_6b9WWDUyKHFTNzNgj8jjFsUikvpP7WibxCsxPNh-7m-nmdiAmw";
+        }
+    );
+    "cancel-purchase-batch" = 1;
+    "download-queue-item-count" = 1;
+    dsid = 17322632127;
+    failureType = 511;
+    jingleAction = inAppBuy;
+    jingleDocType = inAppSuccess;
+    pings =     (
+    );
+}, AMSFailureReason=The server encountered an error}}}
+Test Case '-[VigiliaTests.ShopTests testFailedPurchaseStaysLocked]' passed (0.736 seconds).
+Test Case '-[VigiliaTests.ShopTests testPriceComesFromTheStore]' started (Iteration 1 of 3).
+Test Case '-[VigiliaTests.ShopTests testPriceComesFromTheStore]' passed (0.224 seconds).
+Test Case '-[VigiliaTests.ShopTests testRefundLocksAgain]' started (Iteration 1 of 3).
+2027-01-02 02:43:24.709901+0000 Vigilia[5082:22174] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+Test Case '-[VigiliaTests.ShopTests testRefundLocksAgain]' passed (4.091 seconds).
+Test Suite 'ShopTests' passed at 2027-01-02 02:43:27.672.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 7.585 (7.590) seconds
+Test Suite 'VigiliaTests.xctest' passed at 2027-01-02 02:43:27.673.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 14.373 (14.806) seconds
+Test Suite 'All tests' passed at 2027-01-02 02:43:27.674.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 14.373 (14.810) seconds
+2027-01-02 02:43:34.975722+0000 VigiliaUITests-Runner[5238:23293] [Default] Running tests...
+2027-01-02 02:43:35.069115+0000 VigiliaUITests-Runner[5238:23318] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2027-01-02 02:43:35.112623+0000 VigiliaUITests-Runner[5238:23318] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2027-01-02 02:43:46.860.
+Test Suite 'VigiliaUITests.xctest' started at 2027-01-02 02:43:46.861.
+Test Suite 'VigiliaUITests' started at 2027-01-02 02:43:46.861.
+Test Case '-[VigiliaUITests.VigiliaUITests test10HoldingADay]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:43:46.862
+    t =     4.46s Set Up
+    t =    13.15s Open io.github.brandoz17440.vigilia
+    t =    13.15s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:44:08.158 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:44:08.159 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    28.72s         Setting up automation session
+    t =    30.98s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.18s Waiting 40.0s for Button (First Match) to exist
+    t =    34.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    34.24s         Checking existence of `Button (First Match)`
+    t =    36.92s Waiting 12.0s for Button (First Match) to exist
+    t =    37.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.95s         Checking existence of `Button (First Match)`
+    t =    38.87s Find the Button (First Match)
+    t =    39.56s Press "Tue 5 Jan 2027: Night 2100-0700, has a note" Button[0.50, 0.50] for 1.0 seconds
+    t =    39.56s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    39.56s     Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    40.23s     Check for interrupting elements affecting "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    40.51s     Synthesize event
+    t =    40.51s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    40.80s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    41.68s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    43.68s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    44.30s Waiting 8.0s for Any (First Match) to exist
+    t =    45.37s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    45.37s         Checking existence of `Any (First Match)`
+    t =    49.48s Checking existence of `Any (First Match)`
+    t =    50.97s Tap Any (First Match)[0.50, 0.50]
+    t =    50.97s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    50.99s     Find the Any (First Match)
+    t =    53.69s     Check for interrupting elements affecting "Annual Leave" MenuItem
+    t =    54.40s     Synthesize event
+    t =    54.41s         Find the "Annual Leave" MenuItem
+    t =    58.54s         Find the "Annual Leave" MenuItem
+    t =    58.83s         Find the "Annual Leave" MenuItem
+    t =    59.42s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    59.76s Waiting 8.0s for Button (First Match) to exist
+    t =    60.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    60.82s         Checking existence of `Button (First Match)`
+    t =    62.66s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test10HoldingADay]' passed (73.706 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test11TappingADay]' started (Iteration 1 of 3).
+    t =     0.01s Start Test at 2027-01-02 02:45:00.596
+    t =     0.66s Set Up
+    t =    18.66s Open io.github.brandoz17440.vigilia
+    t =    18.67s     Launch io.github.brandoz17440.vigilia
+    t =    18.67s         Terminate io.github.brandoz17440.vigilia:5982
+2027-01-02 02:45:22.108 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:45:22.109 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    22.35s         Setting up automation session
+    t =    26.54s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    28.56s Waiting 40.0s for Button (First Match) to exist
+    t =    29.65s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    29.65s         Checking existence of `Button (First Match)`
+    t =    32.02s Waiting 12.0s for Button (First Match) to exist
+    t =    33.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    33.10s         Checking existence of `Button (First Match)`
+    t =    33.38s Find the Button (First Match)
+    t =    33.95s Tap "Tue 5 Jan 2027: Night 2100-0700, has a note" Button[0.50, 0.50]
+    t =    33.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.96s     Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    34.19s     Check for interrupting elements affecting "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    34.35s     Synthesize event
+    t =    34.35s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    34.61s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    34.78s         Find the "Tue 5 Jan 2027: Night 2100-0700, has a note" Button
+    t =    35.40s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    37.36s Waiting 8.0s for "Note" TextView to exist
+    t =    38.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Note" TextView`
+    t =    38.39s         Checking existence of `"Note" TextView`
+    t =    40.45s Waiting 12.0s for Keyboard (First Match) to exist
+    t =    41.49s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    41.49s         Checking existence of `Keyboard (First Match)`
+    t =    43.50s Checking existence of `Button (First Match)`
+    t =    44.11s Type 'Bring the spare ke...' into "Note" TextView
+    t =    44.11s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    44.12s     Find the "Note" TextView
+    t =    44.63s     Check for interrupting elements affecting "e.g. Swap with Sam, start 0800" TextView
+    t =    44.83s     Synthesize event
+    t =    45.39s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    45.56s Tap Button (First Match)
+    t =    45.56s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    46.08s     Find the Button (First Match)
+    t =    47.30s     Check for interrupting elements affecting "Save" Button
+    t =    47.60s     Synthesize event
+    t =    48.03s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    49.38s Waiting 8.0s for Button (First Match) to exist
+    t =    50.42s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    50.42s         Checking existence of `Button (First Match)`
+    t =    51.02s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test11TappingADay]' passed (55.154 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test12OnDuty]' started (Iteration 1 of 3).
+    t =     0.01s Start Test at 2027-01-02 02:45:55.753
+    t =     0.20s Set Up
+    t =     4.00s Open io.github.brandoz17440.vigilia
+    t =     4.00s     Launch io.github.brandoz17440.vigilia
+    t =     4.00s         Terminate io.github.brandoz17440.vigilia:7566
+2027-01-02 02:46:03.890 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:46:03.893 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.25s         Setting up automation session
+    t =    11.75s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.42s Waiting 40.0s for Button (First Match) to exist
+    t =    14.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.43s         Checking existence of `Button (First Match)`
+    t =    16.87s Waiting 12.0s for "Setup" Link to exist
+    t =    17.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    17.93s         Checking existence of `"Setup" Link`
+    t =    18.14s Tap "Setup" Link
+    t =    18.14s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.15s     Find the "Setup" Link
+    t =    18.32s     Check for interrupting elements affecting "Setup" Link
+    t =    18.47s     Synthesize event
+    t =    19.06s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    20.31s Waiting 12.0s for Link (First Match) to exist
+    t =    21.35s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    21.35s         Checking existence of `Link (First Match)`
+    t =    21.59s Tap Link (First Match)
+    t =    21.59s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.60s     Find the Link (First Match)
+    t =    21.79s     Check for interrupting elements affecting "Appearance First Light, match phone" Link
+    t =    21.98s     Synthesize event
+    t =    22.31s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.41s Waiting 10.0s for Switch (First Match) to exist
+    t =    24.44s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    24.44s         Checking existence of `Switch (First Match)`
+    t =    25.64s Tap Switch (First Match)
+    t =    25.64s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    25.65s     Find the Switch (First Match)
+    t =    25.86s     Check for interrupting elements affecting "On Duty Your chosen professional figure at work. Signify your role!" Switch
+    t =    26.36s     Synthesize event
+    t =    26.74s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.82s Find the "On Duty Your chosen professional figure at work. Signify your role!" Switch
+    t =    30.21s Waiting 10.0s for Switch (First Match) to exist
+    t =    31.27s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    31.29s         Checking existence of `Switch (First Match)`
+    t =    34.07s Find the Switch (First Match)
+    t =    36.09s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    36.09s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    36.14s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    36.47s     Check for interrupting elements affecting "Vigilia" Application
+    t =    37.68s     Synthesize event
+    t =    38.44s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.41s Find the "The Firefighter" Switch
+    t =    42.59s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    42.60s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    42.62s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    43.18s     Check for interrupting elements affecting "Vigilia" Application
+    t =    43.44s     Synthesize event
+    t =    44.08s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    46.05s Find the "The Firefighter" Switch
+    t =    59.17s Find the "The Firefighter" Switch
+    t =    59.97s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    60.19s Find the "The Firefighter" Switch
+    t =    60.59s Find the "The Firefighter" Switch
+    t =    60.90s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    61.01s Find the "The Firefighter" Switch
+    t =    61.24s Find the "The Firefighter" Switch
+    t =    61.49s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    61.67s Find the "The Firefighter" Switch
+    t =    62.03s Find the "The Firefighter" Switch
+    t =    62.23s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    62.35s Find the "The Firefighter" Switch
+    t =    62.63s Find the "The Firefighter" Switch
+    t =    62.85s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    62.98s Find the "The Firefighter" Switch
+    t =    63.24s Find the "The Firefighter" Switch
+    t =    63.49s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    63.66s Find the "The Firefighter" Switch
+    t =    63.98s Find the "The Firefighter" Switch
+    t =    64.14s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    64.47s Find the "The Firefighter" Switch
+    t =    65.04s Find the "The Firefighter" Switch
+    t =    65.49s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    65.68s Find the "The Firefighter" Switch
+    t =    66.22s Find the "The Firefighter" Switch
+    t =    66.60s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    66.77s Find the "The Firefighter" Switch
+    t =    67.13s Find the "The Firefighter" Switch
+    t =    67.50s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    67.85s Find the "The Firefighter" Switch
+    t =    68.12s Find the "The Firefighter" Switch
+    t =    68.61s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    68.97s Find the "The Firefighter" Switch
+    t =    69.42s Find the "The Firefighter" Switch
+    t =    70.23s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    70.79s Find the "The Firefighter" Switch
+    t =    71.43s Find the "The Firefighter" Switch
+    t =    71.96s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    72.12s Find the "The Firefighter" Switch
+    t =    72.76s Find the "The Firefighter" Switch
+    t =    73.19s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    73.43s Find the "The Firefighter" Switch
+    t =    74.09s Find the "The Firefighter" Switch
+    t =    74.56s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    74.78s Find the "The Firefighter" Switch
+    t =    75.16s Find the "The Firefighter" Switch
+    t =    75.66s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    76.91s Tap "The Firefighter" Switch
+    t =    76.91s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    76.94s     Find the "The Firefighter" Switch
+    t =    77.14s     Check for interrupting elements affecting "The Firefighter" Switch
+    t =    77.64s     Synthesize event
+    t =    78.15s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    79.19s Find the "The Firefighter" Switch
+    t =    80.38s Waiting 12.0s for "Calendar" Link to exist
+    t =    81.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =    81.49s         Checking existence of `"Calendar" Link`
+    t =    81.78s Tap "Calendar" Link
+    t =    81.78s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    81.79s     Find the "Calendar" Link
+    t =    82.07s     Check for interrupting elements affecting "Calendar" Link
+    t =    82.48s     Synthesize event
+    t =    82.92s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    84.49s Terminate io.github.brandoz17440.vigilia:8284
+    t =    85.55s Open io.github.brandoz17440.vigilia
+    t =    85.55s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:47:21.955 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:47:21.957 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    87.50s         Setting up automation session
+    t =    90.92s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    96.30s Waiting 12.0s for "Setup" Link to exist
+    t =    97.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    97.35s         Checking existence of `"Setup" Link`
+    t =    97.72s Tap "Setup" Link
+    t =    97.72s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    97.73s     Find the "Setup" Link
+    t =    98.01s     Check for interrupting elements affecting "Setup" Link
+    t =    98.29s     Synthesize event
+    t =    98.73s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   100.38s Waiting 12.0s for Link (First Match) to exist
+    t =   101.42s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =   101.42s         Checking existence of `Link (First Match)`
+    t =   101.73s Tap Link (First Match)
+    t =   101.73s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   101.73s     Find the Link (First Match)
+    t =   101.99s     Check for interrupting elements affecting "Appearance On Duty, match phone" Link
+    t =   102.15s     Synthesize event
+    t =   102.52s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   103.63s Waiting 10.0s for "On Duty Your chosen professional figure at work. Signify your role!" Switch to exist
+    t =   104.71s     Checking `Expect predicate `existsNoRetry == 1` for object "On Duty Your chosen professional figure at work. Signify your role!" Switch`
+    t =   104.72s         Checking existence of `"On Duty Your chosen professional figure at work. Signify your role!" Switch`
+    t =   104.92s Find the "On Duty Your chosen professional figure at work. Signify your role!" Switch
+    t =   105.15s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test12OnDuty]' passed (107.328 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test13TheOpening]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:47:43.095
+    t =     0.33s Set Up
+    t =     1.22s Open io.github.brandoz17440.vigilia
+    t =     1.22s     Launch io.github.brandoz17440.vigilia
+    t =     1.22s         Terminate io.github.brandoz17440.vigilia:9532
+2027-01-02 02:47:45.428 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:47:45.428 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.99s         Setting up automation session
+    t =     5.39s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     7.16s Waiting 40.0s for Button (First Match) to exist
+    t =     8.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.21s         Checking existence of `Button (First Match)`
+    t =     9.26s Waiting 12.0s for Button (First Match) to not exist
+    t =    10.32s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    10.33s         Checking existence of `Button (First Match)`
+    t =    10.95s         Capturing element debug description
+    t =    11.35s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    11.35s         Checking existence of `Button (First Match)`
+    t =    12.88s Terminate io.github.brandoz17440.vigilia:9910
+    t =    13.95s Open io.github.brandoz17440.vigilia
+    t =    13.96s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:47:57.082 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:47:57.082 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.88s         Setting up automation session
+    t =    16.67s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.21s Waiting 40.0s for Button (First Match) to exist
+    t =    19.26s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    19.26s         Checking existence of `Button (First Match)`
+    t =    19.68s Checking existence of `Button (First Match)`
+    t =    19.87s Waiting 12.0s for "Setup" Link to exist
+    t =    20.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    20.90s         Checking existence of `"Setup" Link`
+    t =    21.31s Tap "Setup" Link
+    t =    21.31s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.32s     Find the "Setup" Link
+    t =    21.57s     Check for interrupting elements affecting "Setup" Link
+    t =    21.71s     Synthesize event
+    t =    22.04s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.32s Waiting 12.0s for Link (First Match) to exist
+    t =    24.35s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    24.35s         Checking existence of `Link (First Match)`
+    t =    24.49s Tap Link (First Match)
+    t =    24.49s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    24.49s     Find the Link (First Match)
+    t =    25.03s     Check for interrupting elements affecting "About The guide, Vigilia Plus and help" Link
+    t =    25.29s     Synthesize event
+    t =    25.61s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    26.63s Find the "Television" Button
+    t =    26.87s Find the "Television" Button
+    t =    27.14s Find the "Television" Button
+    t =    27.44s Find the "Television" Button
+    t =    27.63s Find the "Television" Button
+    t =    27.98s Find the "Television" Button
+    t =    28.37s Tap "Television" Button[0.50, 0.50]
+    t =    28.37s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    28.37s     Find the "Television" Button
+    t =    28.60s     Check for interrupting elements affecting "Television" Button
+    t =    28.67s     Synthesize event
+    t =    28.67s         Find the "Television" Button
+    t =    29.00s         Find the "Television" Button
+    t =    29.31s         Find the "Television" Button
+    t =    29.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    29.88s Tap "Television" Button[0.50, 0.50]
+    t =    29.88s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    29.88s     Find the "Television" Button
+    t =    30.08s     Check for interrupting elements affecting "Television" Button
+    t =    30.21s     Synthesize event
+    t =    30.21s         Find the "Television" Button
+    t =    30.60s         Find the "Television" Button
+    t =    30.87s         Find the "Television" Button
+    t =    31.37s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.39s Tap "Television" Button[0.50, 0.50]
+    t =    31.39s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.40s     Find the "Television" Button
+    t =    31.88s     Check for interrupting elements affecting "Television" Button
+    t =    32.12s     Synthesize event
+    t =    32.12s         Find the "Television" Button
+    t =    32.34s         Find the "Television" Button
+    t =    32.56s         Find the "Television" Button
+    t =    33.05s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.07s Waiting 6.0s for Button (First Match) to exist
+    t =    34.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    34.12s         Checking existence of `Button (First Match)`
+    t =    34.38s Tap Button (First Match)
+    t =    34.38s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    34.40s     Find the Button (First Match)
+    t =    34.71s     Check for interrupting elements affecting "Skip" Button
+    t =    34.99s     Synthesize event
+    t =    35.34s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.36s Waiting 6.0s for Button (First Match) to not exist
+    t =    36.42s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    36.42s         Checking existence of `Button (First Match)`
+    t =    36.56s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test13TheOpening]' passed (37.097 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test14AThemeFromALink]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:48:20.190
+    t =     0.05s Set Up
+    t =     0.09s Open io.github.brandoz17440.vigilia
+    t =     0.09s     Launch io.github.brandoz17440.vigilia
+    t =     0.09s         Terminate io.github.brandoz17440.vigilia:10188
+2027-01-02 02:48:21.331 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:48:21.331 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.58s         Setting up automation session
+    t =     3.96s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     5.42s Waiting 40.0s for Button (First Match) to exist
+    t =     6.44s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.44s         Checking existence of `Button (First Match)`
+    t =     7.61s Open io.github.brandoz17440.vigilia with URL vigilia-theme://add#eyJ2IjogMSwgIm4iOiAiSGFyYm91ciIsICJoIjogImxpZ2h0aG91c2UiLCAiYyI6IFtbNywgIiNiMDJhNGMiXV19
+    t =     7.61s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:48:27.849 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:48:27.850 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.14s         Setting up automation session
+    t =    10.76s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.18s Waiting 30.0s for Any (First Match) to exist
+    t =    13.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.22s         Checking existence of `Any (First Match)`
+    t =    16.01s Waiting 12.0s for Button (First Match) to exist
+    t =    17.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    17.07s         Checking existence of `Button (First Match)`
+    t =    17.17s Tap Button (First Match)
+    t =    17.17s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.17s     Find the Button (First Match)
+    t =    17.24s     Check for interrupting elements affecting "Try it" Button
+    t =    17.34s     Synthesize event
+    t =    17.67s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    20.24s Waiting 12.0s for Switch (First Match) to exist
+    t =    21.27s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    21.27s         Checking existence of `Switch (First Match)`
+    t =    21.43s Find the Switch (First Match)
+    t =    21.56s Waiting 12.0s for "Calendar" Link to exist
+    t =    22.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =    22.59s         Checking existence of `"Calendar" Link`
+    t =    22.71s Tap "Calendar" Link
+    t =    22.71s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    22.71s     Find the "Calendar" Link
+    t =    22.84s     Check for interrupting elements affecting "Calendar" Link
+    t =    22.93s     Synthesize event
+    t =    23.24s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    24.26s Waiting 12.0s for "Setup" Link to exist
+    t =    25.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    25.29s         Checking existence of `"Setup" Link`
+    t =    25.51s Tap "Setup" Link
+    t =    25.51s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    25.52s     Find the "Setup" Link
+    t =    25.75s     Check for interrupting elements affecting "Setup" Link
+    t =    25.86s     Synthesize event
+    t =    26.19s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.22s Waiting 12.0s for Link (First Match) to exist
+    t =    28.26s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    28.26s         Checking existence of `Link (First Match)`
+    t =    28.35s Tap Link (First Match)
+    t =    28.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    28.36s     Find the Link (First Match)
+    t =    28.46s     Check for interrupting elements affecting "Appearance First Light, match phone" Link
+    t =    28.62s     Synthesize event
+    t =    28.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    30.03s Waiting 12.0s for "Vigilia Plus Lighthouse A steady beam over the water, all night long." Switch to exist
+    t =    31.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Vigilia Plus Lighthouse A steady beam over the water, all night long." Switch`
+    t =    31.08s         Checking existence of `"Vigilia Plus Lighthouse A steady beam over the water, all night long." Switch`
+    t =    31.21s Find the "Vigilia Plus Lighthouse A steady beam over the water, all night long." Switch
+    t =    31.33s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test14AThemeFromALink]' passed (31.687 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test15ALookForOneRoster]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:48:51.878
+    t =     0.04s Set Up
+    t =     0.07s Open io.github.brandoz17440.vigilia
+    t =     0.07s     Launch io.github.brandoz17440.vigilia
+    t =     0.07s         Terminate io.github.brandoz17440.vigilia:11103
+2027-01-02 02:48:52.998 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:48:52.998 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.57s         Setting up automation session
+    t =     3.47s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     4.82s Waiting 40.0s for Button (First Match) to exist
+    t =     5.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.87s         Checking existence of `Button (First Match)`
+    t =     8.28s Waiting 12.0s for "Jordan" Switch to exist
+    t =     9.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Jordan" Switch`
+    t =     9.30s         Checking existence of `"Jordan" Switch`
+    t =    10.07s Find the "Jordan" Switch
+    t =    10.26s Find the "Jordan" Switch
+    t =    10.43s Find the "Jordan" Switch
+    t =    10.54s Find the "Jordan" Switch
+    t =    10.67s Find the "Jordan" Switch
+    t =    10.78s Find the "Jordan" Switch
+    t =    10.95s Tap "Jordan" Switch
+    t =    10.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.95s     Find the "Jordan" Switch
+    t =    11.04s     Check for interrupting elements affecting "Jordan" Switch
+    t =    11.11s     Synthesize event
+    t =    11.42s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.55s Waiting 8.0s for "Its own look" Switch to exist
+    t =    13.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Its own look" Switch`
+    t =    13.60s         Checking existence of `"Its own look" Switch`
+    t =    13.70s Tap "Its own look" Switch
+    t =    13.70s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.71s     Find the "Its own look" Switch
+    t =    13.83s     Check for interrupting elements affecting "Its own look" Switch
+    t =    13.89s     Synthesize event
+    t =    14.22s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.51s Waiting 8.0s for Switch (First Match) to exist
+    t =    16.55s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    16.55s         Checking existence of `Switch (First Match)`
+    t =    16.63s Find the Switch (First Match)
+    t =    16.75s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    16.75s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.76s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    16.83s     Check for interrupting elements affecting "Vigilia" Application
+    t =    16.89s     Synthesize event
+    t =    17.41s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    19.38s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    19.52s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    19.52s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    19.53s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    19.56s     Check for interrupting elements affecting "Vigilia" Application
+    t =    19.65s     Synthesize event
+    t =    20.17s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    22.11s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    22.33s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    22.54s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    22.74s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    22.96s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    23.20s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    23.28s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    23.44s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    23.72s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    23.80s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    23.99s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    24.15s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    24.21s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    24.36s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    24.53s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    24.59s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    24.74s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    24.94s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.02s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.17s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.28s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.34s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.44s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.53s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.58s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.72s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.82s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.88s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    25.98s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    26.09s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    26.13s Tap "Cosmos A slow galaxy, a long way from work." Switch
+    t =    26.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    26.14s     Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    26.22s     Check for interrupting elements affecting "Cosmos A slow galaxy, a long way from work." Switch
+    t =    26.30s     Synthesize event
+    t =    26.63s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.66s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    27.83s Waiting 12.0s for "Calendar" Link to exist
+    t =    28.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =    28.87s         Checking existence of `"Calendar" Link`
+    t =    29.03s Tap "Calendar" Link
+    t =    29.03s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    29.04s     Find the "Calendar" Link
+    t =    29.21s     Check for interrupting elements affecting "Calendar" Link
+    t =    29.32s     Synthesize event
+    t =    29.71s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.17s Waiting 8.0s for Any (First Match) to exist
+    t =    32.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    32.20s         Checking existence of `Any (First Match)`
+    t =    32.41s Tap Any (First Match)
+    t =    32.41s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    32.42s     Find the Any (First Match)
+    t =    32.60s     Check for interrupting elements affecting "Whose roster" Other
+    t =    32.70s     Synthesize event
+    t =    33.02s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.64s Waiting 8.0s for "Jordan" Button to exist
+    t =    34.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Jordan" Button`
+    t =    34.70s         Checking existence of `"Jordan" Button`
+    t =    35.39s Tap "Jordan" Button
+    t =    35.39s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.39s     Find the "Jordan" Button
+    t =    35.81s     Check for interrupting elements affecting "Jordan" Button
+    t =    35.99s     Synthesize event
+    t =    36.44s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    39.67s Terminate io.github.brandoz17440.vigilia:11650
+    t =    40.70s Open io.github.brandoz17440.vigilia
+    t =    40.70s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:49:32.588 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:49:32.588 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    41.67s         Setting up automation session
+    t =    43.57s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    45.11s Waiting 40.0s for Button (First Match) to exist
+    t =    46.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    46.12s         Checking existence of `Button (First Match)`
+    t =    48.46s Waiting 12.0s for "Setup" Link to exist
+    t =    49.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    49.54s         Checking existence of `"Setup" Link`
+    t =    49.83s Tap "Setup" Link
+    t =    49.83s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    49.84s     Find the "Setup" Link
+    t =    50.05s     Check for interrupting elements affecting "Setup" Link
+    t =    50.37s     Synthesize event
+    t =    50.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    52.15s Waiting 12.0s for Link (First Match) to exist
+    t =    53.18s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    53.18s         Checking existence of `Link (First Match)`
+    t =    53.38s Tap Link (First Match)
+    t =    53.38s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    53.39s     Find the Link (First Match)
+    t =    53.63s     Check for interrupting elements affecting "Appearance First Light, match phone" Link
+    t =    53.70s     Synthesize event
+    t =    54.02s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    55.05s Waiting 12.0s for "Cosmos A slow galaxy, a long way from work." Switch to exist
+    t =    56.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Cosmos A slow galaxy, a long way from work." Switch`
+    t =    56.09s         Checking existence of `"Cosmos A slow galaxy, a long way from work." Switch`
+    t =    56.31s Find the "Cosmos A slow galaxy, a long way from work." Switch
+    t =    56.76s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test15ALookForOneRoster]' passed (57.419 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test16ASavedThemeIsKept]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:49:49.298
+    t =     0.05s Set Up
+    t =     0.07s Open io.github.brandoz17440.vigilia
+    t =     0.07s     Launch io.github.brandoz17440.vigilia
+    t =     0.07s         Terminate io.github.brandoz17440.vigilia:13030
+2027-01-02 02:49:50.414 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:49:50.414 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.75s         Setting up automation session
+    t =     3.72s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     5.17s Waiting 40.0s for Button (First Match) to exist
+    t =     6.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.22s         Checking existence of `Button (First Match)`
+    t =     7.42s Waiting 12.0s for Button (First Match) to exist
+    t =     8.47s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.47s         Checking existence of `Button (First Match)`
+    t =     8.59s Tap Button (First Match)
+    t =     8.59s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     8.59s     Find the Button (First Match)
+    t =     8.67s     Check for interrupting elements affecting "Save this look" Button
+    t =     8.74s     Synthesize event
+    t =     9.07s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     9.22s Waiting 10.0s for "Name" TextField to exist
+    t =    10.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    10.27s         Checking existence of `"Name" TextField`
+    t =    10.36s Waiting 12.0s for Button (First Match) to exist
+    t =    11.40s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.40s         Checking existence of `Button (First Match)`
+    t =    11.48s Tap Button (First Match)
+    t =    11.48s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    11.49s     Find the Button (First Match)
+    t =    11.58s     Check for interrupting elements affecting "Save" Button
+    t =    11.73s     Synthesize event
+    t =    12.04s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.06s Waiting 8.0s for Button (First Match) to exist
+    t =    14.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.12s         Checking existence of `Button (First Match)`
+    t =    14.25s Terminate io.github.brandoz17440.vigilia:13665
+    t =    15.28s Open io.github.brandoz17440.vigilia
+    t =    15.28s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:50:04.580 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:50:04.580 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    15.50s         Setting up automation session
+    t =    17.64s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    19.18s Waiting 40.0s for Button (First Match) to exist
+    t =    20.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    20.21s         Checking existence of `Button (First Match)`
+    t =    21.88s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test16ASavedThemeIsKept]' passed (22.284 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test17AppleCalendar]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:50:11.582
+    t =     0.04s Set Up
+    t =     0.06s Open io.github.brandoz17440.vigilia
+    t =     0.06s     Launch io.github.brandoz17440.vigilia
+    t =     0.07s         Terminate io.github.brandoz17440.vigilia:14045
+2027-01-02 02:50:12.666 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:50:12.667 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.57s         Setting up automation session
+    t =     3.41s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     5.10s Waiting 40.0s for Button (First Match) to exist
+    t =     6.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.17s         Checking existence of `Button (First Match)`
+    t =     7.46s Waiting 12.0s for "Setup" Link to exist
+    t =     8.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =     8.47s         Checking existence of `"Setup" Link`
+    t =     8.68s Tap "Setup" Link
+    t =     8.68s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     8.69s     Find the "Setup" Link
+    t =     8.85s     Check for interrupting elements affecting "Setup" Link
+    t =     8.96s     Synthesize event
+    t =     9.30s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.32s Waiting 12.0s for Link (First Match) to exist
+    t =    11.34s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    11.34s         Checking existence of `Link (First Match)`
+    t =    11.43s         Capturing element debug description
+    t =    12.36s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    12.36s         Checking existence of `Link (First Match)`
+    t =    12.44s         Capturing element debug description
+    t =    13.38s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    13.38s         Checking existence of `Link (First Match)`
+    t =    13.54s         Capturing element debug description
+    t =    14.38s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    14.38s         Checking existence of `Link (First Match)`
+    t =    14.47s         Capturing element debug description
+    t =    15.41s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    15.41s         Checking existence of `Link (First Match)`
+    t =    15.53s         Capturing element debug description
+    t =    16.34s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    16.34s         Checking existence of `Link (First Match)`
+    t =    16.50s         Capturing element debug description
+    t =    17.33s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    17.33s         Checking existence of `Link (First Match)`
+    t =    17.43s         Capturing element debug description
+    t =    18.36s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    18.36s         Checking existence of `Link (First Match)`
+    t =    18.53s         Capturing element debug description
+    t =    19.39s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    19.39s         Checking existence of `Link (First Match)`
+    t =    19.46s         Capturing element debug description
+    t =    20.38s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    20.38s         Checking existence of `Link (First Match)`
+    t =    20.49s         Capturing element debug description
+    t =    21.32s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    21.32s         Checking existence of `Link (First Match)`
+    t =    21.45s         Capturing element debug description
+    t =    22.33s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    22.33s         Checking existence of `Link (First Match)`
+    t =    22.45s         Capturing element debug description
+    t =    22.45s     Checking existence of `Link (First Match)`
+    t =    22.54s Collecting debug information to assist test failure triage
+    t =    22.54s     Requesting snapshot of accessibility hierarchy for app with pid 14339
+/Users/runner/work/vigilia/vigilia/ios/UITests/VigiliaUITests.swift:202: error: -[VigiliaUITests.VigiliaUITests test17AppleCalendar] : XCTAssertTrue failed - no “Apple Calendar” in Setup
+    t =    22.96s Tear Down
+    t =    23.31s     Requesting snapshot of accessibility hierarchy for app with pid 14339
+    t =    24.40s     Requesting snapshot of accessibility hierarchy for app with pid 14339
+Test Case '-[VigiliaUITests.VigiliaUITests test17AppleCalendar]' failed (24.969 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test17AppleCalendar]' started (Iteration 2 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:50:36.551
+    t =     0.05s Set Up
+    t =     0.07s Open io.github.brandoz17440.vigilia
+    t =     0.08s     Launch io.github.brandoz17440.vigilia
+    t =     0.08s         Terminate io.github.brandoz17440.vigilia:14339
+2027-01-02 02:50:38.665 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:50:38.665 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.58s         Setting up automation session
+    t =     5.05s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     6.60s Waiting 40.0s for Button (First Match) to exist
+    t =     7.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.68s         Checking existence of `Button (First Match)`
+    t =     9.07s Waiting 12.0s for "Setup" Link to exist
+    t =    10.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    10.12s         Checking existence of `"Setup" Link`
+    t =    10.35s Tap "Setup" Link
+    t =    10.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.35s     Find the "Setup" Link
+    t =    10.55s     Check for interrupting elements affecting "Setup" Link
+    t =    10.70s     Synthesize event
+    t =    11.02s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.29s Waiting 12.0s for Link (First Match) to exist
+    t =    13.34s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    13.34s         Checking existence of `Link (First Match)`
+    t =    13.47s Tap Link (First Match)
+    t =    13.47s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.48s     Find the Link (First Match)
+    t =    13.63s     Check for interrupting elements affecting "Apple Calendar Off" Link
+    t =    13.72s     Synthesize event
+    t =    14.03s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.06s Waiting 10.0s for Switch (First Match) to exist
+    t =    16.09s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    16.09s         Checking existence of `Switch (First Match)`
+    t =    16.23s Tap Switch (First Match)
+    t =    16.23s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.25s     Find the Switch (First Match)
+    t =    16.44s     Check for interrupting elements affecting "Keep Apple Calendar up to date Puts your shifts in a calendar called Vigilia, and changes them when your roster changes." Switch
+    t =    16.56s     Synthesize event
+    t =    16.89s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.00s Waiting 6.0s for Button (First Match) to exist
+    t =    18.08s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.08s         Checking existence of `Button (First Match)`
+    t =    18.55s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.56s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.59s         Capturing element debug description
+    t =    19.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    19.01s         Checking existence of `Button (First Match)`
+    t =    19.11s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    19.11s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    19.12s         Capturing element debug description
+    t =    20.08s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    20.08s         Checking existence of `Button (First Match)`
+    t =    20.22s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    20.22s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    20.23s         Capturing element debug description
+    t =    21.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.07s         Checking existence of `Button (First Match)`
+    t =    21.14s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    21.15s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    21.15s         Capturing element debug description
+    t =    22.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.06s         Checking existence of `Button (First Match)`
+    t =    22.16s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    22.17s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    22.17s         Capturing element debug description
+    t =    23.00s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    23.00s         Checking existence of `Button (First Match)`
+    t =    23.12s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    23.13s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    23.13s         Capturing element debug description
+    t =    23.13s     Checking existence of `Button (First Match)`
+    t =    23.25s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    23.25s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    23.26s Collecting debug information to assist test failure triage
+    t =    23.26s     Requesting snapshot of accessibility hierarchy for app with pid 3196
+    t =    23.52s Waiting 15.0s for Any (First Match) to exist
+    t =    24.60s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    24.60s         Checking existence of `Any (First Match)`
+    t =    29.81s Open com.apple.mobilecal
+    t =    29.81s     Launch com.apple.mobilecal
+    t =    29.81s         Terminate com.apple.mobilecal:15617
+    t =    31.46s         Setting up automation session
+    t =    32.48s         Wait for com.apple.mobilecal to idle
+    t =    38.60s Checking existence of `"Continue" Button`
+    t =    38.75s Checking existence of `"Allow While Using App" Button`
+    t =    38.84s Checking existence of `"Not Now" Button`
+    t =    41.21s Open io.github.brandoz17440.vigilia
+    t =    41.21s     Activate io.github.brandoz17440.vigilia
+    t =    41.42s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    43.72s Tap "Keep Apple Calendar up to date Puts your shifts in a calendar called Vigilia, and changes them when your roster changes." Switch
+    t =    43.72s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    43.72s     Find the "Keep Apple Calendar up to date Puts your shifts in a calendar called Vigilia, and changes them when your roster changes." Switch
+    t =    43.80s     Check for interrupting elements affecting "Keep Apple Calendar up to date Puts your shifts in a calendar called Vigilia, and changes them when your roster changes." Switch
+    t =    43.83s         Wait for com.apple.springboard to idle
+    t =    43.93s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    43.93s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    43.98s     Found 1 interrupting element:
+    t =    43.98s         Find the "Allow “Calendar” to use your location?" Alert
+    t =    44.05s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.06s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.07s "Allow “Calendar” to use your location?" Alert from Application 'com.apple.springboard'
+    t =    44.07s     Invoking UI interruption monitors for "Allow “Calendar” to use your location?" Alert from Application 'com.apple.springboard'
+    t =    44.08s         Find the "Allow “Calendar” to use your location?" Alert
+    t =    44.13s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.14s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.14s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =    44.21s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.22s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.22s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =    44.29s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.30s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.32s         Checking existence of `"Don’t Allow" Button`
+    t =    44.38s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.38s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.38s Default interruption handler attempting to dismiss alert by tapping "Don’t Allow" Button.
+    t =    44.38s         Tap "Don’t Allow" Button
+    t =    44.38s             Wait for com.apple.springboard to idle
+    t =    44.39s             Find the "Don’t Allow" Button
+    t =    44.46s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.46s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.47s             Check for interrupting elements affecting "Don’t Allow" Button
+    t =    44.53s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.53s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    44.54s             Synthesize event
+    t =    44.85s             Wait for com.apple.springboard to idle
+    t =    45.13s         Waiting 1.0s for Alert to not exist
+    t =    46.14s             Checking `Expect predicate `existsNoRetry == 0` for object Alert`
+    t =    46.14s                 Checking existence of `Alert`
+    t =    46.22s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.23s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.23s             Checking existence of `Alert`
+    t =    46.27s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.27s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.28s         Verifying handling...
+    t =    46.28s             Wait for com.apple.springboard to idle
+    t =    46.33s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.33s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.35s Confirmed successful handling of interrupting element
+    t =    46.35s     Find the "“Calendar” Would Like to Send You Notifications" Alert
+    t =    46.41s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.42s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.42s     Invoking UI interruption monitors for "“Calendar” Would Like to Send You Notifications" Alert from Application 'com.apple.springboard'
+    t =    46.42s         Find the "“Calendar” Would Like to Send You Notifications" Alert
+    t =    46.48s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.48s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.49s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =    46.55s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.55s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.56s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =    46.63s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.63s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.66s         Checking existence of `"Allow" Button`
+    t =    46.75s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.76s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.76s Default interruption handler attempting to dismiss alert by tapping "Allow" Button.
+    t =    46.76s         Tap "Allow" Button
+    t =    46.76s             Wait for com.apple.springboard to idle
+    t =    46.77s             Find the "Allow" Button
+    t =    46.85s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.85s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.87s             Check for interrupting elements affecting "Allow" Button
+    t =    46.94s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.95s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    46.98s             Synthesize event
+    t =    47.38s             Wait for com.apple.springboard to idle
+    t =    47.61s         Waiting 1.0s for Alert to not exist
+    t =    48.61s             Checking `Expect predicate `existsNoRetry == 0` for object Alert`
+    t =    48.61s                 Checking existence of `Alert`
+    t =    48.67s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    48.67s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    48.67s             Checking existence of `Alert`
+    t =    48.74s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    48.74s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    48.75s         Verifying handling...
+    t =    48.79s Confirmed successful handling of interrupting element
+    t =    48.79s     Synthesize event
+    t =    49.09s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    49.10s Waiting 12.0s for Button (First Match) to exist
+    t =    50.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    50.15s         Checking existence of `Button (First Match)`
+    t =    50.24s Tap Button (First Match)
+    t =    50.24s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    50.25s     Find the Button (First Match)
+    t =    50.29s     Check for interrupting elements affecting "Turn off and remove" Button
+    t =    50.35s     Synthesize event
+    t =    50.66s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    51.70s Waiting 2.0s for Any (First Match) to exist
+    t =    52.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    52.74s         Checking existence of `Any (First Match)`
+    t =    52.84s         Capturing element debug description
+    t =    53.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.70s         Checking existence of `Any (First Match)`
+    t =    53.76s         Capturing element debug description
+    t =    53.76s     Checking existence of `Any (First Match)`
+    t =    53.84s Collecting debug information to assist test failure triage
+    t =    53.84s     Requesting snapshot of accessibility hierarchy for app with pid 15299
+    t =    53.91s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test17AppleCalendar]' passed (54.391 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test18HoursWorked]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:51:30.943
+    t =     0.03s Set Up
+    t =     0.05s Open io.github.brandoz17440.vigilia
+    t =     0.05s     Launch io.github.brandoz17440.vigilia
+    t =     0.05s         Terminate io.github.brandoz17440.vigilia:15299
+2027-01-02 02:51:32.046 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:51:32.046 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.58s         Setting up automation session
+    t =     3.28s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     4.71s Waiting 40.0s for Button (First Match) to exist
+    t =     5.75s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.75s         Checking existence of `Button (First Match)`
+    t =     7.07s Waiting 2.0s for Any (First Match) to exist
+    t =     8.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.10s         Checking existence of `Any (First Match)`
+    t =     8.20s         Capturing element debug description
+    t =     9.08s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.08s         Checking existence of `Any (First Match)`
+    t =     9.22s         Capturing element debug description
+    t =     9.22s     Checking existence of `Any (First Match)`
+    t =     9.33s Collecting debug information to assist test failure triage
+    t =     9.33s     Requesting snapshot of accessibility hierarchy for app with pid 16895
+    t =     9.51s Waiting 12.0s for "Setup" Link to exist
+    t =    10.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    10.52s         Checking existence of `"Setup" Link`
+    t =    10.70s Tap "Setup" Link
+    t =    10.70s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.72s     Find the "Setup" Link
+    t =    10.86s     Check for interrupting elements affecting "Setup" Link
+    t =    10.96s     Synthesize event
+    t =    11.32s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.41s Waiting 12.0s for Link (First Match) to exist
+    t =    13.47s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    13.47s         Checking existence of `Link (First Match)`
+    t =    13.52s Tap Link (First Match)
+    t =    13.52s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.52s     Find the Link (First Match)
+    t =    13.57s     Check for interrupting elements affecting "Calendar and notes What shows under your calendar" Link
+    t =    13.61s     Synthesize event
+    t =    13.92s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.94s Waiting 10.0s for Switch (First Match) to exist
+    t =    16.02s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    16.02s         Checking existence of `Switch (First Match)`
+    t =    16.13s Tap Switch (First Match)
+    t =    16.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.13s     Find the Switch (First Match)
+    t =    16.22s     Check for interrupting elements affecting "Show hours on the calendar By week, month or pay period, under your leave." Switch
+    t =    16.27s     Synthesize event
+    t =    16.59s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.62s Waiting 12.0s for "Calendar" Link to exist
+    t =    18.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =    18.65s         Checking existence of `"Calendar" Link`
+    t =    18.74s Tap "Calendar" Link
+    t =    18.74s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.74s     Find the "Calendar" Link
+    t =    18.80s     Check for interrupting elements affecting "Calendar" Link
+    t =    18.86s     Synthesize event
+    t =    19.28s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    20.30s Waiting 10.0s for "Pay period" Switch to exist
+    t =    21.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Pay period" Switch`
+    t =    21.33s         Checking existence of `"Pay period" Switch`
+    t =    21.46s Find the "Pay period" Switch
+    t =    21.59s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    21.59s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.59s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    21.64s     Check for interrupting elements affecting "Vigilia" Application
+    t =    21.69s     Synthesize event
+    t =    22.19s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    24.14s Find the "Pay period" Switch
+    t =    24.33s Find the "Pay period" Switch
+    t =    24.46s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    24.50s Find the "Pay period" Switch
+    t =    24.65s Find the "Pay period" Switch
+    t =    24.79s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    24.83s Find the "Pay period" Switch
+    t =    24.95s Find the "Pay period" Switch
+    t =    25.12s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.16s Find the "Pay period" Switch
+    t =    25.28s Find the "Pay period" Switch
+    t =    25.42s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.47s Find the "Pay period" Switch
+    t =    25.60s Find the "Pay period" Switch
+    t =    25.75s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    25.80s Find the "Pay period" Switch
+    t =    25.95s Find the "Pay period" Switch
+    t =    26.11s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    26.17s Find the "Pay period" Switch
+    t =    26.39s Find the "Pay period" Switch
+    t =    26.53s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    26.57s Tap "Pay period" Switch
+    t =    26.57s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    26.57s     Find the "Pay period" Switch
+    t =    26.71s     Check for interrupting elements affecting "Pay period" Switch
+    t =    26.82s     Synthesize event
+    t =    27.15s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    28.16s Waiting 12.0s for Any (First Match) to exist
+    t =    29.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.21s         Checking existence of `Any (First Match)`
+    t =    29.51s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test18HoursWorked]' passed (29.875 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test19ShiftColours]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:52:00.818
+    t =     0.04s Set Up
+    t =    87.84s Open io.github.brandoz17440.vigilia
+    t =    87.85s     Launch io.github.brandoz17440.vigilia
+    t =    87.85s         Terminate io.github.brandoz17440.vigilia:16895
+2027-01-02 02:53:30.800 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:53:30.801 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    91.80s         Setting up automation session
+    t =    93.41s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    95.14s Waiting 40.0s for Button (First Match) to exist
+    t =    96.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    96.19s         Checking existence of `Button (First Match)`
+    t =   102.94s Waiting 12.0s for Switch (First Match) to exist
+    t =   104.01s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =   104.01s         Checking existence of `Switch (First Match)`
+    t =   105.21s Tap Switch (First Match)
+    t =   105.21s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   105.24s     Find the Switch (First Match)
+    t =   105.47s     Check for interrupting elements affecting "Night" Switch
+    t =   105.70s     Synthesize event
+    t =   106.10s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   107.63s Waiting 8.0s for "Pastel" Switch to exist
+    t =   108.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Pastel" Switch`
+    t =   108.72s         Checking existence of `"Pastel" Switch`
+    t =   109.47s Find the "Pastel" Switch
+    t =   109.68s Find the "Pastel" Switch
+    t =   109.88s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   109.95s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =   109.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   109.95s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   110.06s     Check for interrupting elements affecting "Vigilia" Application
+    t =   110.19s     Synthesize event
+    t =   110.73s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   112.66s Find the "Pastel" Switch
+    t =   112.96s Find the "Pastel" Switch
+    t =   113.12s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   113.19s Find the "Pastel" Switch
+    t =   113.34s Find the "Pastel" Switch
+    t =   113.49s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   113.55s Find the "Pastel" Switch
+    t =   113.71s Find the "Pastel" Switch
+    t =   113.90s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   113.95s Find the "Pastel" Switch
+    t =   114.09s Find the "Pastel" Switch
+    t =   114.24s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   114.29s Find the "Pastel" Switch
+    t =   114.44s Find the "Pastel" Switch
+    t =   114.65s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   114.74s Find the "Pastel" Switch
+    t =   115.03s Find the "Pastel" Switch
+    t =   115.23s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   115.28s Find the "Pastel" Switch
+    t =   115.50s Find the "Pastel" Switch
+    t =   115.80s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =   115.86s Tap "Pastel" Switch
+    t =   115.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   115.88s     Find the "Pastel" Switch
+    t =   116.01s     Check for interrupting elements affecting "Pastel" Switch
+    t =   116.10s     Synthesize event
+    t =   116.43s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   117.45s Waiting 8.0s for "Blush" Switch to exist
+    t =   118.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Blush" Switch`
+    t =   118.52s         Checking existence of `"Blush" Switch`
+    t =   118.66s Tap "Blush" Switch
+    t =   118.66s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   118.67s     Find the "Blush" Switch
+    t =   118.80s     Check for interrupting elements affecting "Blush" Switch
+    t =   118.90s     Synthesize event
+    t =   119.26s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   120.28s Find the "Blush" Switch
+    t =   120.67s Terminate io.github.brandoz17440.vigilia:22336
+    t =   121.69s Open io.github.brandoz17440.vigilia
+    t =   121.69s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:54:02.528 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:54:02.528 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   122.47s         Setting up automation session
+    t =   124.00s         Wait for io.github.brandoz17440.vigilia to idle
+    t =   125.44s Waiting 40.0s for "Night" Switch to exist
+    t =   126.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Night" Switch`
+    t =   126.50s         Checking existence of `"Night" Switch`
+    t =   126.86s Tap "Night" Switch
+    t =   126.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   126.87s     Find the "Night" Switch
+    t =   127.04s     Check for interrupting elements affecting "Night" Switch
+    t =   127.33s     Synthesize event
+    t =   127.76s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   128.87s Waiting 8.0s for "Blush" Switch to exist
+    t =   129.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Blush" Switch`
+    t =   129.93s         Checking existence of `"Blush" Switch`
+    t =   130.10s Find the "Blush" Switch
+    t =   130.24s Waiting 12.0s for "Calendar" Link to exist
+    t =   131.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =   131.28s         Checking existence of `"Calendar" Link`
+    t =   131.39s Tap "Calendar" Link
+    t =   131.39s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   131.40s     Find the "Calendar" Link
+    t =   131.49s     Check for interrupting elements affecting "Calendar" Link
+    t =   131.58s     Synthesize event
+    t =   132.05s     Wait for io.github.brandoz17440.vigilia to idle
+    t =   133.31s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test19ShiftColours]' passed (134.030 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test1SettingUpFromNothing]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:54:14.852
+    t =     0.09s Set Up
+    t =     0.12s Open io.github.brandoz17440.vigilia
+    t =     0.12s     Launch io.github.brandoz17440.vigilia
+    t =     0.12s         Terminate io.github.brandoz17440.vigilia:23480
+2027-01-02 02:54:15.981 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:54:15.982 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.56s         Setting up automation session
+    t =     3.37s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     4.73s Waiting 40.0s for Button (First Match) to exist
+    t =     5.78s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.78s         Checking existence of `Button (First Match)`
+    t =     7.69s Waiting 12.0s for Button (First Match) to exist
+    t =     8.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.72s         Checking existence of `Button (First Match)`
+    t =     8.97s Tap Button (First Match)
+    t =     8.97s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     8.98s     Find the Button (First Match)
+    t =     9.07s     Check for interrupting elements affecting "See how it works" Button
+    t =     9.18s     Synthesize event
+    t =     9.52s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     9.65s Waiting 12.0s for Any (First Match) to exist
+    t =    10.66s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.66s         Checking existence of `Any (First Match)`
+    t =    11.99s Waiting 12.0s for Button (First Match) to exist
+    t =    13.04s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    13.04s         Checking existence of `Button (First Match)`
+    t =    13.10s Tap Button (First Match)
+    t =    13.10s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.10s     Find the Button (First Match)
+    t =    13.18s     Check for interrupting elements affecting "Next" Button
+    t =    13.23s     Synthesize event
+    t =    13.55s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.56s Waiting 12.0s for Any (First Match) to exist
+    t =    14.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.61s         Checking existence of `Any (First Match)`
+    t =    14.70s Tap "Day" Button
+    t =    14.70s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.71s     Find the "Day" Button
+    t =    14.80s     Check for interrupting elements affecting "Day" Button
+    t =    14.85s     Synthesize event
+    t =    15.17s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.18s Tap "Day" Button
+    t =    15.18s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.23s     Find the "Day" Button
+    t =    15.46s     Check for interrupting elements affecting "Day" Button
+    t =    15.66s     Synthesize event
+    t =    16.03s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.06s Tap "Night" Button
+    t =    16.06s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.08s     Find the "Night" Button
+    t =    16.27s     Check for interrupting elements affecting "Night" Button
+    t =    16.37s     Synthesize event
+    t =    16.83s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.84s Tap "Off" Button
+    t =    16.84s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.84s     Find the "Off" Button
+    t =    16.92s     Check for interrupting elements affecting "Off" Button
+    t =    17.09s     Synthesize event
+    t =    17.43s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.45s Tap "Off" Button
+    t =    17.45s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.50s     Find the "Off" Button
+    t =    17.74s     Check for interrupting elements affecting "Off" Button
+    t =    17.87s     Synthesize event
+    t =    18.18s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.23s Waiting 12.0s for Any (First Match) to exist
+    t =    19.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.29s         Checking existence of `Any (First Match)`
+    t =    20.61s Waiting 12.0s for Button (First Match) to exist
+    t =    21.65s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.65s         Checking existence of `Button (First Match)`
+    t =    21.73s Tap Button (First Match)
+    t =    21.73s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.73s     Find the Button (First Match)
+    t =    21.79s     Check for interrupting elements affecting "Next" Button
+    t =    21.84s     Synthesize event
+    t =    22.15s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    22.16s Waiting 12.0s for Any (First Match) to exist
+    t =    23.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.20s         Checking existence of `Any (First Match)`
+    t =    23.33s Tap Button (First Match)
+    t =    23.33s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.34s     Find the Button (First Match)
+    t =    23.44s     Check for interrupting elements affecting "Wed 30 Dec 2026: Night" Button
+    t =    23.51s     Synthesize event
+    t =    23.83s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.84s Waiting 12.0s for Any (First Match) to exist
+    t =    24.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    24.89s         Checking existence of `Any (First Match)`
+    t =    26.22s Waiting 12.0s for Button (First Match) to exist
+    t =    27.26s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    27.26s         Checking existence of `Button (First Match)`
+    t =    27.34s Tap Button (First Match)
+    t =    27.34s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.35s     Find the Button (First Match)
+    t =    27.44s     Check for interrupting elements affecting "Next" Button
+    t =    27.50s     Synthesize event
+    t =    27.82s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.83s Waiting 12.0s for Any (First Match) to exist
+    t =    28.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.87s         Checking existence of `Any (First Match)`
+    t =    30.24s Waiting 12.0s for Button (First Match) to exist
+    t =    31.26s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.26s         Checking existence of `Button (First Match)`
+    t =    31.35s Tap Button (First Match)
+    t =    31.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.35s     Find the Button (First Match)
+    t =    31.47s     Check for interrupting elements affecting "Next" Button
+    t =    31.55s     Synthesize event
+    t =    31.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.88s Waiting 12.0s for Any (First Match) to exist
+    t =    32.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    32.93s         Checking existence of `Any (First Match)`
+    t =    34.27s Waiting 12.0s for Button (First Match) to exist
+    t =    35.32s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    35.32s         Checking existence of `Button (First Match)`
+    t =    35.37s Tap Button (First Match)
+    t =    35.37s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.37s     Find the Button (First Match)
+    t =    35.42s     Check for interrupting elements affecting "Set up my roster" Button
+    t =    35.49s     Synthesize event
+    t =    35.80s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.81s Waiting 12.0s for "Name" TextField to exist
+    t =    36.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    36.85s         Checking existence of `"Name" TextField`
+    t =    36.93s Waiting 12.0s for Button (First Match) to exist
+    t =    37.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.99s         Checking existence of `Button (First Match)`
+    t =    38.04s Tap Button (First Match)
+    t =    38.04s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    38.05s     Find the Button (First Match)
+    t =    38.09s     Check for interrupting elements affecting "Cancel" Button
+    t =    38.13s     Synthesize event
+    t =    38.43s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    39.44s Waiting 12.0s for Button (First Match) to exist
+    t =    40.48s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    40.48s         Checking existence of `Button (First Match)`
+    t =    40.81s Tap Button (First Match)
+    t =    40.81s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.81s     Find the Button (First Match)
+    t =    40.93s     Check for interrupting elements affecting "Add name" Button
+    t =    41.02s     Synthesize event
+    t =    41.33s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    41.34s Waiting 12.0s for "Name" TextField to exist
+    t =    42.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    42.38s         Checking existence of `"Name" TextField`
+    t =    43.43s Tap "Name" TextField
+    t =    43.43s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    43.44s     Find the "Name" TextField
+    t =    43.48s     Check for interrupting elements affecting "Name" TextField
+    t =    43.53s     Synthesize event
+    t =    43.83s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    44.80s Waiting 6.0s for Keyboard (First Match) to exist
+    t =    45.81s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    45.81s         Checking existence of `Keyboard (First Match)`
+    t =    46.06s Checking existence of `Keyboard (First Match)`
+    t =    47.23s Type 'Sam' into "Name" TextField
+    t =    47.23s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    47.24s     Find the "Name" TextField
+    t =    47.76s     Check for interrupting elements affecting "Name" TextField
+    t =    47.89s     Synthesize event
+    t =    48.18s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    48.96s Find the "Name" TextField
+    t =    50.22s Checking existence of `"Done" Button`
+    t =    50.44s Tap "Done" Button
+    t =    50.44s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    50.45s     Find the "Done" Button
+    t =    50.65s     Check for interrupting elements affecting "Done" Button
+    t =    50.76s     Synthesize event
+    t =    51.24s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    51.99s Waiting 12.0s for Button (First Match) to exist
+    t =    53.05s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    53.06s         Checking existence of `Button (First Match)`
+    t =    54.04s Tap Button (First Match)
+    t =    54.04s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    54.06s     Find the Button (First Match)
+    t =    54.31s     Check for interrupting elements affecting "Save" Button
+    t =    54.58s     Synthesize event
+    t =    54.96s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    56.07s Waiting 12.0s for Button (First Match) to exist
+    t =    57.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    57.09s         Checking existence of `Button (First Match)`
+    t =    57.21s Tap Button (First Match)
+    t =    57.21s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    57.21s     Find the Button (First Match)
+    t =    57.35s     Check for interrupting elements affecting "Add type" Button
+    t =    57.41s     Synthesize event
+    t =    57.72s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    57.73s Waiting 8.0s for "Name" TextField to exist
+    t =    58.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    58.76s         Checking existence of `"Name" TextField`
+    t =    59.92s Tap "Name" TextField
+    t =    59.92s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    59.93s     Find the "Name" TextField
+    t =    60.17s     Check for interrupting elements affecting "e.g. Court" TextField
+    t =    60.29s     Synthesize event
+    t =    60.64s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    61.03s Waiting 6.0s for Keyboard (First Match) to exist
+    t =    62.05s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    62.05s         Checking existence of `Keyboard (First Match)`
+    t =    62.21s Checking existence of `Keyboard (First Match)`
+    t =    63.41s Type 'Night' into "e.g. Court" TextField
+    t =    63.41s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    63.41s     Find the "e.g. Court" TextField
+    t =    64.13s     Check for interrupting elements affecting "e.g. Court" TextField
+    t =    64.29s     Synthesize event
+    t =    64.64s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    65.07s Checking existence of `"Done" Button`
+    t =    65.35s Tap "Done" Button
+    t =    65.36s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    65.37s     Find the "Done" Button
+    t =    65.79s     Check for interrupting elements affecting "Done" Button
+    t =    65.97s     Synthesize event
+    t =    66.34s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    66.68s Waiting 12.0s for Button (First Match) to exist
+    t =    67.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    67.73s         Checking existence of `Button (First Match)`
+    t =    67.98s Tap Button (First Match)
+    t =    67.98s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    67.99s     Find the Button (First Match)
+    t =    68.19s     Check for interrupting elements affecting "Save" Button
+    t =    68.35s     Synthesize event
+    t =    68.67s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    69.87s Terminate io.github.brandoz17440.vigilia:23730
+    t =    70.92s Open io.github.brandoz17440.vigilia
+    t =    70.93s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:55:25.780 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:55:25.780 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    71.72s         Setting up automation session
+    t =    73.44s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    77.87s Waiting 12.0s for "Setup" Link to exist
+    t =    78.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    78.91s         Checking existence of `"Setup" Link`
+    t =    79.05s Tap "Setup" Link
+    t =    79.05s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    79.06s     Find the "Setup" Link
+    t =    79.16s     Check for interrupting elements affecting "Setup" Link
+    t =    79.22s     Synthesize event
+    t =    79.53s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    80.58s Waiting 12.0s for Link (First Match) to exist
+    t =    81.60s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    81.60s         Checking existence of `Link (First Match)`
+    t =    81.67s Tap Link (First Match)
+    t =    81.67s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    81.68s     Find the Link (First Match)
+    t =    81.76s     Check for interrupting elements affecting "Rosters and shifts Sam, 1 shift type" Link
+    t =    81.83s     Synthesize event
+    t =    82.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    83.14s Waiting 12.0s for Any (First Match) to exist
+    t =    84.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    84.18s         Checking existence of `Any (First Match)`
+    t =    84.24s Waiting 12.0s for Any (First Match) to exist
+    t =    85.26s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    85.26s         Checking existence of `Any (First Match)`
+    t =    85.51s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test1SettingUpFromNothing]' passed (85.989 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test2BuyingPlus]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:55:40.840
+    t =     0.04s Set Up
+    t =     0.08s Open io.github.brandoz17440.vigilia
+    t =     0.08s     Launch io.github.brandoz17440.vigilia
+    t =     0.08s         Terminate io.github.brandoz17440.vigilia:26317
+2027-01-02 02:55:41.978 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:55:41.978 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.38s         Setting up automation session
+    t =     3.25s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     4.58s Waiting 40.0s for Button (First Match) to exist
+    t =     5.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.66s         Checking existence of `Button (First Match)`
+    t =     7.30s Waiting 12.0s for "Compare" Link to exist
+    t =     8.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Compare" Link`
+    t =     8.37s         Checking existence of `"Compare" Link`
+    t =     8.56s Tap "Compare" Link
+    t =     8.56s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     8.57s     Find the "Compare" Link
+    t =     8.78s     Check for interrupting elements affecting "Compare" Link
+    t =     8.89s     Synthesize event
+    t =     9.22s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.65s Waiting 12.0s for Button (First Match) to exist
+    t =    11.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.70s         Checking existence of `Button (First Match)`
+    t =    11.82s Tap Button (First Match)
+    t =    11.82s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    11.82s     Find the Button (First Match)
+    t =    11.90s     Check for interrupting elements affecting "Vigilia Plus Unlock with Vigilia Plus" Button
+    t =    11.98s     Synthesize event
+    t =    12.30s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.39s Waiting 25.0s for Button (First Match) to exist
+    t =    13.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    13.46s         Checking existence of `Button (First Match)`
+    t =    14.95s Find the Button (First Match)
+    t =    15.13s Tap Button (First Match)
+    t =    15.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.14s     Find the Button (First Match)
+    t =    15.34s     Check for interrupting elements affecting "Unlock for $0.99" Button
+    t =    15.51s     Synthesize event
+    t =    15.84s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.85s Waiting 25.0s for Button (First Match) to exist
+    t =    16.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    16.87s         Checking existence of `Button (First Match)`
+    t =    17.18s         Capturing element debug description
+    t =    17.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    17.91s         Checking existence of `Button (First Match)`
+    t =    18.13s         Capturing element debug description
+    t =    18.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.85s         Checking existence of `Button (First Match)`
+    t =    19.02s         Capturing element debug description
+    t =    19.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    19.90s         Checking existence of `Button (First Match)`
+    t =    20.41s         Capturing element debug description
+    t =    20.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    20.90s         Checking existence of `Button (First Match)`
+    t =    21.08s         Capturing element debug description
+    t =    21.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.88s         Checking existence of `Button (First Match)`
+    t =    22.05s         Capturing element debug description
+    t =    22.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.88s         Checking existence of `Button (First Match)`
+    t =    25.32s Checking existence of `Button (First Match)`
+    t =    25.42s Checking existence of `Button (First Match)`
+    t =    25.50s Terminate io.github.brandoz17440.vigilia:27136
+    t =    26.52s Open io.github.brandoz17440.vigilia
+    t =    26.52s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:56:07.392 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:56:07.392 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.03s         Setting up automation session
+    t =    29.88s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    34.43s Waiting 12.0s for "Setup" Link to exist
+    t =    35.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    35.52s         Checking existence of `"Setup" Link`
+    t =    35.86s Tap "Setup" Link
+    t =    35.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.86s     Find the "Setup" Link
+    t =    36.11s     Check for interrupting elements affecting "Setup" Link
+    t =    36.30s     Synthesize event
+    t =    36.64s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    37.99s Waiting 12.0s for Link (First Match) to exist
+    t =    39.04s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    39.04s         Checking existence of `Link (First Match)`
+    t =    39.20s Tap Link (First Match)
+    t =    39.20s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    39.20s     Find the Link (First Match)
+    t =    39.35s     Check for interrupting elements affecting "Rosters and shifts Alex, 5 shift types" Link
+    t =    39.51s     Synthesize event
+    t =    39.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.87s Waiting 10.0s for Button (First Match) to exist
+    t =    41.94s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    41.94s         Checking existence of `Button (First Match)`
+    t =    42.27s Terminate io.github.brandoz17440.vigilia:27956
+    t =    43.33s Open io.github.brandoz17440.vigilia
+    t =    43.33s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:56:24.181 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:56:24.181 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    44.36s         Setting up automation session
+    t =    46.44s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    52.13s Waiting 12.0s for "Setup" Link to exist
+    t =    53.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    53.22s         Checking existence of `"Setup" Link`
+    t =    54.36s Tap "Setup" Link
+    t =    54.36s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    54.43s     Find the "Setup" Link
+    t =    55.59s     Check for interrupting elements affecting "Setup" Link
+    t =    55.99s     Synthesize event
+    t =    56.36s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    57.61s Waiting 12.0s for Link (First Match) to exist
+    t =    58.65s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    58.65s         Checking existence of `Link (First Match)`
+    t =    58.80s Tap Link (First Match)
+    t =    58.80s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    58.81s     Find the Link (First Match)
+    t =    59.04s     Check for interrupting elements affecting "Rosters and shifts Alex, 5 shift types" Link
+    t =    59.17s     Synthesize event
+    t =    59.80s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    60.82s Waiting 15.0s for Button (First Match) to exist
+    t =    61.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    61.85s         Checking existence of `Button (First Match)`
+    t =    62.00s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test2BuyingPlus]' passed (62.543 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test3SharingAPicture]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:56:43.384
+    t =     0.05s Set Up
+    t =     0.07s Open io.github.brandoz17440.vigilia
+    t =     0.07s     Launch io.github.brandoz17440.vigilia
+    t =     0.07s         Terminate io.github.brandoz17440.vigilia:28188
+2027-01-02 02:56:44.543 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:56:44.543 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.18s         Setting up automation session
+    t =     3.54s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     4.98s Waiting 40.0s for Button (First Match) to exist
+    t =     6.08s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.08s         Checking existence of `Button (First Match)`
+    t =     9.36s Waiting 12.0s for Button (First Match) to exist
+    t =    10.38s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    10.38s         Checking existence of `Button (First Match)`
+    t =    10.91s Tap Button (First Match)
+    t =    10.91s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.92s     Find the Button (First Match)
+    t =    11.19s     Check for interrupting elements affecting "Picture" Button
+    t =    11.38s     Synthesize event
+    t =    11.72s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.46s Waiting 12.0s for Button (First Match) to exist
+    t =    15.50s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    15.50s         Checking existence of `Button (First Match)`
+    t =    16.23s Tap Button (First Match)
+    t =    16.23s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.24s     Find the Button (First Match)
+    t =    16.47s     Check for interrupting elements affecting "Share picture" Button
+    t =    17.02s     Synthesize event
+    t =    17.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.39s Waiting 20.0s for "ActivityListView" Other to exist
+    t =    19.47s     Checking `Expect predicate `existsNoRetry == 1` for object "ActivityListView" Other`
+    t =    19.47s         Checking existence of `"ActivityListView" Other`
+    t =    21.42s         Capturing element debug description
+    t =    22.47s     Checking `Expect predicate `existsNoRetry == 1` for object "ActivityListView" Other`
+    t =    22.47s         Checking existence of `"ActivityListView" Other`
+    t =    26.10s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test3SharingAPicture]' passed (30.233 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test4EditingANoteWithTheKeyboard]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:57:13.618
+    t =     0.06s Set Up
+    t =     0.09s Open io.github.brandoz17440.vigilia
+    t =     0.09s     Launch io.github.brandoz17440.vigilia
+    t =     0.09s         Terminate io.github.brandoz17440.vigilia:28635
+2027-01-02 02:57:15.733 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:57:15.734 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.53s         Setting up automation session
+    t =     4.86s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     6.43s Waiting 40.0s for Button (First Match) to exist
+    t =     7.45s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.45s         Checking existence of `Button (First Match)`
+    t =     8.77s Waiting 10.0s for Button (First Match) to exist
+    t =     9.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.81s         Checking existence of `Button (First Match)`
+    t =     9.91s Tap Button (First Match)
+    t =     9.91s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     9.92s     Find the Button (First Match)
+    t =    10.03s     Check for interrupting elements affecting "Tue 5 Jan 2027: Swap with Sam, start 0800. Edit note" Button
+    t =    10.12s     Synthesize event
+    t =    10.45s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.96s Checking existence of `"Note" TextView`
+    t =    14.49s Find the "Note" TextView
+    t =    15.03s Find the Button (First Match)
+    t =    15.41s Type ' ok' into "e.g. Swap with Sam, start 0800" TextView
+    t =    15.42s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.43s     Find the "e.g. Swap with Sam, start 0800" TextView
+    t =    15.85s     Check for interrupting elements affecting "e.g. Swap with Sam, start 0800" TextView
+    t =    15.97s     Synthesize event
+    t =    16.25s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.36s Tap Button (First Match)
+    t =    16.36s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.38s     Find the Button (First Match)
+    t =    17.03s     Check for interrupting elements affecting "Save" Button
+    t =    17.18s     Synthesize event
+    t =    17.48s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    17.83s Waiting 12.0s for Any (First Match) to exist
+    t =    18.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    18.96s         Checking existence of `Any (First Match)`
+    t =    19.80s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test4EditingANoteWithTheKeyboard]' passed (20.683 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test5Reminders]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:57:34.305
+    t =     0.07s Set Up
+    t =     0.12s Open io.github.brandoz17440.vigilia
+    t =     0.12s     Launch io.github.brandoz17440.vigilia
+    t =     0.12s         Terminate io.github.brandoz17440.vigilia:29227
+2027-01-02 02:57:35.571 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:57:35.572 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.02s         Setting up automation session
+    t =     4.92s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     6.43s Waiting 40.0s for Button (First Match) to exist
+    t =     7.48s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.48s         Checking existence of `Button (First Match)`
+    t =     8.73s Waiting 12.0s for "Setup" Link to exist
+    t =     9.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =     9.79s         Checking existence of `"Setup" Link`
+    t =     9.95s Tap "Setup" Link
+    t =     9.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     9.96s     Find the "Setup" Link
+    t =    10.10s     Check for interrupting elements affecting "Setup" Link
+    t =    10.18s     Synthesize event
+    t =    10.51s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    11.68s Waiting 12.0s for Link (First Match) to exist
+    t =    12.72s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    12.72s         Checking existence of `Link (First Match)`
+    t =    12.81s Tap Link (First Match)
+    t =    12.81s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.82s     Find the Link (First Match)
+    t =    12.94s     Check for interrupting elements affecting "Reminders Off" Link
+    t =    13.02s     Synthesize event
+    t =    13.36s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.38s Waiting 10.0s for "Shift reminders" Switch to exist
+    t =    15.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Shift reminders" Switch`
+    t =    15.44s         Checking existence of `"Shift reminders" Switch`
+    t =    15.53s Find the "Shift reminders" Switch
+    t =    15.62s Find the "Shift reminders" Switch
+    t =    15.74s Find the "Shift reminders" Switch
+    t =    15.87s Find the "Shift reminders" Switch
+    t =    15.94s Find the "Shift reminders" Switch
+    t =    16.03s Find the "Shift reminders" Switch
+    t =    16.13s Tap "Shift reminders" Switch
+    t =    16.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.14s     Find the "Shift reminders" Switch
+    t =    16.26s     Check for interrupting elements affecting "Shift reminders" Switch
+    t =    16.35s     Synthesize event
+    t =    16.69s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.69s Waiting 10.0s for "Allow" Button to exist
+    t =    17.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    17.77s         Checking existence of `"Allow" Button`
+    t =    18.14s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.16s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.19s Tap "Allow" Button
+    t =    18.19s     Wait for com.apple.springboard to idle
+    t =    18.21s     Find the "Allow" Button
+    t =    18.42s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.44s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.45s     Check for interrupting elements affecting "Allow" Button
+    t =    18.68s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.68s Ignoring failure to get hierarchy for remote element in process 6211 (Error getting main window kAXErrorServerNotFound)
+    t =    18.72s     Synthesize event
+    t =    19.41s     Wait for com.apple.springboard to idle
+    t =    19.66s Waiting 12.0s for Any (First Match) to exist
+    t =    20.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    20.77s         Checking existence of `Any (First Match)`
+    t =    23.17s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test5Reminders]' passed (24.117 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test6ImportingFromTheWebVersion]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:57:58.422
+    t =     0.06s Set Up
+    t =     0.12s Open io.github.brandoz17440.vigilia
+    t =     0.12s     Launch io.github.brandoz17440.vigilia
+    t =     0.13s         Terminate io.github.brandoz17440.vigilia:29657
+2027-01-02 02:58:00.650 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:58:00.650 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.66s         Setting up automation session
+    t =     5.15s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     7.18s Waiting 60.0s for Any (First Match) to exist
+    t =     8.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.24s         Checking existence of `Any (First Match)`
+    t =     9.93s         Capturing element debug description
+    t =    10.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.22s         Checking existence of `Any (First Match)`
+    t =    10.83s Checking existence of `Button (First Match)`
+    t =    12.33s Tap "Alex" Switch
+    t =    12.33s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.34s     Find the "Alex" Switch
+    t =    12.44s     Check for interrupting elements affecting "Alex" Switch
+    t =    12.50s     Synthesize event
+    t =    12.83s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.16s Tap "Import" Button
+    t =    14.16s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.17s     Find the "Import" Button
+    t =    14.28s     Check for interrupting elements affecting "Import" Button
+    t =    14.34s     Synthesize event
+    t =    14.66s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    14.67s Waiting 12.0s for Any (First Match) to exist
+    t =    15.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.67s         Checking existence of `Any (First Match)`
+    t =    15.80s Waiting 12.0s for Any (First Match) to exist
+    t =    16.81s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.81s         Checking existence of `Any (First Match)`
+    t =    18.17s Terminate io.github.brandoz17440.vigilia:30141
+    t =    19.19s Open io.github.brandoz17440.vigilia
+    t =    19.19s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:58:17.612 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:58:17.612 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.41s         Setting up automation session
+    t =    21.16s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    25.61s Waiting 12.0s for "Setup" Link to exist
+    t =    26.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    26.66s         Checking existence of `"Setup" Link`
+    t =    26.87s Tap "Setup" Link
+    t =    26.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    26.88s     Find the "Setup" Link
+    t =    27.01s     Check for interrupting elements affecting "Setup" Link
+    t =    27.14s     Synthesize event
+    t =    27.46s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    28.64s Waiting 12.0s for Link (First Match) to exist
+    t =    29.67s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    29.67s         Checking existence of `Link (First Match)`
+    t =    29.88s Tap Link (First Match)
+    t =    29.88s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    29.88s     Find the Link (First Match)
+    t =    30.08s     Check for interrupting elements affecting "Rosters and shifts Alex, 2 shift types" Link
+    t =    30.23s     Synthesize event
+    t =    30.56s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    31.57s Waiting 12.0s for Any (First Match) to exist
+    t =    32.62s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    32.62s         Checking existence of `Any (First Match)`
+    t =    32.81s Waiting 12.0s for Any (First Match) to exist
+    t =    33.82s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    33.82s         Checking existence of `Any (First Match)`
+    t =    34.18s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test6ImportingFromTheWebVersion]' passed (34.616 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test7SwitchingBetweenTheTwoLooks]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:58:33.040
+    t =     0.05s Set Up
+    t =     0.10s Open io.github.brandoz17440.vigilia
+    t =     0.10s     Launch io.github.brandoz17440.vigilia
+    t =     0.10s         Terminate io.github.brandoz17440.vigilia:30945
+2027-01-02 02:58:34.256 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:58:34.256 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.37s         Setting up automation session
+    t =     4.33s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     5.90s Waiting 40.0s for Button (First Match) to exist
+    t =     6.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.95s         Checking existence of `Button (First Match)`
+    t =     9.12s Waiting 12.0s for "Setup" Link to exist
+    t =    10.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    10.14s         Checking existence of `"Setup" Link`
+    t =    10.48s Tap "Setup" Link
+    t =    10.48s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.49s     Find the "Setup" Link
+    t =    10.64s     Check for interrupting elements affecting "Setup" Link
+    t =    10.80s     Synthesize event
+    t =    11.13s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.34s Waiting 12.0s for Link (First Match) to exist
+    t =    13.39s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    13.39s         Checking existence of `Link (First Match)`
+    t =    13.77s Tap Link (First Match)
+    t =    13.77s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.78s     Find the Link (First Match)
+    t =    13.97s     Check for interrupting elements affecting "Appearance First Light, match phone" Link
+    t =    14.15s     Synthesize event
+    t =    14.46s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.49s Waiting 10.0s for Switch (First Match) to exist
+    t =    16.54s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    16.54s         Checking existence of `Switch (First Match)`
+    t =    17.08s Find the Switch (First Match)
+    t =    17.53s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    17.91s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    18.16s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    18.38s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    18.61s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    19.00s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    19.31s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    21.61s Tap "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    21.61s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.62s     Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    21.92s     Check for interrupting elements affecting "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    22.04s     Synthesize event
+    t =    22.37s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.40s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    23.88s Waiting 12.0s for "Calendar" Link to exist
+    t =    24.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendar" Link`
+    t =    24.91s         Checking existence of `"Calendar" Link`
+    t =    25.16s Tap "Calendar" Link
+    t =    25.16s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    25.18s     Find the "Calendar" Link
+    t =    25.38s     Check for interrupting elements affecting "Calendar" Link
+    t =    25.51s     Synthesize event
+    t =    25.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    27.23s Terminate io.github.brandoz17440.vigilia:31663
+    t =    28.24s Open io.github.brandoz17440.vigilia
+    t =    28.24s     Launch io.github.brandoz17440.vigilia
+2027-01-02 02:59:01.285 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:59:01.285 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    28.98s         Setting up automation session
+    t =    31.88s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    36.85s Waiting 12.0s for "Setup" Link to exist
+    t =    37.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Setup" Link`
+    t =    37.91s         Checking existence of `"Setup" Link`
+    t =    38.14s Tap "Setup" Link
+    t =    38.14s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    38.14s     Find the "Setup" Link
+    t =    38.30s     Check for interrupting elements affecting "Setup" Link
+    t =    38.40s     Synthesize event
+    t =    38.72s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    39.80s Waiting 12.0s for Link (First Match) to exist
+    t =    40.85s     Checking `Expect predicate `existsNoRetry == 1` for object Link (First Match)`
+    t =    40.86s         Checking existence of `Link (First Match)`
+    t =    40.99s Tap Link (First Match)
+    t =    40.99s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    41.00s     Find the Link (First Match)
+    t =    41.10s     Check for interrupting elements affecting "Appearance Simple, match phone" Link
+    t =    41.20s     Synthesize event
+    t =    41.51s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    42.54s Waiting 10.0s for "Simple For one with a simpler taste. Pick your background and make it your own!" Switch to exist
+    t =    43.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Simple For one with a simpler taste. Pick your background and make it your own!" Switch`
+    t =    43.60s         Checking existence of `"Simple For one with a simpler taste. Pick your background and make it your own!" Switch`
+    t =    43.78s Find the "Simple For one with a simpler taste. Pick your background and make it your own!" Switch
+    t =    43.94s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test7SwitchingBetweenTheTwoLooks]' passed (44.451 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test8NotesAndPictures]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 02:59:17.491
+    t =     0.08s Set Up
+    t =     0.11s Open io.github.brandoz17440.vigilia
+    t =     0.11s     Launch io.github.brandoz17440.vigilia
+    t =     0.11s         Terminate io.github.brandoz17440.vigilia:32084
+2027-01-02 02:59:18.616 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 02:59:18.616 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.65s         Setting up automation session
+    t =     3.88s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     6.43s Waiting 40.0s for Button (First Match) to exist
+    t =     7.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.52s         Checking existence of `Button (First Match)`
+    t =     9.01s Waiting 12.0s for "Notes" Link to exist
+    t =    10.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Notes" Link`
+    t =    10.07s         Checking existence of `"Notes" Link`
+    t =    10.38s Tap "Notes" Link
+    t =    10.38s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    10.39s     Find the "Notes" Link
+    t =    10.67s     Check for interrupting elements affecting "Notes" Link
+    t =    10.78s     Synthesize event
+    t =    11.30s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.42s Waiting 12.0s for Any (First Match) to exist
+    t =    13.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.45s         Checking existence of `Any (First Match)`
+    t =    13.55s Waiting 12.0s for Any (First Match) to exist
+    t =    14.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.61s         Checking existence of `Any (First Match)`
+    t =    15.01s Tap "Timeline" Switch
+    t =    15.01s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    15.02s     Find the "Timeline" Switch
+    t =    15.18s     Check for interrupting elements affecting "Timeline" Switch
+    t =    15.30s     Synthesize event
+    t =    15.68s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.94s Tap "Cards" Switch
+    t =    16.94s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    16.94s     Find the "Cards" Switch
+    t =    17.05s     Check for interrupting elements affecting "Cards" Switch
+    t =    17.13s     Synthesize event
+    t =    17.43s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.45s Tap Button (First Match)
+    t =    18.45s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    18.46s     Find the Button (First Match)
+    t =    18.54s     Check for interrupting elements affecting "Tue 5 Jan 2027: Swap with Sam, start 0800, 2 pictures. Edit note" Button
+    t =    18.62s     Synthesize event
+    t =    18.95s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    21.39s Waiting 10.0s for Button (First Match) to exist
+    t =    22.40s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.40s         Checking existence of `Button (First Match)`
+    t =    26.12s Tap Button (First Match)
+    t =    26.12s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    26.13s     Find the Button (First Match)
+    t =    28.35s     Check for interrupting elements affecting "Open picture 1" Button
+    t =    29.27s     Synthesize event
+    t =    29.63s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.23s Checking existence of `"Picture 1" Image`
+    t =    33.28s Swipe left Target Application 'io.github.brandoz17440.vigilia'
+    t =    33.28s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    33.29s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    33.31s     Check for interrupting elements affecting "Vigilia" Application
+    t =    33.35s     Synthesize event
+    t =    33.79s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    34.94s Waiting 8.0s for "2 of 2" StaticText to exist
+    t =    35.95s     Checking `Expect predicate `existsNoRetry == 1` for object "2 of 2" StaticText`
+    t =    35.95s         Checking existence of `"2 of 2" StaticText`
+    t =    35.98s Tap "Close picture" Button
+    t =    35.98s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    35.98s     Find the "Close picture" Button
+    t =    36.03s     Check for interrupting elements affecting "Close picture" Button
+    t =    36.06s     Synthesize event
+    t =    36.38s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    37.65s Waiting 12.0s for Button (First Match) to exist
+    t =    38.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.68s         Checking existence of `Button (First Match)`
+    t =    38.78s Tap Button (First Match)
+    t =    38.79s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    38.79s     Find the Button (First Match)
+    t =    38.93s     Check for interrupting elements affecting "Cancel" Button
+    t =    39.01s     Synthesize event
+    t =    39.33s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.34s Tap Button (First Match)
+    t =    40.34s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.35s     Find the Button (First Match)
+    t =    40.60s     Check for interrupting elements affecting "Sun 10 Jan 2027: Dinner with Jordan. Edit note" Button
+    t =    40.72s     Synthesize event
+    t =    41.19s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    42.14s Waiting 12.0s for Button (First Match) to exist
+    t =    43.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    43.17s         Checking existence of `Button (First Match)`
+    t =    44.76s Tap Button (First Match)
+    t =    44.76s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    44.85s     Find the Button (First Match)
+    t =    46.22s     Check for interrupting elements affecting "Add pictures" Button
+    t =    46.61s     Synthesize event
+    t =    47.08s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    52.91s Waiting 40.0s for Image (First Match) to exist
+    t =    53.94s     Checking `Expect predicate `existsNoRetry == 1` for object Image (First Match)`
+    t =    53.95s         Checking existence of `Image (First Match)`
+    t =    56.55s         Capturing element debug description
+    t =    56.92s     Checking `Expect predicate `existsNoRetry == 1` for object Image (First Match)`
+    t =    56.92s         Checking existence of `Image (First Match)`
+    t =    63.33s         Capturing element debug description
+    t =    64.06s     Checking `Expect predicate `existsNoRetry == 1` for object Image (First Match)`
+    t =    64.11s         Checking existence of `Image (First Match)`
+    t =    66.86s Tap Image (First Match)[0.50, 0.50]
+    t =    66.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    66.87s     Find the Image (First Match)
+    t =    67.88s     Check for interrupting elements affecting "PXGGridLayout-Info" Image
+    t =    68.45s     Synthesize event
+    t =    68.46s         Find the "PXGGridLayout-Info" Image
+    t =    69.41s         Find the "PXGGridLayout-Info" Image
+    t =    70.25s         Find the "PXGGridLayout-Info" Image
+    t =    71.67s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    74.13s Get all elements bound by index for: Elements matching predicate 'label IN {"Add", "Done"}'
+    t =    74.93s Find the Button (Element at index 0)
+    t =    75.77s Tap "Add" Button[0.50, 0.50]
+    t =    75.77s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    75.78s     Find the "Add" Button
+    t =    76.54s     Check for interrupting elements affecting "Add" Button
+    t =    77.17s     Synthesize event
+    t =    77.17s         Find the "Add" Button
+    t =    78.06s         Find the "Add" Button
+    t =    78.91s         Find the "Add" Button
+    t =    80.05s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    80.06s Waiting 30.0s for Button (First Match) to exist
+    t =    81.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    81.07s         Checking existence of `Button (First Match)`
+    t =    82.42s         Capturing element debug description
+    t =    83.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    83.08s         Checking existence of `Button (First Match)`
+    t =    84.86s Tap Button (First Match)
+    t =    84.86s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    84.87s     Find the Button (First Match)
+    t =    84.95s     Check for interrupting elements affecting "Save" Button
+    t =    85.07s     Synthesize event
+    t =    85.40s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    86.41s Terminate io.github.brandoz17440.vigilia:32486
+    t =    87.42s Open io.github.brandoz17440.vigilia
+    t =    87.42s     Launch io.github.brandoz17440.vigilia
+2027-01-02 03:00:44.922 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 03:00:44.922 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    88.44s         Setting up automation session
+    t =    90.45s         Wait for io.github.brandoz17440.vigilia to idle
+    t =    94.89s Waiting 12.0s for "Notes" Link to exist
+    t =    95.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Notes" Link`
+    t =    95.92s         Checking existence of `"Notes" Link`
+    t =    96.18s Tap "Notes" Link
+    t =    96.18s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    96.19s     Find the "Notes" Link
+    t =    96.31s     Check for interrupting elements affecting "Notes" Link
+    t =    96.41s     Synthesize event
+    t =    96.88s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    98.04s Waiting 10.0s for Button (First Match) to exist
+    t =    99.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.06s         Checking existence of `Button (First Match)`
+    t =    99.48s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test8NotesAndPictures]' passed (100.060 seconds).
+Test Case '-[VigiliaUITests.VigiliaUITests test9TheColourPanelStaysOpen]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2027-01-02 03:00:57.553
+    t =     0.06s Set Up
+    t =     0.08s Open io.github.brandoz17440.vigilia
+    t =     0.08s     Launch io.github.brandoz17440.vigilia
+    t =     0.08s         Terminate io.github.brandoz17440.vigilia:34808
+2027-01-02 03:00:58.668 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 03:00:58.668 xcodebuild[4427:19251] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.58s         Setting up automation session
+    t =     3.81s         Wait for io.github.brandoz17440.vigilia to idle
+    t =     5.25s Waiting 40.0s for Button (First Match) to exist
+    t =     6.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     6.29s         Checking existence of `Button (First Match)`
+    t =     7.48s Waiting 12.0s for Any (First Match) to exist
+    t =     8.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.54s         Checking existence of `Any (First Match)`
+    t =     8.67s Find the Any (First Match)
+    t =     8.87s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =     8.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =     8.87s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =     8.98s     Check for interrupting elements affecting "Vigilia" Application
+    t =     9.12s     Synthesize event
+    t =     9.66s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    11.60s Find the "Your own accent colour" ColorWell
+    t =    11.83s Find the "Your own accent colour" ColorWell
+    t =    12.01s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    12.09s Swipe up Target Application 'io.github.brandoz17440.vigilia'
+    t =    12.09s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    12.10s     Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    12.21s     Check for interrupting elements affecting "Vigilia" Application
+    t =    12.29s     Synthesize event
+    t =    12.81s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    13.27s Find the "Your own accent colour" ColorWell
+    t =    13.78s Find the "Your own accent colour" ColorWell
+    t =    14.06s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    14.15s Find the "Your own accent colour" ColorWell
+    t =    14.32s Find the "Your own accent colour" ColorWell
+    t =    14.48s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    14.55s Find the "Your own accent colour" ColorWell
+    t =    14.77s Find the "Your own accent colour" ColorWell
+    t =    14.91s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    14.98s Find the "Your own accent colour" ColorWell
+    t =    15.12s Find the "Your own accent colour" ColorWell
+    t =    15.32s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    15.39s Find the "Your own accent colour" ColorWell
+    t =    15.56s Find the "Your own accent colour" ColorWell
+    t =    15.74s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    15.82s Find the "Your own accent colour" ColorWell
+    t =    16.00s Find the "Your own accent colour" ColorWell
+    t =    16.16s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    16.23s Find the "Your own accent colour" ColorWell
+    t =    16.39s Find the "Your own accent colour" ColorWell
+    t =    16.53s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    16.60s Find the "Your own accent colour" ColorWell
+    t =    16.76s Find the "Your own accent colour" ColorWell
+    t =    16.88s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    16.94s Find the "Your own accent colour" ColorWell
+    t =    17.07s Find the "Your own accent colour" ColorWell
+    t =    17.22s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    17.27s Find the "Your own accent colour" ColorWell
+    t =    17.42s Find the "Your own accent colour" ColorWell
+    t =    17.59s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    17.66s Find the "Your own accent colour" ColorWell
+    t =    17.84s Find the "Your own accent colour" ColorWell
+    t =    17.99s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    18.07s Find the "Your own accent colour" ColorWell
+    t =    18.25s Find the "Your own accent colour" ColorWell
+    t =    18.37s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    18.46s Find the "Your own accent colour" ColorWell
+    t =    18.62s Find the "Your own accent colour" ColorWell
+    t =    18.76s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    18.85s Find the "Your own accent colour" ColorWell
+    t =    19.03s Find the "Your own accent colour" ColorWell
+    t =    19.21s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    19.27s Find the "Your own accent colour" ColorWell
+    t =    19.42s Find the "Your own accent colour" ColorWell
+    t =    19.59s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    19.65s Find the "Your own accent colour" ColorWell
+    t =    19.78s Find the "Your own accent colour" ColorWell
+    t =    19.93s Find the Target Application 'io.github.brandoz17440.vigilia'
+    t =    23.01s Checking existence of `"Sliders" Button`
+    t =    23.15s Tap "Your own accent colour" ColorWell[0.50, 0.50]
+    t =    23.15s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    23.15s     Find the "Your own accent colour" ColorWell
+    t =    23.28s     Check for interrupting elements affecting "Your own accent colour" ColorWell
+    t =    23.43s     Synthesize event
+    t =    23.45s         Find the "Your own accent colour" ColorWell
+    t =    23.62s         Find the "Your own accent colour" ColorWell
+    t =    23.82s         Find the "Your own accent colour" ColorWell
+    t =    24.38s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    24.98s Waiting 15.0s for "Sliders" Button to exist
+    t =    26.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    26.01s         Checking existence of `"Sliders" Button`
+    t =    26.70s         Capturing element debug description
+    t =    27.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    27.01s         Checking existence of `"Sliders" Button`
+    t =    28.15s         Capturing element debug description
+    t =    29.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    29.00s         Checking existence of `"Sliders" Button`
+    t =    30.53s         Capturing element debug description
+    t =    31.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    31.06s         Checking existence of `"Sliders" Button`
+    t =    31.19s         Capturing element debug description
+    t =    32.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    32.02s         Checking existence of `"Sliders" Button`
+    t =    32.25s         Capturing element debug description
+    t =    32.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    32.99s         Checking existence of `"Sliders" Button`
+    t =    33.16s         Capturing element debug description
+    t =    33.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    33.99s         Checking existence of `"Sliders" Button`
+    t =    34.30s         Capturing element debug description
+    t =    35.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    35.03s         Checking existence of `"Sliders" Button`
+    t =    35.21s         Capturing element debug description
+    t =    36.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    36.04s         Checking existence of `"Sliders" Button`
+    t =    36.19s         Capturing element debug description
+    t =    37.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    37.02s         Checking existence of `"Sliders" Button`
+    t =    37.18s         Capturing element debug description
+    t =    38.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    38.01s         Checking existence of `"Sliders" Button`
+    t =    38.19s         Capturing element debug description
+    t =    39.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    39.02s         Checking existence of `"Sliders" Button`
+    t =    39.20s         Capturing element debug description
+    t =    39.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    39.99s         Checking existence of `"Sliders" Button`
+    t =    40.19s         Capturing element debug description
+    t =    40.19s     Checking existence of `"Sliders" Button`
+    t =    40.35s Collecting debug information to assist test failure triage
+    t =    40.35s     Requesting snapshot of accessibility hierarchy for app with pid 35037
+    t =    40.61s Checking existence of `"Sliders" Button`
+    t =    40.76s Tap "Your own accent colour" ColorWell[0.50, 0.50]
+    t =    40.76s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    40.77s     Find the "Your own accent colour" ColorWell
+    t =    40.89s     Check for interrupting elements affecting "Your own accent colour" ColorWell
+    t =    41.04s     Synthesize event
+    t =    41.06s         Find the "Your own accent colour" ColorWell
+    t =    41.22s         Find the "Your own accent colour" ColorWell
+    t =    41.38s         Find the "Your own accent colour" ColorWell
+    t =    41.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    42.00s Waiting 15.0s for "Sliders" Button to exist
+    t =    43.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Sliders" Button`
+    t =    43.03s         Checking existence of `"Sliders" Button`
+SAW the panel after tap 2
+    t =    43.65s Checking existence of `"Sliders" Button`
+    t =    44.04s Checking existence of `"Sliders" Button`
+    t =    44.35s Tap "Sliders" Button
+    t =    44.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    44.36s     Find the "Sliders" Button
+    t =    44.74s     Check for interrupting elements affecting "Sliders" Button
+    t =    45.00s     Synthesize event
+    t =    45.35s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    46.84s Waiting 5.0s for "Red" Slider to exist
+    t =    47.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Red" Slider`
+    t =    47.86s         Checking existence of `"Red" Slider`
+    t =    48.21s Set normalized position of "Red" Slider to 0.20
+    t =    48.21s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    48.22s     Find the "Red" Slider
+    t =    48.51s     Check for interrupting elements affecting "sliderRed" Slider
+    t =    48.74s     Synthesize event
+    t =    49.45s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    50.48s Waiting 5.0s for "Red" Slider to exist
+    t =    51.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Red" Slider`
+    t =    51.51s         Checking existence of `"Red" Slider`
+    t =    51.87s Set normalized position of "Red" Slider to 0.80
+    t =    51.87s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    51.88s     Find the "Red" Slider
+    t =    52.27s     Check for interrupting elements affecting "sliderRed" Slider
+    t =    52.46s     Synthesize event
+    t =    53.26s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    54.36s Waiting 5.0s for "Red" Slider to exist
+    t =    55.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Red" Slider`
+    t =    55.41s         Checking existence of `"Red" Slider`
+    t =    55.75s Set normalized position of "Red" Slider to 0.45
+    t =    55.75s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    55.76s     Find the "Red" Slider
+    t =    56.11s     Check for interrupting elements affecting "sliderRed" Slider
+    t =    56.31s     Synthesize event
+    t =    57.24s     Wait for io.github.brandoz17440.vigilia to idle
+    t =    58.30s Checking existence of `"Sliders" Button`
+    t =    59.24s Tear Down
+Test Case '-[VigiliaUITests.VigiliaUITests test9TheColourPanelStaysOpen]' passed (59.798 seconds).
+Test Suite 'VigiliaUITests' failed at 2027-01-02 03:01:57.352.
+	 Executed 20 tests, with 1 failure (0 unexpected) in 1090.430 (1090.491) seconds
+Test Suite 'VigiliaUITests.xctest' failed at 2027-01-02 03:01:57.353.
+	 Executed 20 tests, with 1 failure (0 unexpected) in 1090.430 (1090.492) seconds
+Test Suite 'All tests' failed at 2027-01-02 03:01:57.353.
+	 Executed 20 tests, with 1 failure (0 unexpected) in 1090.430 (1090.494) seconds
+2027-01-02 03:02:42.312 xcodebuild[4427:19251] [MT] IDETestOperationsObserverDebug: 1219.720 elapsed -- Testing started completed.
+2027-01-02 03:02:42.313 xcodebuild[4427:19251] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 03:02:42.313 xcodebuild[4427:19251] [MT] IDETestOperationsObserverDebug: 1219.720 sec, +1219.720 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/vigilia/vigilia/ios/build/dd/Logs/Test/Test-Vigilia-2027.01.02_02-42-07-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
