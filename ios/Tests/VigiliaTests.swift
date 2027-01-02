@@ -1,3 +1,4 @@
+import EventKit
 import StoreKitTest
 import XCTest
 @testable import Vigilia
@@ -122,5 +123,50 @@ final class RosterTests: XCTestCase {
         var long = r; long.days = Array(repeating: 2, count: 400)
         let p = Reminders.plans(long, lead: 30, now: at("2026-12-27 00:00"))
         XCTAssertLessThanOrEqual(p.count, 64); XCTAssertEqual(p.last?.id, "more"); XCTAssertEqual(Set(p.map(\.id)).count, p.count)
+    }
+}
+
+/// Vigilia's own calendar in Apple Calendar. Needs the calendar permission, which the workflow gives the simulator first.
+final class RosterCalendarTests: XCTestCase {
+    private func on() async throws { let a = await withCheckedContinuation { c in RosterCalendar.turnOn { c.resume(returning: $0) } }; XCTAssertEqual(a, .ok) }
+    private func off() async { await withCheckedContinuation { c in RosterCalendar.turnOff { c.resume() } } }
+    @discardableResult private func put(_ o: [[String: Any]]) async -> RosterCalendar.Answer { let l = o.compactMap(RosterCalendar.Entry.init); return await withCheckedContinuation { c in RosterCalendar.update(l) { c.resume(returning: $0) } } }
+    private func key(_ n: Int) -> String { let c = Roster.calendar, d = c.dateComponents([.year, .month, .day], from: c.date(byAdding: .day, value: n, to: Date())!); return String(format: "%04d-%02d-%02d", d.year!, d.month!, d.day!) }
+    override func setUp() async throws { await off() }
+    override func tearDown() async throws { await off() }
+
+    func testItKeepsUpWithTheRoster() async throws {
+        try await on(); XCTAssertEqual(RosterCalendar.contents().count, 0)
+        let night: [String: Any] = ["n": "Night shift", "d": key(3), "s": "21:00", "m": 600], day: [String: Any] = ["n": "Day shift", "d": key(1), "s": "07:00", "m": 480], leave: [String: Any] = ["n": "Annual Leave", "d": key(-2), "e": key(5), "free": true]
+        var a = await put([night, day, leave]); XCTAssertEqual(a, .ok)
+        var e = RosterCalendar.contents(); XCTAssertEqual(e.count, 3)
+        let n = try XCTUnwrap(e.first { $0.title == "Night shift" }); XCTAssertEqual(Roster.calendar.component(.hour, from: n.startDate), 21); XCTAssertEqual(Roster.calendar.component(.hour, from: n.endDate), 7); XCTAssertFalse(n.isAllDay)
+        XCTAssertTrue(try XCTUnwrap(e.first { $0.title == "Annual Leave" }).isAllDay)
+        let ids = Set(e.compactMap(\.eventIdentifier)); a = await put([night, day, leave]); XCTAssertEqual(Set(RosterCalendar.contents().compactMap(\.eventIdentifier)), ids, "nothing changed, so nothing should be written again")
+        var swapped = day; swapped["s"] = "08:00"; await put([night, swapped]); e = RosterCalendar.contents()
+        XCTAssertEqual(e.map { $0.title ?? "" }.sorted(), ["Day shift", "Night shift"]); XCTAssertEqual(Roster.calendar.component(.hour, from: try XCTUnwrap(e.first { $0.title == "Day shift" }).startDate), 8)
+    }
+    func testItLeavesAPersonsOwnEntriesAlone() async throws {
+        try await on(); await put([["n": "Day shift", "d": key(1), "s": "07:00", "m": 480]])
+        RosterCalendar.forTests { store, cal in let e = EKEvent(eventStore: store); e.calendar = cal; e.title = "Dentist"; e.startDate = Date().addingTimeInterval(90_000); e.endDate = Date().addingTimeInterval(93_600); try? store.save(e, span: .thisEvent, commit: true) }
+        await put([]); XCTAssertEqual(RosterCalendar.contents().map(\.title), ["Dentist"]); await off()
+        RosterCalendar.forTests { store, _ in
+            let kept = store.calendars(for: .event).filter { $0.title == "Vigilia" }; XCTAssertEqual(kept.count, 1, "the calendar stays while it holds something of theirs"); for c in kept { try? store.removeCalendar(c, commit: true) }
+        }
+    }
+    func testADeletedCalendarStaysDeleted() async throws {
+        try await on(); RosterCalendar.forTests { store, cal in if let cal { try? store.removeCalendar(cal, commit: true) } }
+        let a = await put([["n": "Day shift", "d": key(1), "s": "07:00", "m": 480]]); XCTAssertEqual(a, .gone)
+    }
+    func testOddEntriesAreRefused() {
+        for o: [String: Any] in [[:], ["n": "x"], ["n": "x", "d": "no"], ["n": "x", "d": "2027-01-05"], ["n": "x", "d": "2027-01-05", "e": "2027-01-04"], ["n": "x", "d": "2027-01-05", "s": "7", "m": 60]] { XCTAssertNil(RosterCalendar.Entry(o), "\(o)") }
+    }
+}
+/// Everything the page saves has to be on the list of things the app keeps
+final class SavedItemsTests: XCTestCase {
+    func testLooksAndThemesAreKept() {
+        let before = SavedItems.shared.items; defer { SavedItems.shared.replaceAll(before) }
+        for k in ["roster", "ui", "look", "own", "themes"] { SavedItems.shared.set(k, "{\"try\":1}"); XCTAssertEqual(SavedItems.shared.items[k], "{\"try\":1}", k) }
+        SavedItems.shared.set("other", "x"); XCTAssertNil(SavedItems.shared.items["other"])
     }
 }

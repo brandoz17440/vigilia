@@ -52,6 +52,7 @@ let feedTimer = null;
 function sendRoster() {
   clearTimeout(feedTimer);
   feedTimer = setTimeout(() => { Native.send({ t: 'roster', json: JSON.stringify(rosterFeed()), on: ui.remind.on, lead: ui.remind.lead }); sendArtSoon(); }, 250);
+  sendCal();
 }
 
 function aboutCard() {

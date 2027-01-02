@@ -116,7 +116,6 @@ final class VigiliaUITests: XCTestCase {
     func test12OnDuty() {
         start("-fresh", "-demo", "one", "-withplus"); section("Appearance")
         let d = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "On Duty")).firstMatch; XCTAssertTrue(d.waitForExistence(timeout: 10)); d.tap(); sleep(1); XCTAssertEqual(d.value as? String, "1", "On duty should be picked once it’s tapped"); shot("duty-picker")
-        app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH %@", "Customise")).firstMatch.tap(); sleep(2)
         let f = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "The Firefighter")).firstMatch; XCTAssertTrue(f.waitForExistence(timeout: 10))
         for _ in 0..<18 where !(f.isHittable && f.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
         sleep(1); f.tap(); sleep(1); XCTAssertEqual(f.value as? String, "1", "the firefighter should be picked"); shot("duty-customise"); tab("Calendar"); shot("duty-calendar")
@@ -125,7 +124,7 @@ final class VigiliaUITests: XCTestCase {
 
     /// Your own colour: Apple's colour panel has to stay open while its sliders move
     func test9TheColourPanelStaysOpen() {
-        start("-fresh", "-demo", "one", "-withplus", "-hash", "look")
+        start("-fresh", "-demo", "one", "-withplus", "-hash", "look/colours")
         let own = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Your own accent colour")).firstMatch; XCTAssertTrue(own.waitForExistence(timeout: 12))
         for _ in 0..<18 where !(own.isHittable && own.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: .slow) }
         sleep(3); let sliders = app.buttons["Sliders"].firstMatch
@@ -181,7 +180,39 @@ final class VigiliaUITests: XCTestCase {
         c.tap(); sleep(1); XCTAssertEqual(c.value as? String, "1"); tab("Calendar"); shot("own-mine")
         let who = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Whose roster'")).firstMatch; XCTAssertTrue(who.waitForExistence(timeout: 8)); who.tap()
         let jordan = app.buttons["Jordan"].firstMatch; XCTAssertTrue(jordan.waitForExistence(timeout: 8)); jordan.tap(); sleep(2); shot("own-theirs-tapped")
-        section("Appearance"); XCTAssertTrue(c.waitForExistence(timeout: 12)); XCTAssertNotEqual(c.value as? String, "1", "Setup wears your own look")
+        app.terminate(); app.launchArguments = ["-withplus"]; app.launch(); XCTAssertTrue(button("Picture").waitForExistence(timeout: 40)); sleep(2); section("Appearance")
+        XCTAssertTrue(c.waitForExistence(timeout: 12)); XCTAssertEqual(c.value as? String, "1", "their look should still be there after a restart"); shot("own-restart")
+    }
+
+    /// A look saved under Themes is still there after a restart
+    func test19ShiftColours() {
+        start("-fresh", "-demo", "one", "-hash", "look/colours"); let night = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS 'Night'")).firstMatch; XCTAssertTrue(night.waitForExistence(timeout: 12)); night.tap(); sleep(1)
+        let pastel = app.webViews.switches["Pastel"].firstMatch; XCTAssertTrue(pastel.waitForExistence(timeout: 8)); for _ in 0..<8 where !(pastel.isHittable && pastel.frame.maxY < app.frame.maxY - 260) { app.swipeUp(velocity: .slow) }
+        pastel.tap(); sleep(1); let rose = app.webViews.switches["Blush"].firstMatch; XCTAssertTrue(rose.waitForExistence(timeout: 8)); rose.tap(); sleep(1); XCTAssertEqual(rose.value as? String, "1"); shot("shift-colours")
+        app.terminate(); app.launchArguments = ["-hash", "look/colours"]; app.launch(); XCTAssertTrue(night.waitForExistence(timeout: 40)); night.tap(); sleep(1)
+        XCTAssertTrue(rose.waitForExistence(timeout: 8)); XCTAssertEqual(rose.value as? String, "1", "a shift’s colour should still be there after a restart"); tab("Calendar"); shot("shift-colours-calendar")
+    }
+    func test16ASavedThemeIsKept() {
+        start("-fresh", "-demo", "one", "-hash", "look/themes"); tap("Save this look"); let n = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(n.waitForExistence(timeout: 10)); tap("Save"); sleep(1)
+        XCTAssertTrue(button("First Light theme").waitForExistence(timeout: 8)); app.terminate(); app.launchArguments = ["-hash", "look/themes"]; app.launch(); XCTAssertTrue(button("First Light theme").waitForExistence(timeout: 40), "a saved theme should still be there after a restart"); shot("themes-restart")
+    }
+
+    /// Shifts go into Apple's Calendar app, and come out again
+    func test17AppleCalendar() {
+        start("-fresh", "-demo", "one", "-withplus"); section("Apple Calendar")
+        let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Apple Calendar")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10)); s.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label BEGINSWITH 'Allow'")).firstMatch; if allow.waitForExistence(timeout: 6) { allow.tap() }
+        XCTAssertTrue(sees("Share it with someone", 15), "it should switch on"); sleep(4); shot("apple-calendar-on")
+        let cal = XCUIApplication(bundleIdentifier: "com.apple.mobilecal"); cal.launch(); sleep(3); for t in ["Continue", "Allow While Using App", "Not Now"] { let b = cal.buttons[t].firstMatch; if b.exists { b.tap(); sleep(2) } }; sleep(2); shot("apple-calendar-app")
+        app.activate(); sleep(2); s.tap(); tap("Turn off and remove"); sleep(1); XCTAssertFalse(sees("Share it with someone", 2), "it should switch off")
+    }
+
+    /// Hours are off to begin with. Once on, they show on the calendar
+    func test18HoursWorked() {
+        start("-fresh", "-demo", "one"); XCTAssertFalse(sees("Hours worked", 2)); section("Calendar and notes")
+        let s = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show hours")).firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 10)); s.tap(); sleep(1); tab("Calendar")
+        let p = app.webViews.switches["Pay period"].firstMatch; XCTAssertTrue(p.waitForExistence(timeout: 10)); for _ in 0..<8 where !(p.isHittable && p.frame.maxY < app.frame.maxY - 140) { app.swipeUp(velocity: .slow) }
+        p.tap(); sleep(1); XCTAssertTrue(sees("This pay period")); shot("hours")
     }
 
     /// A backup from the older web version: free to import, and it asks whose phone this is

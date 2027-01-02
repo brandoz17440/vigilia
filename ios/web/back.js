@@ -8,7 +8,7 @@ const STRENGTHS = [[0.6, 'Faint'], [1, 'Medium'], [1.8, 'Strong']];
 const GROUNDS = ['#1d3557', '#0f5257', '#2f5d3a', '#7a2e4d', '#4b3a7a', '#8a4b2a', '#2b2f38', '#c9d8e8', '#d9e6d5', '#f1dcc9', '#ead4e2', '#f4efe3'];
 
 const shownPace = () => ui.pace === 'lively' && !Native.plus && currentView() !== 'look' ? 'calm' : ui.pace;
-const stillness = () => reduceMotion() || shownPace() === 'off';
+const stillness = () => Native.still || reduceMotion() || shownPace() === 'off';
 // What the screen's background is made of
 function backKind(l = shownLook()) {
   if (l.photo && Native.plus && Native.photo > 0) return 'photo';
@@ -16,6 +16,16 @@ function backKind(l = shownLook()) {
   return { first: 'sky', philosophical: 'scene', duty: 'duty', simple: 'plain' }[shownHome()] || 'drawn';
 }
 const uri = svg => `data:image/svg+xml,${encodeURIComponent(svg.replace(/\s*\n\s*/g, ''))}`;
+// A picture's short address. Written out in full, the pictures on the Customise screen came to half a million letters, thrown away and built again on every tap
+const shortly = new Map();
+function short(data) {
+  if (!data.startsWith('data:')) return data;
+  let u = shortly.get(data); if (u) return u;
+  const cut = data.indexOf(','), head = data.slice(5, cut), body = data.slice(cut + 1);
+  u = URL.createObjectURL(new Blob([head.endsWith(';base64') ? Uint8Array.from(atob(body), c => c.charCodeAt(0)) : decodeURIComponent(body)], { type: head.split(';')[0] }));
+  if (shortly.size > 90) { const [k, old] = shortly.entries().next().value; shortly.delete(k); URL.revokeObjectURL(old); }
+  shortly.set(data, u); return u;
+}
 const fakeRandom = n => { const a = Math.sin(n * 127.1 + 11.7) * 43758.5453; return a - Math.floor(a); };
 
 /* ---------- First light, across the whole screen ---------- */
@@ -70,6 +80,16 @@ function sceneFull(phase, c, who, sex) {
     ${bank(c, 21, 'top:calc(var(--rim) - 74px)', 110, 46, 0.62)}
     ${bank(c, 27, 'top:62%', 210, 70, 0.4, true)}
     ${bank(c, 33, 'top:80%', 220, 54, 0.46)}`;
+}
+
+// Cuts each layer of the summit back to what's drawn in it. They all start as big as the screen, which takes a lot of memory
+function trimScene() {
+  for (const v of document.querySelectorAll('#sky .frame')) {
+    v.classList.add('trimmed'); const b = v.getBBox(); if (!b.width) continue;
+    const x = Math.max(-24, Math.floor(b.x) - 6), y = Math.floor(b.y) - 6, w = Math.min(426, Math.ceil(b.x + b.width) + 6) - x, h = Math.min(900, Math.ceil(b.y + b.height) + 6) - y, vw = n => `100vw * ${n} / 402`;
+    v.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    v.style.cssText = `left:calc(${vw(x)});width:calc(${vw(w)});height:calc(${vw(h)});top:calc(var(--rim) + ${vw(y - 336)})`;
+  }
 }
 
 /* ---------- Patterns: one tile each, in white or ink ---------- */
@@ -168,6 +188,8 @@ function renderBack() {
   root.style.setProperty('--k', Math.round(innerWidth / 402 * 10000) / 10000);
   $('#sky').style.background = ground;
   putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : kind === 'drawn' ? Looks.stage(shownHome(), phase, drawnWith(l, dark)) : kind === 'gradient' ? Gradient.html(ui.bg.grad.cols, ui.bg.grad.move, 180, phase) : '');
+  if (kind === 'drawn' && !$('#sky .trimmed')) { Looks.trim($('#sky')); $('#sky .lkstage').classList.add('trimmed'); }
+  if (kind === 'scene' && !$('#sky .trimmed')) trimScene();
   ribbon(kind === 'gradient' && ui.bg.grad.move === 'wave');
   putIn('#pat', patternHTML(pat, over, ui.bg.strength, l.moving));
   putIn('#fx', stillness() ? '' : weatherHTML(l.weather));

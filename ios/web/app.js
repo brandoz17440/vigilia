@@ -20,7 +20,7 @@ const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const DAY_MS = 86400000;
 const KEY_DATA = 'roster';
 const KEY_UI = 'ui';
-const VIEWS = ['calendar', 'notes', 'compare', 'setup'], INNER = ['look', 'plus', 'guide', 'set-roster', 'set-payday', 'set-remind', 'set-calendar', 'set-look', 'set-files', 'set-about'];   // the four tabs, and the screens that open from Setup
+const VIEWS = ['calendar', 'notes', 'compare', 'setup'], INNER = ['look', 'plus', 'guide', 'set-roster', 'set-payday', 'set-remind', 'set-calendar', 'set-cal', 'set-files', 'set-about'];   // the four tabs, and the screens that open from Setup
 const MAX_SLOTS = 120;
 const THEMES = [['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']];
 const MAX_RANGE = 366;
@@ -86,6 +86,7 @@ function normalise(raw) {
     color: safeColor(t.color), start: /^\d{2}:\d{2}$/.test(t.start || '') ? t.start : '',
     off: !!t.off || isLeave(t), leave: isLeave(t),
     len: (typeof t.len === 'number' && t.len > 0 && t.len <= 24) ? t.len : null,
+    brk: Number.isInteger(t.brk) && t.brk > 0 && t.brk <= 240 ? t.brk : 0,   // minutes of unpaid break
     rules: Array.isArray(t.rules) ? t.rules
       .filter(r => r && Array.isArray(r.days) && /^\d{2}:\d{2}$/.test(r.start || ''))
       .map(r => ({ days: [...new Set(r.days.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort(), start: r.start }))
@@ -129,7 +130,7 @@ function normalise(raw) {
 let state = blankState();
 const now = new Date();
 const FREE = { bg: { mode: 'look', colour: '#1d3557', pattern: 'none', strength: 1, grad: { cols: ['#3a2a6c', '#c2567a', '#ffb56b'], move: 'drift' } }, glow: { shared: 'auto', off: '', leave: '', today: '' } };   // the free look settings, as they come
-const ui = { bg: { ...FREE.bg }, glow: { ...FREE.glow }, pace: 'calm', film: false, opening: false, tips: [], rained: '', payAsked: false, fillSpan: 14, fillFrom: '', person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, leavePanel: true, pvSmall: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
+const ui = { hours: { on: false, span: 'week', cut: 1 }, cal: { on: false, leave: true, who: [] }, bg: { ...FREE.bg }, glow: { ...FREE.glow }, pace: 'calm', film: false, opening: false, tips: [], rained: '', payAsked: false, fillSpan: 14, fillFrom: '', person: null, a: null, b: null, patPerson: null, theme: 'auto', home: 'first', noteNext: true, noteLine: false, leavePanel: true, pvSmall: false, noteStyle: 'cards', remind: { on: false, lead: 120 }, y: now.getFullYear(), m: now.getMonth() };
 let sheet = null;
 let noteEdit = null; // { mode: 'add' | 'edit', key, text, err, prefilled } while the note card is open
 
@@ -195,6 +196,7 @@ function weekOrder() {
 const daysText = days => weekOrder().filter(d => days.includes(d)).map(d => DOW[d]).join(', ');
 function typeSummary(t) {
   const parts = [t.start ? timeRange(t.start, t.len) + (t.len ? `, ${fmtLen(t.len)}` : '') : (t.len ? fmtLen(t.len) : 'No start time')];
+  if (t.brk) parts.push(`${t.brk} min unpaid break`);
   for (const r of t.rules) parts.push(`${daysText(r.days)} ${timeRange(r.start, t.len)}`);
   return parts.join(' · ');
 }
@@ -266,7 +268,7 @@ function loadUI() {
     for (const k of ['person', 'a', 'b', 'patPerson']) if (typeof u[k] === 'string') ui[k] = u[k];
     if (THEMES.some(([v]) => v === u.theme)) ui.theme = u.theme;
     if (HOMES.some(([v]) => v === u.home)) ui.home = u.home;
-    ui.bg = cleanBg(u.bg); ui.glow = cleanGlow(u.glow);
+    ui.bg = cleanBg(u.bg); ui.glow = cleanGlow(u.glow); ui.hours = cleanHours(u.hours); ui.cal = cleanCal(u.cal);
     if (PACES.some(([v]) => v === u.pace)) ui.pace = u.pace;
     if (Array.isArray(u.tips)) ui.tips = u.tips.filter(t => typeof t === 'string').slice(0, 20);
     if (isKey(u.rained)) ui.rained = u.rained;
@@ -283,7 +285,7 @@ function loadUI() {
 function saveUI() {
   const { person, a, b, patPerson, theme, remind, tips, rained, payAsked, fillSpan, fillFrom, film, opening } = ui, { home, bg, glow, pace } = mine();   // while someone else's look is on, yours is what's kept here
   if (worn) saveOwn();
-  Native.set(KEY_UI, JSON.stringify({ person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom, film, opening, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leavePanel: ui.leavePanel, pvSmall: ui.pvSmall, leaveCollapsed: !!ui.leaveCollapsed }));
+  Native.set(KEY_UI, JSON.stringify({ hours: ui.hours, cal: ui.cal, person, a, b, patPerson, theme, home, remind, bg, glow, pace, tips, rained, payAsked, fillSpan, fillFrom, film, opening, lastBackup: ui.lastBackup || null, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leavePanel: ui.leavePanel, pvSmall: ui.pvSmall, leaveCollapsed: !!ui.leaveCollapsed }));
 }
 // Every change goes through commit(): it remembers the state before the change so the toast's Undo can put it back.
 let lastSaved = null, undoSnap = null, toastTimer = null;
@@ -332,6 +334,7 @@ function init() {
   } catch (_) { state = blankState(); }
   lastSaved = JSON.stringify(state);
   loadThemes();
+  leftScreen();
   applyLook();
   if (!ui.payAsked && setupProgress().roster) ui.payAsked = true;   // already set up before paydays came along: it's in Setup when they want it
   render();
@@ -341,7 +344,8 @@ function init() {
 
 /* ---------- Rendering ---------- */
 function currentView() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split('/')[0];   // #look/themes opens Appearance on that tab
+  if (h === 'set-look') return 'look';
   return VIEWS.includes(h) || INNER.includes(h) ? h : 'calendar';
 }
 function activePerson() {
@@ -356,7 +360,8 @@ function render() {
     if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('.tabs nav').style.setProperty('--i', VIEWS.indexOf(tab));
-  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'notes' ? viewNotes() : view === 'setup' ? viewSetup() : SECTIONS[view] ? viewSection(view) : view === 'look' ? viewLook() : view === 'plus' ? viewPlus() : view === 'guide' ? viewGuide() : viewCalendar();
+  $('#main').innerHTML = view === 'compare' ? viewCompare() : view === 'notes' ? viewNotes() : view === 'setup' ? viewSetup() : view === 'look' ? viewLook() : SECTIONS[view] ? viewSection(view) : view === 'plus' ? viewPlus() : view === 'guide' ? viewGuide() : viewCalendar();
+  const on = $('.looktabs [aria-selected="true"]'); if (on) { const box = on.parentElement; box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }   // the tab you're on stays in sight
   renderTop();
 }
 function monthBar() {
@@ -434,6 +439,7 @@ function viewCalendar() {
   parts.push(daysOffCard(pid));
   parts.push(calendarNotes());
   parts.push(leavePanel(pid));
+  parts.push(hoursCard(pid));
   const legend = [];
   for (const t of state.types) {
     const n = counts.get(t.id);
@@ -654,6 +660,7 @@ function setupRoster() {
 function setupCalendar() {
   const ws = state.settings.weekStart;
   return `${noteChoices()}
+    ${hoursSetup()}
     <section class="card"><h2 class="h sm">Upcoming leave</h2>
       <div class="sechead"><span class="grow" id="leavePanel-lab"><strong>Show it on the calendar</strong><small class="muted block">${Native.plus ? 'Leave for both people is always under Compare too.' : 'Your leave stays marked on its days either way.'}</small></span><button type="button" class="switch" role="switch" aria-checked="${ui.leavePanel}" aria-labelledby="leavePanel-lab" data-action="note-choice" data-k="leavePanel"><span></span></button></div></section>
     <section class="card"><h2 class="h sm">Week</h2>
@@ -663,12 +670,6 @@ function setupCalendar() {
           <button type="button" data-action="week-start" data-v="0" aria-pressed="${ws === 0}">Sunday</button>
         </span></div></section>`;
 }
-const setupAppearance = () => `<section class="card"><h2 class="h sm">Look</h2>
-      ${homePicker()}${{ photo: '<p class="hint">Your background photo takes the place of the sky.</p>', colour: '<p class="hint">Your background colour takes the place of the sky.</p>', gradient: '<p class="hint">Your gradient takes the place of the sky.</p>' }[backKind()] || ''}
-      <div class="sechead wrap"><span>Light or dark</span>
-        <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) =>
-          `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div></section>
-    <section class="card"><a class="lockrow" href="#look"><span>Customise colours, backgrounds and animations</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></a></section>`;
 const setIcon24 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Setup is a short menu; each part opens on a screen of its own. The name, its icon, what it says underneath, and its screen
 const SECTIONS = {
@@ -676,7 +677,8 @@ const SECTIONS = {
   'set-payday': ['Payday', '<rect x="3" y="6.500" width="18" height="11" rx="2.500"/><circle cx="12" cy="12" r="2.600"/><path d="M6.500 12h.01M17.500 12h.01"/>', () => [state.settings.pay ? payRule(state.settings.pay) : 'Not set'], () => payCard()],
   'set-remind': ['Reminders', '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', () => [ui.remind.on ? `${LEADS.find(([v]) => v === ui.remind.lead)[1]} before each shift` : 'Off'], () => remindCard()],
   'set-calendar': ['Calendar and notes', '<path d="M6.500 4h11A1.500 1.500 0 0 1 19 5.500V15l-5 5H6.500A1.500 1.500 0 0 1 5 18.500v-13A1.500 1.500 0 0 1 6.500 4zM14 20v-3.500a1.500 1.500 0 0 1 1.500-1.500H19M8.500 8.500h7M8.500 12h4"/>', () => ['What shows under your calendar'], setupCalendar],
-  'set-look': ['Appearance', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>', () => [HOMES.find(([v]) => v === shownHome())[1], THEMES.find(([v]) => v === ui.theme)[1].toLowerCase()], setupAppearance],
+  'look': ['Appearance', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>', () => [HOMES.find(([v]) => v === shownHome())[1], THEMES.find(([v]) => v === ui.theme)[1].toLowerCase()], null],   // on a screen of its own, in look.js
+  'set-cal': ['Apple Calendar', '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2.200 2.200L15.500 13"/>', () => [ui.cal.on && Native.plus ? 'Kept up to date' : 'Off'], () => calCard()],
   'set-files': ['Share and back up', '<path d="M12 15V4M8.500 7L12 3.500 15.500 7"/><path d="M7 10.500H6A1.500 1.500 0 0 0 4.500 12v7A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500h-1"/>', () => [ui.lastBackup ? `Last backup ${fmtShort(ui.lastBackup)}` : 'Send a roster, or save everything'], () => filesCard()],
   'set-about': ['About', '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>', () => ['The guide, Vigilia Plus and help'], () => aboutCard()]
 };
@@ -812,6 +814,11 @@ function sheetType(s) {
       </div>
     </div>
     <div class="field">
+      <label for="f-brk">Unpaid break in minutes (optional)</label>
+      <input class="input" type="number" id="f-brk" data-field="brk" inputmode="numeric" min="0" max="240" step="5" placeholder="e.g. 30" value="${esc(d.brk || '')}">
+      <small class="muted">Taken off when Vigilia adds up your hours. The finish time doesn’t change.</small>
+    </div>
+    <div class="field">
       <span class="lbl">Start time rules</span>
       ${d.rules.map((r, i) => `<div class="rule">
         <div class="daychips" role="group" aria-label="Days for rule ${i + 1}">${weekOrder().map(wd =>
@@ -929,7 +936,7 @@ function openType(id) {
   openSheet({ kind: 'type', err: '',
     draft: t
       ? { ...t, len: t.len == null ? '' : String(t.len), rules: t.rules.map(r => ({ days: [...r.days], start: r.start })) }
-      : { id: null, name: '', label: '', color: fresh, start: '', len: '', rules: [], off: false, leave: false } });
+      : { id: null, name: '', label: '', color: fresh, start: '', len: '', brk: '', rules: [], off: false, leave: false } });
 }
 function saveType() {
   const d = sheet.draft;
@@ -943,6 +950,10 @@ function saveType() {
     if (!(len > 0 && len <= 24)) return fail('Length must be more than 0 and no more than 24 hours.');
     len = Math.round(len * 100) / 100;
   }
+  const brk = Number(String(d.brk || '').trim() || 0);
+  if (!(Number.isInteger(brk) && brk >= 0 && brk <= 240)) return fail('A break is a whole number of minutes, up to 240.');
+  if (brk && !len) return fail('Give the shift a length as well, so the break can come off it.');
+  if (brk && brk >= len * 60) return fail('The break can’t be as long as the shift.');
   const seen = new Set();
   for (const r of d.rules) {
     if (!r.days.length) return fail('Tick at least one day in each start time rule.');
@@ -954,7 +965,7 @@ function saveType() {
   }
   const clean = {
     name: name.slice(0, 30), label: d.label.trim().slice(0, 5), color: safeColor(d.color),
-    start: /^\d{2}:\d{2}$/.test(d.start) ? d.start : '', off: !!d.off || !!d.leave, leave: !!d.leave, len,
+    start: /^\d{2}:\d{2}$/.test(d.start) ? d.start : '', off: !!d.off || !!d.leave, leave: !!d.leave, len, brk,
     rules: d.rules.map(r => ({ days: [...r.days].sort(), start: r.start }))
   };
   if (d.id) Object.assign(typeById(d.id), clean);
@@ -1150,7 +1161,10 @@ document.addEventListener('click', e => {
     case 'plus-restore': restorePlus(); break;
     case 'picture': openPicture(); break;
     case 'pic-range': case 'pic-step': case 'pic-person': case 'pic-share': case 'pic-look': pictureAction(a, el); break;
-    case 'backup': needPlus('backup', shareBackup); break;
+    case 'backup': shareBackup(); break;
+    case 'hours-on': case 'hours-span': hoursAction(a, el); break;
+    case 'cal-on': case 'cal-who': case 'cal-leave': case 'cal-settings': calAction(a, el); break;
+    case 'look-tab': lookTabTo(el.dataset.v); break;
     case 'share-open': needPlus('backup', openShare); break;
     case 'share-person': shareRoster(el.dataset.id); break;
     case 'file-open': openFile(); break;

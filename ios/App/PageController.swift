@@ -41,17 +41,23 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         web.isInspectable = true
         #endif
         view.addSubview(web)
+        NotificationCenter.default.addObserver(forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.tell("window.Vigilia.text(n)", ["n": self.textScale])
+        }
         Shop.shared.changed = { [weak self] on in self?.tell("window.Vigilia.plus(on)", ["on": on]) }
         load()
     }
 
     /// Loads the page with everything it needs to draw the calendar straight away.
-    private func load() {
+    private func load(at screen: String? = nil, still: Bool = false) {
         ready = false
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
         var boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
         boot["tester"] = false
+        boot["text"] = textScale
+        boot["still"] = still
         #if TESTER
         boot["tester"] = true
         #endif
@@ -63,20 +69,30 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         #endif
         u.addUserScript(WKUserScript(source: "window.__boot=\(json);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         var home = Self.home
+        if let s = screen, let u = URL(string: Self.home.absoluteString + "#" + s) { home = u }
         #if DEBUG
         if let h = TestSetup.value("hash"), let u = URL(string: home.absoluteString + "#" + h) { home = u }
         if let js = TestSetup.value("js") { runWhenReady(js) }
         #endif
         web.load(URLRequest(url: home))
     }
-    // iOS ends a web view's process when memory runs short; start it again from what was saved
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
+    // iOS ends a web view's process when memory runs short. Start it again from what was saved, on the same screen.
+    // Twice within a minute means this phone is struggling, so the second time the sky keeps still until Vigilia is next opened
+    private var ended = Date.distantPast
+    private var screen: String?   // which one is showing, as the page tells it
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        let again = Date().timeIntervalSince(ended) < 60
+        ended = Date()
+        load(at: screen, still: again)
+    }
 
     #if DEBUG
     private func runWhenReady(_ js: String, after wait: Double = 4) {   // a slow Mac can take longer than that to draw the page
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if self.ready { self.tell(js) } else { self.runWhenReady(js, after: 1) } }
     }
     #endif
+    /// The text size picked in the iPhone's settings, where 1 is the usual one
+    private var textScale: Double { Double(UIFontMetrics(forTextStyle: .body).scaledValue(for: 100) / 100) }
     private func tell(_ code: String, _ args: [String: Any] = [:]) {
         guard ready else { return }
         web.callAsyncJavaScript(code, arguments: args, in: nil, in: .page)
@@ -141,6 +157,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             let saved = SkyArt.save(p, key: k)
             if saved { WidgetCenter.shared.reloadAllTimelines() }
             reply(saved, nil)
+        case "screen": screen = m["v"] as? String; reply(true, nil)
         case "tick": tick.selectionChanged(); reply(true, nil)
         case "bar":
             lightBar = m["light"] as? Bool ?? false
@@ -157,6 +174,14 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         case "settings":
             if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
             reply(true, nil)
+        case "app-settings":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            reply(true, nil)
+        case "cal-on": RosterCalendar.turnOn { reply($0.rawValue, nil) }
+        case "cal-off": RosterCalendar.turnOff(); reply(true, nil)
+        case "cal":
+            guard let list = m["events"] as? [[String: Any]] else { return reply(RosterCalendar.Answer.fail.rawValue, nil) }
+            RosterCalendar.update(list.compactMap(RosterCalendar.Entry.init)) { reply($0.rawValue, nil) }
         case "icon":
             let n = m["name"] as? String ?? ""
             UIApplication.shared.setAlternateIconName(n.isEmpty ? nil : n) { e in DispatchQueue.main.async { reply(e == nil, nil) } }

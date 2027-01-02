@@ -1,6 +1,6 @@
 'use strict';
 /* The widgets' skies. The page draws them, so they always match the app: four times of day, square for the small widget and wide for the others. */
-const ART_VERSION = 4, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
+const ART_VERSION = 5, ART_HOURS = { dawn: 6.2, day: 11, dusk: 18.4, night: 23.5 };
 const keptLook = () => Native.plus ? mine().look : PLAIN;                       // what's saved, not what's being tried on
 const keptScene = () => Native.plus && PAID_HOMES.includes(mine().home) && mine().home;
 const plainWidgets = () => mine().home === 'simple';
@@ -16,18 +16,26 @@ function artSVG(phase, wide, l = keptLook(), dark = isDark(), own = keptScene())
   return { w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${box}" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="${c[0]}"/><stop offset="${mid}" stop-color="${c[1]}"/><stop offset="${low}" stop-color="${c[2]}"/></linearGradient></defs>
     <rect x="-410" y="-5" width="820" height="${H + 10}" fill="url(#back)"/>${wide ? `<g transform="translate(0.4 0) scale(-1 1)">${flat(true, true)}</g>${own ? '' : `<path fill="${c[3]}" d="M-410 234C-330 222 -250 238 -170 248S-50 249 1 240.7V301H-410z"/><path fill="${c[4]}" d="M-410 262C-320 250 -240 268 -160 274S-50 271.3 1 264.7V301H-410z"/>`}` : ''}${flat(false)}</svg>` };
 }
-async function artPicture(phase, wide) {
-  const a = artSVG(phase, wide), img = new Image();
-  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(a.svg); });
-  const cv = document.createElement('canvas'); cv.width = a.w; cv.height = a.h;
-  cv.getContext('2d').drawImage(img, 0, 0, a.w, a.h);
-  return cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+// Turns a drawing into a small photograph. One at a time, and letting go of the drawing straight after: iOS keeps hold of each one it's shown, and they're big
+let camera = Promise.resolve();
+function photograph(svg, w, h, quality) {
+  const take = async () => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image(), cv = document.createElement('canvas');
+    try {
+      await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+      cv.width = w; cv.height = h || Math.round(img.naturalHeight * w / img.naturalWidth); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', quality);
+    } finally { img.onload = img.onerror = null; img.removeAttribute('src'); URL.revokeObjectURL(url); cv.width = cv.height = 0; }
+  };
+  const shot = camera.then(take); camera = shot.catch(() => {}); return shot;
 }
+const artPicture = async (phase, wide) => { const a = artSVG(phase, wide); return (await photograph(a.svg, a.w, a.h, 0.88)).split(',')[1]; };
 let drawingArt = false, artTimer = null;
-const sendArtSoon = () => { clearTimeout(artTimer); artTimer = setTimeout(sendArt, 1200); };   // waits for someone to finish sliding through colours
+const sendArtSoon = () => { clearTimeout(artTimer); artTimer = setTimeout(sendArt, currentView() === 'look' ? 9000 : 1200); };   // waits for someone to finish trying things
 async function sendArt() {
   const l = keptLook(), key = JSON.stringify([ART_VERSION, keptScene(), l.theme, l.accent, l.who, l.sex, l.form, isDark()]);
-  if (plainWidgets() || Native.art === key || drawingArt) return;
+  if (plainWidgets() || Native.art === key) return;
+  if (drawingArt) { sendArtSoon(); return; }
   drawingArt = true;
   try {
     const pics = {};

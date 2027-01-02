@@ -5,7 +5,8 @@ const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PLUS_POINTS = {
   compare: ['Compare rosters', 'Add other people and see every day you’re both off.'],
   leave: ['Compare leave', 'See who’s off, working or on leave during yours.'],
-  backup: ['Share and back up', 'Send your roster to someone, or save it and restore it later.'],
+  cal: ['Apple Calendar', 'Your shifts in Apple Calendar, kept up to date, to share with anyone.'],
+  backup: ['Share rosters', 'Send your roster to someone, and add the ones they send you.'],
   look: ['Make it yours', 'Eight more looks, from On Duty to Spiritual, a look of its own for each roster, colour themes, your own photo, weather, fonts and app icons.']
 };
 const lockedRow = (why, text) => `<button type="button" class="lockrow" data-action="plus" data-why="${why}">${LOCK}<span>${text}</span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>`;
@@ -29,7 +30,7 @@ function sheetPlus(s) {
   return `${sheetHead('Vigilia Plus', 'One payment. Yours for good.')}
     ${VIS[VIS_FOR[s.why] || 'compare']()}
     <ul class="points">${order.map(k => `<li>${TICK}<span><strong>${PLUS_POINTS[k][0]}</strong><small>${PLUS_POINTS[k][1]}</small></span></li>`).join('')}</ul>
-    <p class="hint">No subscription. Your calendar, rosters, notes, payday, reminders, widgets and roster pictures stay free.</p>
+    <p class="hint">No subscription. Your calendar, notes, payday, hours, reminders, widgets, backups and roster pictures stay free.</p>
     ${currentView() === 'plus' ? '' : '<div><a class="tourlink" href="#plus">See everything it adds</a></div>'}
     ${s.msg ? `<p class="${s.ok ? 'muted' : 'err'}" role="alert" style="margin:0">${esc(s.msg)}</p>` : ''}
     <div class="actions stack"><button type="button" class="btn primary big" data-action="plus-buy" ${s.busy ? 'disabled' : ''}>${s.busy ? 'One moment' : Native.price ? `Unlock for ${esc(Native.price)}` : 'Unlock'}</button>

@@ -28,6 +28,7 @@ jobs:
           xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           [ "$(uname -m)" = arm64 ] || xcrun simctl spawn "$DEV" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true   # the Intel Macs have no graphics chip, and the moving sky takes all they have
+          xcrun simctl privacy "$DEV" grant calendar io.github.brandoz17440.vigilia || true
           cd ios && xcodebuild -project Vigilia.xcodeproj -scheme Vigilia -destination "platform=iOS Simulator,id=$DEV" -derivedDataPath build/dd -retry-tests-on-failure -test-iterations 3 ${ONLY:+-only-testing:VigiliaUITests/VigiliaUITests/$ONLY} test-without-building > /tmp/vigilia/test.log 2>&1; R=$?
           grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" /tmp/vigilia/test.log | head -80; exit $R
       - name: Keep the photographs and logs

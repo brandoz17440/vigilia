@@ -51,8 +51,8 @@ shot x 14 -fresh -demo one -withplus -uijson '{"home":"lighthouse"}'; shot widge
 shot x 14 -fresh -demo one -withplus -uijson '{"home":"spiritual"}' -lookjson '{"form":"meditate"}'; shot widgets-spiritual 5 -widgets -lettering sage
 shot theme-qr 8 -fresh -demo two -withplus -uijson '{"home":"lighthouse"}' -hash look -js "0;themeAction('theme-share',{dataset:{}});sheet.view='qr';renderSheet();"
 shot theme-share 8 -fresh -demo two -withplus -uijson '{"home":"cosmos"}' -hash look -js "0;themeAction('theme-share',{dataset:{}});"
-shot picker 8 -fresh -demo two -withplus -hash look -js "0;document.querySelector('.hue').scrollIntoView({block:'center'});"
-shot grad-picker 8 -fresh -demo two -hash look -uijson '{"bg":{"mode":"gradient","pattern":"none"}}' -js "0;document.querySelector('.grads').scrollIntoView({block:'center'});"
+shot picker 8 -fresh -demo two -withplus -hash look/colours -js "0;document.querySelector('.hue').scrollIntoView({block:'center'});"
+shot grad-picker 8 -fresh -demo two -hash look/background -uijson '{"bg":{"mode":"gradient","pattern":"none"}}' -js "0;document.querySelector('.grads').scrollIntoView({block:'center'});"
 shot own-theirs 8 -fresh -demo two -withplus -js "0;OWN.j=cleanDesign({home:'cosmos',look:{theme:'evening'},tones:{D:'#b02a4c'}});ui.person='j';render();"
 # backgrounds, weather, payday and the guide
 shot back-colour 6 -fresh -demo two -withplus -uijson '{"bg":{"mode":"colour","colour":"#7a2e4d","pattern":"mandala","strength":1.8},"glow":{"shared":"#e0a21b","off":"","leave":"","today":""}}'
@@ -64,7 +64,7 @@ shot tip 6 -fresh -demo one -withtips
 shot guide 6 -fresh -demo one -hash guide
 shot plus 6 -fresh -demo one -hash plus
 shot plus-2 8 -fresh -demo one -hash plus -js "0;document.querySelector('[data-feature=weather]').scrollIntoView({block:'center'});"
-shot customise 8 -fresh -demo one -withplus -hash look -js "0;document.querySelector('.patterns').scrollIntoView({block:'center'});"
+shot customise 8 -fresh -demo one -withplus -hash look/background -js "0;document.querySelector('.patterns').scrollIntoView({block:'center'});"
 # every popup, to see that its buttons are there
 pop() { shot "popup-$1" 8 -fresh -demo two "${@:3}" -js "0;${2/FILE/JSON.stringify($FILE)}"; }
 pop day "document.querySelector('.grid [data-action=day]:nth-child(9)').click();"
@@ -85,3 +85,11 @@ shot x 5 -fresh; C=$(xcrun simctl get_app_container "$DEV" $ID data); mkdir -p "
 printf '%s' '{"app":"shift-roster","version":1,"exported":"2026-12-28T00:00:00Z","data":{"people":[{"id":"r","name":"Riley"},{"id":"a","name":"Alex"}],"types":[{"id":"x","name":"Day","label":"D","color":"#2563c9","start":"06:00","len":12}],"patterns":{"r":[{"start":"2026-12-01","slots":["x","x","off","off"]}]}}}' > "$C/Documents/roster-backup-2026-12-28.json"
 xcrun simctl openurl "$DEV" "file://$C/Documents/roster-backup-2026-12-28.json"; sleep 9; xcrun simctl io "$DEV" screenshot --type=png $OUT/opened-web-backup.png 2>/dev/null
 rm -f $OUT/warm.png $OUT/x.png
+# build 13: Appearance's tabs, hours, Apple Calendar, and the text size set in the iPhone's settings
+for t in look colours background motion calendar themes; do shot tab-$t 7 -fresh -demo two -withplus -hash look/$t; done
+for h in week month pay; do shot hours-$h 7 -fresh -demo one -uijson "{\"hours\":{\"on\":true,\"span\":\"$h\",\"cut\":1}}" -js "0;document.querySelector('#hours').scrollIntoView({block:'center'});"; done
+shot set-cal 7 -fresh -demo two -withplus -hash set-cal -uijson '{"cal":{"on":true,"leave":true,"who":[]}}'
+for z in extra-extra-extra-large accessibility-extra-large; do xcrun simctl ui "$DEV" content_size $z; sleep 2; shot text-$z-calendar 7 -fresh -demo two -withplus; shot text-$z-setup 7 -fresh -demo two -withplus -hash setup; shot text-$z-motion 7 -fresh -demo two -withplus -hash look/motion; done; xcrun simctl ui "$DEV" content_size large
+# iOS ends the page when memory runs short: Vigilia should come back on the same screen, and keep still the second time
+shot page-before 9 -fresh -demo two -withplus -hash look -uijson '{"home":"spiritual"}'
+for n in 1 2; do pkill -9 -f 'com.apple.WebKit.WebContent'; sleep 14; xcrun simctl io "$DEV" screenshot --type=png $OUT/page-ended-$n.png 2>/dev/null; done

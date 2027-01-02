@@ -70,7 +70,7 @@ function themePic(d, c = []) {
   return `<span class="mini${mode === 'look' && d.home === 'simple' ? ' simple' : d.home === 'duty' && mode === 'look' ? ' duty' : ''}" aria-hidden="true" ${back ? `style="background:${back}"` : ''}>${pic}<i class="mt"><b></b><b></b></i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s${x === '.' ? '' : ` style="background:${cols['dan'.indexOf(x)]}"`}></s>`).join('')}</i></span>`;
 }
 
-/* ---------- On the Customise screen ---------- */
+/* ---------- Under Appearance ---------- */
 function whoseLook() {
   if (!Native.plus || crew().length < 2) return '';
   const p = lookFor && inCrew(lookFor) && lookFor !== meId() ? lookFor : '', name = p && esc(personById(p).name);
@@ -80,12 +80,20 @@ function whoseLook() {
       <p class="hint">${OWN[p] ? `Everything below changes ${name}’s roster only.` : `${name}’s roster wears your look. Give it one of its own to change it.`}</p>` : '<p class="hint">Pick someone else to give their calendar a look of its own. Every other screen, and your widgets, wear yours.</p>'}</section>`;
 }
 const plainCopy = () => !!lookFor && lookFor !== meId() && inCrew(lookFor) && !OWN[lookFor];   // a roster that wears yours: nothing of its own to change
+// Shift colours, beside the preview. Yours change the shift types themselves; a roster with its own look keeps its own
+const toneType = () => state.types.find(t => t.id === toneAtType) || state.types[0];
 function tonesCard() {
-  if (!worn) return '';
-  const list = state.types.filter(t => !t.off || t.leave), t = list.find(x => x.id === toneAtType) || list[0]; if (!t) return '';
-  return `<section class="card"><h3 class="h sm">Shift colours</h3><p class="hint">For this roster only.</p>
-      <div class="picks" role="group" aria-label="Which shift">${list.map(x => `<button type="button" class="chip" data-action="look-tone" data-v="${esc(x.id)}" aria-pressed="${x === t}"><i class="gdot" style="background:${colourOf(x)}"></i>${esc(x.name)}</button>`).join('')}</div>
-      ${colourPicker('tone', colourOf(t), { act: 'look-tone', attr: 'c', own: ['look-tone', `Your own colour for ${esc(t.name)}`] })}</section>`;
+  const t = toneType(); if (!t) return worn ? '' : `<section class="card"><h3 class="h sm">Shift colours</h3><p class="muted">Add your shift types first, then pick their colours here.</p><div><a class="btn sm" href="#set-roster">Rosters and shifts</a></div></section>`;
+  const others = crew().length > 1, who = worn && personById(worn);
+  return `<section class="card" id="tones"><h3 class="h sm">Shift colours</h3>${who ? `<p class="hint">These change on ${esc(who.name)}’s calendar only.</p>` : others ? '<p class="hint">Everyone’s calendar uses these, unless a roster has shift colours of its own.</p>' : ''}
+      <div class="picks" role="group" aria-label="Which shift">${state.types.map(x => { const c = colourOf(x); return `<button type="button" class="chip tone" data-action="look-tone" data-v="${esc(x.id)}" aria-pressed="${x === t}"><i aria-hidden="true" style="background:${c};color:${textOn(c)}">${esc(labelOf(x))}</i>${esc(x.name)}</button>`; }).join('')}</div>
+      ${colourPicker('tone', colourOf(t), { act: 'look-tone', attr: 'c', own: ['look-tone', `Your own colour for ${esc(t.name)}`] })}
+      <div><button type="button" class="tourlink" data-action="edit-type" data-id="${esc(t.id)}">Change ${esc(t.name)}’s label, times or break</button></div></section>`;
+}
+function setTone(c, done) {
+  const t = toneType(); if (!t) return;
+  if (worn) tones[t.id] = c; else { t.color = c; if (done) { undoSnap = null; lastSaved = JSON.stringify(state); persist(); } }
+  const i = $('#tones .tone[aria-pressed="true"] i'); if (i) { i.style.background = c; i.style.color = textOn(c); }
 }
 let toneAtType = '';
 function themesCard() {
@@ -98,7 +106,7 @@ function themesCard() {
 function sheetThemeShare(s) {
   const code = themeCode(s.name), r = readTheme(code), back = '<button type="button" class="btn" data-action="theme-view" data-v="">Back</button>';
   if (s.view === 'qr') return `${sheetHead('Scan to get this theme', 'Point another iPhone’s camera at it, then tap the link.')}<div class="qrbox">${QR.svg(THEME_PAGE + code)}</div><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="sheet-close">Done</button></div>`;
-  if (s.view === 'code') return `${sheetHead('Theme code', 'Paste it into a message. In Vigilia they tap “Add a theme” under Customise.')}<p class="codebox" id="theme-code">${code}</p><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="theme-copy">${s.copied ? 'Copied' : 'Copy'}</button></div>`;
+  if (s.view === 'code') return `${sheetHead('Theme code', 'Paste it into a message. In Vigilia they tap “Add a theme” in Setup, under Appearance, Themes.')}<p class="codebox" id="theme-code">${code}</p><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="theme-copy">${s.copied ? 'Copied' : 'Copy'}</button></div>`;
   return `${sheetHead('Share this look', 'Only the look goes. Your shifts, notes and names stay with you.')}
     <div class="themehead">${themePic(r.d, r.c)}<div class="field grow"><label for="th-name">Name it</label><input class="input" id="th-name" maxlength="30" autocomplete="off" value="${esc(s.name)}"></div></div>
     <div class="rows"><button type="button" class="row" data-action="theme-file"><span class="grow">Send a file<small>By Messages, AirDrop or email.${look.photo && Native.plus && Native.photo ? ' Your background photo goes with it.' : ''}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
@@ -128,12 +136,13 @@ async function photoData() {   // the background photo, small enough to send
 async function useTheme(s) {
   const t = s.theme, map = s.tones ? tonesFrom(t) : {};
   closeSheet();
-  if (!Native.plus) {   // the free parts stay; the rest can be looked at on the Customise screen
+  if (!Native.plus) {   // the free parts stay; the rest can be looked at under Appearance
+    keepTheme(`Before ${t.n}`, themeCode(`Before ${t.n}`, mine()));
     ui.bg = copyOf(t.d.bg); ui.glow = { ...t.d.glow }; ui.pace = t.d.pace === 'lively' ? 'calm' : t.d.pace; if (!PAID_HOMES.includes(t.d.home)) ui.home = t.d.home;
     for (const x of state.types) if (map[x.id]) x.color = map[x.id];
     saveUI(); look = { ...t.d.look };
     if (paidParts(t.d).length) { location.hash = 'look'; setTimeout(() => { trying = PAID_HOMES.includes(t.d.home) ? t.d.home : false; look = { ...t.d.look }; applyLook(); render(); }, 60); }
-    applyLook(); commit(`${t.n} is on`); return;
+    applyLook(); commit(`${t.n} is on`); showToast(`${t.n} is on. Your old look is saved under Themes`, false); return;
   }
   keepTheme(`Before ${t.n}`, themeCode(`Before ${t.n}`, s.for && s.for !== 'all' && OWN[s.for] ? OWN[s.for] : mine()));
   let photo = false;

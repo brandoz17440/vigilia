@@ -9,7 +9,7 @@ final class SavedItems {
         return dir
     }()
     private let file = SavedItems.folder.appendingPathComponent("saved.json")
-    private let allowed: Set<String> = ["roster", "ui", "look"]
+    private let allowed: Set<String> = ["roster", "ui", "look", "own", "themes"]
     private(set) var items: [String: String]
     private var pending: DispatchWorkItem?
 
