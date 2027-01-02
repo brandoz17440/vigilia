@@ -184,6 +184,10 @@ header.top {
 :is([data-back="sky"], [data-back="scene"], [data-back="duty"]) #hero:has(.small) { min-height: 56px; padding-top: 2px; }
 :is([data-back="sky"], [data-back="scene"], [data-back="duty"], [data-back="drawn"]) #now .nt:not(.wide) { max-width: 5.6em; }
 [data-back="drawn"] #now .nd { max-width: 54vw; text-wrap: pretty; }   /* wraps before it reaches the drawing */
+:is([data-back="sky"], [data-back="scene"]) #now .nd { max-width: 60vw; text-wrap: pretty; }
+[data-back="scene"][data-over="light"] #now { position: relative; isolation: isolate; }   /* soft shade, so the words read over the mist */
+[data-back="scene"][data-over="light"] #now::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 14% 26% -56px -70px; background: radial-gradient(closest-side, rgba(28, 44, 72, 0.82), rgba(28, 44, 72, 0.62) 55%, rgba(28, 44, 72, 0)); }
+[data-back="scene"][data-over="light"] #now .nd + .nd { color: var(--over); }
 :is([data-back="sky"], [data-back="scene"], [data-back="duty"], [data-back="drawn"]) #now .nd { text-shadow: 0 1px 3px rgba(9, 16, 40, 0.4); }
 [data-float][data-over="light"]:not([data-back="photo"]) { --lamp: #ffd98a; }
 [data-float][data-over="light"]:not([data-back="photo"]) header :is(.roundbtn, #who-pick) { background-color: rgba(9, 16, 40, 0.3); }
