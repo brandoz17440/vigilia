@@ -49,7 +49,7 @@ function loadLook() {
   try { kept = JSON.parse(Native.get(KEY_LOOK) || 'null'); look = cleanLook(kept); } catch (_) { look = { ...PLAIN }; }
   if (kept && kept.theme === 'philosophical') { ui.home = 'philosophical'; saveUI(); Native.set(KEY_LOOK, JSON.stringify(look)); }   // it was a colour theme before it became a look of its own
 }
-// People without Plus can try anything on the Customise screen; it goes back when they leave.
+// People without Plus can try anything under Appearance; it goes back when they leave.
 const shownLook = () => (Native.plus || currentView() === 'look') ? look : PLAIN;
 let trying = false;   // one of the Plus looks, being tried on without Plus
 const shownHome = () => currentView() === 'look' && trying ? trying : PAID_HOMES.includes(ui.home) && !Native.plus ? 'first' : ui.home;
@@ -106,21 +106,23 @@ function viewLook() {
   const bg = ui.bg, g = ui.glow[glowDay], gr = bg.grad, sky = { first: 'The sky', simple: 'Plain', philosophical: 'The summit', duty: 'The scene' }[shownHome()] || 'The scene';
   const backs = [['look', sky], ['colour', 'Colour'], ['gradient', 'Gradient'], ['photo', 'Photo']], on = ['photo', 'colour', 'gradient'].includes(kind) ? kind : 'look';
   const swatchPattern = id => { if (id === 'none') return ''; const u = id === 'mandala' ? mandalaSVG(ink) : patternTile(id, ink).svg, t = id === 'mandala' ? null : patternTile(id, ink), z = { stars: 0.34, contours: 0.3, shapes: 0.42, waves: 0.42, flower: 0.6, moons: 0.42, lotus: 0.44, soul: 0.32 }[id]; return ` style="background-image:url(&quot;${short(uri(u))}&quot;);background-size:${t ? `${t.w * z}px ${t.h * z}px` : '92px 92px'}"`; };
-  return `${backBar('set-look', 'Appearance', 'Customise', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
-    ${tipCard('look')}
-    ${plainCopy() ? '' : pinned()}
-    ${whoseLook()}${plainCopy() ? '' : rest()}`;
-  function rest() { return `
-    ${Native.plus ? '' : `<section class="card unlock tight"><p>Try anything here. What’s marked Plus stays once you unlock Vigilia Plus; the rest is yours to keep.</p>
-      <div><button type="button" class="btn primary" data-action="plus" data-why="look">${LOCK} Unlock with Vigilia Plus</button></div></section>`}
-    <section class="card"><h3 class="h sm">Look</h3>${homePicker()}</section>
+  const shut = plainCopy(), tabs = {   // a screen or so each
+    look: () => `${whoseLook()}
+    <section class="card"><h3 class="h sm">Look</h3>${homePicker()}${{ photo: '<p class="hint">Your background photo takes the place of the sky.</p>', colour: '<p class="hint">Your background colour takes the place of the sky.</p>', gradient: '<p class="hint">Your gradient takes the place of the sky.</p>' }[kind] || ''}</section>
     ${hasFigure() ? figureCard() : shownHome() === 'spiritual' ? soulCard() : ''}
+    <section class="card"><div class="sechead"><h3 class="h sm">App icon</h3>${lockTag()}</div>
+      <div class="icons">${ICONS.map(([v, l]) => `<button type="button" class="icon" data-action="look-icon" data-v="${v}" aria-pressed="${Native.icon === v}"><img src="icons/${v || 'Night'}.png" alt="" width="58" height="58"><span>${l}</span></button>`).join('')}</div>
+    </section>`,
+    colours: () => `
+    <section class="card"><div class="sechead wrap"><h3 class="h sm">Light or dark</h3>
+      <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) => `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div></section>
     <section class="card"><div class="sechead"><h3 class="h sm">Colours</h3>${lockTag()}</div>
       <div class="themes">${LOOKS.map(t => { const c = t[dark ? 'dark' : 'light']; return `<button type="button" class="theme" data-action="look-theme" data-v="${t.id}" aria-pressed="${look.theme === t.id}" style="background:${c.bg};color:${c.ink};border-color:${c.line}">
         <span class="dots"><i style="background:${c.surface};border-color:${c.line}"></i><i style="background:${c.accent}"></i><i style="background:${c.ink}"></i></span>${t.name}</button>`; }).join('')}</div>
       <span class="lbl">Accent colour</span>
       ${colourPicker('accent', look.accent, { first: ['Suggested', ACCENTS.filter(c => c !== base.accent).map(c => [c, c, `Accent ${c}`])], lead: [['', base.accent, 'Theme colour']], fallback: base.accent, act: 'look-accent', own: ['look-accent', 'Your own accent colour'] })}</section>
-    ${tonesCard()}
+    ${tonesCard()}`,
+    background: () => `
     <section class="card"><h3 class="h sm">Background</h3>
       <div class="picks" role="group" aria-label="Background">${backs.map(([v, l]) => `<button type="button" class="chip" data-action="bg-mode" data-v="${v}" aria-pressed="${on === v}">${v === 'photo' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</div>
       ${on === 'colour' ? colourPicker('ground', bg.colour, { first: ['Suggested', GROUNDS.map((c, i) => [c, c, `Background colour ${i + 1}`])], act: 'bg-colour', own: ['look-ground', 'Your own background colour'] }) : ''}
@@ -134,28 +136,44 @@ function viewLook() {
       <span class="lbl">Pattern</span>
       <div class="patterns" role="group" aria-label="Pattern">${PATTERNS.map(([v, l]) => `<button type="button" class="pattern" data-action="bg-pattern" data-v="${v}" aria-pressed="${bg.pattern === v}"><i${swatchPattern(v)}></i><span>${l}</span></button>`).join('')}</div>
       ${bg.pattern === 'none' ? '' : `<div class="picks" role="group" aria-label="How strong the pattern is">${STRENGTHS.map(([v, l]) => `<button type="button" class="chip" data-action="bg-strength" data-v="${v}" aria-pressed="${bg.strength === v}">${l}</button>`).join('')}</div>
-      <div class="sechead"><span class="grow" id="moving-lab"><strong>Moving pattern</strong> ${lockTag()}</span><button type="button" class="switch" role="switch" aria-checked="${look.moving}" aria-labelledby="moving-lab" data-action="look-flip" data-k="moving"><span></span></button></div>`}</section>
-    <section class="card"><h3 class="h sm">Glow</h3>
-      <div class="picks" role="group" aria-label="Which days glow">${GLOW_DAYS.map(([v, l]) => `<button type="button" class="chip" data-action="glow-day" data-v="${v}" aria-pressed="${glowDay === v}">${ui.glow[v] ? `<i class="gdot" style="background:${ui.glow[v] === 'auto' ? 'var(--good)' : ui.glow[v]}"></i>` : ''}${l}</button>`).join('')}</div>
-      <p class="hint">${GLOW_DAYS.find(([v]) => v === glowDay)[2]}${glowDay === 'shared' && !Native.plus ? '. Needs a second person, with Vigilia Plus' : ''}. Payday’s glow is in Setup, under Payday.</p>
-      ${colourPicker('glow', g, { first: ['Suggested', GLOWS.map((c, i) => [i === 0 && glowDay === 'shared' ? 'auto' : c, i === 0 && glowDay === 'shared' ? 'var(--good)' : c, `Glow colour ${i + 1}`])], lead: [['', '', 'No glow']], fallback: '#1c9a5b', act: 'glow-colour', own: ['look-glow', 'Your own glow colour'] })}</section>
-    <section class="card"><h3 class="h sm">Animations</h3>
+      <div class="sechead"><span class="grow" id="moving-lab"><strong>Moving pattern</strong> ${lockTag()}</span><button type="button" class="switch" role="switch" aria-checked="${look.moving}" aria-labelledby="moving-lab" data-action="look-flip" data-k="moving"><span></span></button></div>`}</section>`,
+    motion: () => `
+    <section class="card"><h3 class="h sm">Motion</h3>
       <div class="sechead wrap"><span>Liveliness</span><span class="segmented" role="group" aria-label="Liveliness">${PACES.map(([v, l]) => `<button type="button" data-action="pace" data-v="${v}" aria-pressed="${shownPace() === v}">${v === 'lively' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</span></div>
       ${reduceMotion() ? '<p class="hint">Reduce Motion is on in your iPhone’s Settings, so Vigilia keeps still.</p>' : ''}
       <span class="lbl">Weather ${lockTag()}</span>${pick('weather', WEATHER)}
       <span class="lbl">Changing month or screen ${lockTag()}</span>${pick('moves', MOVES)}
       <span class="lbl">What falls on payday ${lockTag()}</span>${pick('falls', FALLS)}
       ${look.falls === 'emoji' ? `<div class="field"><label for="look-emoji">Your emoji</label><input class="input auto" id="look-emoji" data-swap maxlength="12" autocomplete="off" value="${esc(look.emoji)}"></div>` : ''}
-      <div><button type="button" class="btn sm" data-action="pay-play">See it fall</button></div></section>
+      <div><button type="button" class="btn sm" data-action="pay-play">See it fall</button></div></section>`,
+    calendar: () => `
     <section class="card"><div class="sechead"><h3 class="h sm">Calendar</h3>${lockTag()}</div>
       <span class="lbl">Day squares</span>${pick('shape', SHAPES)}
       <span class="lbl">Size</span>${pick('size', SIZES)}
       <span class="lbl">Lettering</span>${pick('font', FONTS)}</section>
-    <section class="card"><div class="sechead"><h3 class="h sm">App icon</h3>${lockTag()}</div>
-      <div class="icons">${ICONS.map(([v, l]) => `<button type="button" class="icon" data-action="look-icon" data-v="${v}" aria-pressed="${Native.icon === v}"><img src="icons/${v || 'Night'}.png" alt="" width="58" height="58"><span>${l}</span></button>`).join('')}</div>
-    </section>
-    ${themesCard()}`; }
+    <section class="card"><h3 class="h sm">Glow</h3>
+      <div class="picks" role="group" aria-label="Which days glow">${GLOW_DAYS.map(([v, l]) => `<button type="button" class="chip" data-action="glow-day" data-v="${v}" aria-pressed="${glowDay === v}">${ui.glow[v] ? `<i class="gdot" style="background:${ui.glow[v] === 'auto' ? 'var(--good)' : ui.glow[v]}"></i>` : ''}${l}</button>`).join('')}</div>
+      <p class="hint">${GLOW_DAYS.find(([v]) => v === glowDay)[2]}${glowDay === 'shared' && !Native.plus ? '. Needs a second person, with Vigilia Plus' : ''}. Payday’s glow is in Setup, under Payday.</p>
+      ${colourPicker('glow', g, { first: ['Suggested', GLOWS.map((c, i) => [i === 0 && glowDay === 'shared' ? 'auto' : c, i === 0 && glowDay === 'shared' ? 'var(--good)' : c, `Glow colour ${i + 1}`])], lead: [['', '', 'No glow']], fallback: '#1c9a5b', act: 'glow-colour', own: ['look-glow', 'Your own glow colour'] })}</section>`,
+    themes: () => themesCard()
+  };
+  return `${backBar('setup', 'Setup', 'Appearance', '<button type="button" class="btn sm" data-action="look-reset">Reset</button>')}
+    ${tipCard('look')}
+    ${shut ? '' : pinned()}
+    ${shut ? whoseLook() : `${Native.plus ? '' : `<section class="card unlock tight"><p>Try anything here. What’s marked Plus stays once you unlock Vigilia Plus; the rest is yours to keep.</p>
+      <div><button type="button" class="btn primary" data-action="plus" data-why="look">${LOCK} Unlock with Vigilia Plus</button></div></section>`}${tabs[lookTab]()}`}`;
 }
+const LOOK_TABS = [['look', 'Look'], ['colours', 'Colours'], ['background', 'Background'], ['motion', 'Motion'], ['calendar', 'Calendar'], ['themes', 'Themes']];
+let lookTab = 'look';
+// Another tab. If the page has been scrolled, it starts again from just under the preview
+function lookTabTo(v) {
+  if (!LOOK_TABS.some(([x]) => x === v)) return;
+  lookTab = v; Native.send({ t: 'tick' });
+  const stuck = !!$('#pin.stuck'); render(); window.scrollTo({ top: stuck ? pinRest() : 0 });
+  const b = $(`.looktabs [data-v="${v}"]`); if (b) b.focus({ preventScroll: true });
+}
+// How far down the page the preview comes to rest against the top
+const pinRest = () => { const h = $('#main > .backbar'); return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom + window.scrollY + 12 - $('header.top').offsetHeight + 4)) : 0; }
 // Spiritual: which figure, and how it moves
 function soulCard() {
   const row = (k, list) => `<div class="picks" role="group">${list.map(([v, l]) => `<button type="button" class="chip" data-action="look-set" data-k="${k}" data-v="${v}" aria-pressed="${look[k] === v}">${l}</button>`).join('')}</div>`;
@@ -180,7 +198,8 @@ function previewHTML() {
     <div class="pvside"><div class="pvhead"><strong>Preview</strong><button type="button" class="tourlink" data-action="pv-fold" aria-expanded="${!ui.pvSmall}">${ui.pvSmall ? 'Bigger' : 'Smaller'}</button></div>
       <div class="pvgrid" role="img" aria-label="Preview of your calendar">${days.join('')}</div></div>`;
 }
-const pinned = () => `<div class="pin${ui.pvSmall ? ' small' : ''}" id="pin"><div class="pv" id="pv"></div></div>`;
+const pinned = () => `<div class="pin${ui.pvSmall ? ' small' : ''}" id="pin"><div class="pv" id="pv"></div>
+    <div class="looktabs" role="tablist" aria-label="Appearance">${LOOK_TABS.map(([v, l]) => `<button type="button" role="tab" data-action="look-tab" data-v="${v}" aria-selected="${lookTab === v}">${l}</button>`).join('')}</div></div>`;
 let pvWait = 0;
 function drawPreview() { const el = $('#pv'); if (el) el.innerHTML = previewHTML(); }
 const previewSoon = () => { if (!pvWait) pvWait = requestAnimationFrame(() => { pvWait = 0; drawPreview(); }); };
@@ -190,6 +209,9 @@ function playMove(v, box) {
   box.animate(mv.out, { duration: mv.ms[0] * 1.6, easing: 'ease-in', fill: 'forwards' }).onfinish = e => { box.animate(mv.in, { duration: mv.ms[1] * 1.4, easing: mv.ease }); e.target.cancel(); };
 }
 const toneType = () => { const list = state.types.filter(t => !t.off || t.leave); return list.find(t => t.id === toneAtType) || list[0]; };
+/* ---------- Text size ---------- */
+// Follows the size picked in the iPhone's own settings. The calendar's squares and the bars have less room to grow, so they're held back in app.css
+function textSize() { const v = Math.min(1.7, Math.max(0.85, Native.text || 1)); document.documentElement.style.setProperty('--tsr', v); document.documentElement.toggleAttribute('data-big', v > 1.25); }
 async function lookAction(a, el) {
   const v = el.dataset.v;
   if (a === 'look-theme') { look.theme = v; look.accent = ''; }

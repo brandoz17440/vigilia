@@ -70,7 +70,7 @@ function themePic(d, c = []) {
   return `<span class="mini${mode === 'look' && d.home === 'simple' ? ' simple' : d.home === 'duty' && mode === 'look' ? ' duty' : ''}" aria-hidden="true" ${back ? `style="background:${back}"` : ''}>${pic}<i class="mt"><b></b><b></b></i><i class="mg">${'dd..aann....dd'.split('').map(x => `<s${x === '.' ? '' : ` style="background:${cols['dan'.indexOf(x)]}"`}></s>`).join('')}</i></span>`;
 }
 
-/* ---------- On the Customise screen ---------- */
+/* ---------- Under Appearance ---------- */
 function whoseLook() {
   if (!Native.plus || crew().length < 2) return '';
   const p = lookFor && inCrew(lookFor) && lookFor !== meId() ? lookFor : '', name = p && esc(personById(p).name);
@@ -98,7 +98,7 @@ function themesCard() {
 function sheetThemeShare(s) {
   const code = themeCode(s.name), r = readTheme(code), back = '<button type="button" class="btn" data-action="theme-view" data-v="">Back</button>';
   if (s.view === 'qr') return `${sheetHead('Scan to get this theme', 'Point another iPhone’s camera at it, then tap the link.')}<div class="qrbox">${QR.svg(THEME_PAGE + code)}</div><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="sheet-close">Done</button></div>`;
-  if (s.view === 'code') return `${sheetHead('Theme code', 'Paste it into a message. In Vigilia they tap “Add a theme” under Customise.')}<p class="codebox" id="theme-code">${code}</p><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="theme-copy">${s.copied ? 'Copied' : 'Copy'}</button></div>`;
+  if (s.view === 'code') return `${sheetHead('Theme code', 'Paste it into a message. In Vigilia they tap “Add a theme” in Setup, under Appearance, Themes.')}<p class="codebox" id="theme-code">${code}</p><div class="actions">${back}<span class="spacer"></span><button type="button" class="btn primary" data-action="theme-copy">${s.copied ? 'Copied' : 'Copy'}</button></div>`;
   return `${sheetHead('Share this look', 'Only the look goes. Your shifts, notes and names stay with you.')}
     <div class="themehead">${themePic(r.d, r.c)}<div class="field grow"><label for="th-name">Name it</label><input class="input" id="th-name" maxlength="30" autocomplete="off" value="${esc(s.name)}"></div></div>
     <div class="rows"><button type="button" class="row" data-action="theme-file"><span class="grow">Send a file<small>By Messages, AirDrop or email.${look.photo && Native.plus && Native.photo ? ' Your background photo goes with it.' : ''}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
@@ -128,12 +128,13 @@ async function photoData() {   // the background photo, small enough to send
 async function useTheme(s) {
   const t = s.theme, map = s.tones ? tonesFrom(t) : {};
   closeSheet();
-  if (!Native.plus) {   // the free parts stay; the rest can be looked at on the Customise screen
+  if (!Native.plus) {   // the free parts stay; the rest can be looked at under Appearance
+    keepTheme(`Before ${t.n}`, themeCode(`Before ${t.n}`, mine()));
     ui.bg = copyOf(t.d.bg); ui.glow = { ...t.d.glow }; ui.pace = t.d.pace === 'lively' ? 'calm' : t.d.pace; if (!PAID_HOMES.includes(t.d.home)) ui.home = t.d.home;
     for (const x of state.types) if (map[x.id]) x.color = map[x.id];
     saveUI(); look = { ...t.d.look };
     if (paidParts(t.d).length) { location.hash = 'look'; setTimeout(() => { trying = PAID_HOMES.includes(t.d.home) ? t.d.home : false; look = { ...t.d.look }; applyLook(); render(); }, 60); }
-    applyLook(); commit(`${t.n} is on`); return;
+    applyLook(); commit(`${t.n} is on`); showToast(`${t.n} is on. Your old look is saved under Themes`, false); return;
   }
   keepTheme(`Before ${t.n}`, themeCode(`Before ${t.n}`, s.for && s.for !== 'all' && OWN[s.for] ? OWN[s.for] : mine()));
   let photo = false;

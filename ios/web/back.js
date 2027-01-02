@@ -82,6 +82,16 @@ function sceneFull(phase, c, who, sex) {
     ${bank(c, 33, 'top:80%', 220, 54, 0.46)}`;
 }
 
+// Cuts each layer of the summit back to what's drawn in it. They all start as big as the screen, which takes a lot of memory
+function trimScene() {
+  for (const v of document.querySelectorAll('#sky .frame')) {
+    v.classList.add('trimmed'); const b = v.getBBox(); if (!b.width) continue;
+    const x = Math.max(-24, Math.floor(b.x) - 6), y = Math.floor(b.y) - 6, w = Math.min(426, Math.ceil(b.x + b.width) + 6) - x, h = Math.min(900, Math.ceil(b.y + b.height) + 6) - y, vw = n => `100vw * ${n} / 402`;
+    v.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    v.style.cssText = `left:calc(${vw(x)});width:calc(${vw(w)});height:calc(${vw(h)});top:calc(var(--rim) + ${vw(y - 336)})`;
+  }
+}
+
 /* ---------- Patterns: one tile each, in white or ink ---------- */
 function contourLines(size, col) {   // a map's contour lines, joined up at the tile's edges
   const N = 40, s = size / N, w = 2 * Math.PI / size, f = (x, y) => Math.sin(x * w + 0.6) * Math.cos(y * w) + 0.62 * Math.sin(2 * x * w + 1.4 + Math.cos(y * w)) + 0.5 * Math.cos(2 * y * w + 0.8 + Math.sin(x * w)) + 0.24 * Math.sin(3 * (x + y) * w);
@@ -179,6 +189,7 @@ function renderBack() {
   $('#sky').style.background = ground;
   putIn('#sky', kind === 'sky' ? skyFull(phase, c) : kind === 'scene' ? sceneFull(phase, c, l.who, l.sex) : kind === 'duty' ? Duty.full(l.who, l.sex, phase, l, dark) : kind === 'drawn' ? Looks.stage(shownHome(), phase, drawnWith(l, dark)) : kind === 'gradient' ? Gradient.html(ui.bg.grad.cols, ui.bg.grad.move, 180, phase) : '');
   if (kind === 'drawn' && !$('#sky .trimmed')) { Looks.trim($('#sky')); $('#sky .lkstage').classList.add('trimmed'); }
+  if (kind === 'scene' && !$('#sky .trimmed')) trimScene();
   ribbon(kind === 'gradient' && ui.bg.grad.move === 'wave');
   putIn('#pat', patternHTML(pat, over, ui.bg.strength, l.moving));
   putIn('#fx', stillness() ? '' : weatherHTML(l.weather));

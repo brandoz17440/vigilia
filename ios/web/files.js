@@ -1,20 +1,43 @@
 'use strict';
-/* Backups and shared rosters. Making and using both is Vigilia Plus; anyone can open a file to see what's in it.
-   Importing from the older web version is free, so its backups skip the purchase. */
+/* Backups and shared rosters. Backing up and restoring are free, and so is importing from the older web version.
+   Sending a roster and adding someone else's are Vigilia Plus; anyone can open one to see what's in it. */
 const fileName = s => String(s).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Roster';
 
 function filesCard() {
   return `<section class="card">
       <div class="rows">
         <button type="button" class="row" data-action="share-open">${Native.plus ? '' : LOCK}<span class="grow">Send a roster to someone<small>They can open it in Vigilia and compare.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
-        <button type="button" class="row" data-action="backup">${Native.plus ? '' : LOCK}<span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, shift types, notes and pictures in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
+        <button type="button" class="row" data-action="backup"><span class="grow">Back up everything<small>${ui.lastBackup ? 'Last backup ' + fmtLong(ui.lastBackup) : 'Rosters, notes, pictures, looks and settings in one file'}</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
         <button type="button" class="row" data-action="file-open"><span class="grow">Open a roster, backup or theme<small>From Files, Messages or an email.</small></span><span class="chev" aria-hidden="true">${ICON_NEXT}</span></button>
       </div>
       <p class="hint">Your roster is also part of your iPhone’s own iCloud backup, if you have that switched on.</p>
     </section>`;
 }
+// How Vigilia looks and is set up, for a backup. Put back through the same checks as anything else that comes in
+function looksFile() {
+  const { look: l, home, bg, glow, pace, tones: t } = mine();
+  return { mine: { look: l, home, bg, glow, pace, tones: t }, own: worn ? { ...OWN, [worn]: nowWorn() } : OWN, themes, theme: ui.theme, remind: ui.remind, hours: ui.hours, cal: { ...ui.cal, on: false }, noteNext: ui.noteNext, noteLine: ui.noteLine, noteStyle: ui.noteStyle, leavePanel: ui.leavePanel };
+}
+async function wearLooks(f) {
+  const o = f.looks; if (!o || typeof o !== 'object') return;   // a backup from before they were part of it
+  const old = themeCode('Before the restore', mine()), d = cleanDesign(o.mine); let photo = false;
+  if (f.photo) { let v = 0; try { v = await Native.call({ t: 'photo-set', data: f.photo }); } catch (_) { v = 0; } if (v > 0) { Native.photo = v; photo = true; } }
+  d.look.photo = photo; worn = ''; mineKept = null; lookFor = ''; OWN = {};
+  for (const [p, x] of Object.entries(o.own && typeof o.own === 'object' ? o.own : {}).slice(0, 60)) if (personById(p)) OWN[p] = cleanDesign(x);
+  putOn(d);
+  themes = [...(Array.isArray(o.themes) ? o.themes : []).filter(t => t && typeof t.n === 'string' && readTheme(t.code)).map(t => ({ n: t.n.slice(0, 30), code: t.code })), ...themes].filter((t, i, all) => all.findIndex(x => x.code === t.code) === i).slice(0, 23);
+  keepTheme('Before the restore', old);
+  if (THEMES.some(([v]) => v === o.theme)) ui.theme = o.theme;
+  ui.hours = cleanHours(o.hours); ui.cal = { ...cleanCal(o.cal), on: ui.cal.on };
+  for (const k of ['noteNext', 'noteLine', 'leavePanel']) if (typeof o[k] === 'boolean') ui[k] = o[k];
+  ui.noteStyle = o.noteStyle === 'line' ? 'line' : 'cards';
+  if (o.remind && LEADS.some(([v]) => v === o.remind.lead)) { ui.remind.lead = o.remind.lead; if (o.remind.on === true && !ui.remind.on) { let ok = false; try { ok = await Native.call({ t: 'notify' }) === true; } catch (_) { /* stays off */ } ui.remind.on = ok; } }
+  Native.set(KEY_LOOK, JSON.stringify(look)); saveOwn(); saveUI(); applyLook(); render(); sendRoster();
+}
 async function shareBackup() {
-  const json = JSON.stringify({ app: 'vigilia', kind: 'backup', version: 1, exported: new Date().toISOString(), data: state });
+  const o = { app: 'vigilia', kind: 'backup', version: 1, exported: new Date().toISOString(), looks: looksFile(), data: state };
+  if (Native.photo > 0 && mine().look.photo) try { o.photo = await photoData(); } catch (_) { /* the rest still goes */ }
+  const json = JSON.stringify(o);
   let ok = false;
   try { ok = await Native.call({ t: 'backup', name: `Vigilia backup ${todayKey()}.vigilia`, text: json, ids: keptPics() }) === true; } catch (_) { /* nothing was shared */ }
   if (ok) { ui.lastBackup = todayKey(); saveUI(); render(); showToast('Backup shared', false); }
@@ -60,7 +83,7 @@ function readFile(text) {
   const data = normalise(d), web = o.app === 'shift-roster';
   // The web version never recorded whose phone it was on. Start with the first person and let them say.
   if (web && !data.settings.me && data.people.length) data.settings.me = data.people[0].id;
-  return { kind: 'backup', web, data, when };
+  return { kind: 'backup', web, data, when, looks: web ? null : o.looks, photo: typeof o.photo === 'string' && /^[A-Za-z0-9+/=]{100,8000000}$/.test(o.photo) ? o.photo : '' };
 }
 async function openFile() {
   let r = null;
@@ -94,14 +117,15 @@ function sheetIncoming(s) {
   const clash = f.kind === 'roster' && Native.plus && state.people.some(p => p.name.toLowerCase() === s.name.trim().toLowerCase());
   const body = `${facts}${who}${strip ? `<div class="field"><span class="lbl">Next two weeks${f.kind === 'backup' ? ` · ${esc(f.data.people.find(p => p.id === pid).name)}` : ''}</span><div class="strip-wrap">${strip}</div></div>` : ''}
     ${types ? `<div class="tchips">${types}</div>` : ''}`;
-  if (!Native.plus && !f.web) return `${head}${body}
-    <p class="hint">Unlock Vigilia Plus to ${f.kind === 'roster' ? 'add this roster and compare it with yours' : 'restore this backup'}.</p>
-    <div class="actions"><button type="button" class="btn" data-action="sheet-close">Not now</button><button type="button" class="btn primary" data-action="${f.kind === 'roster' ? 'in-add' : 'in-replace'}">${LOCK} Unlock</button></div>`;
+  if (!Native.plus && f.kind === 'roster') return `${head}${body}
+    <p class="hint">Unlock Vigilia Plus to add this roster and compare it with yours.</p>
+    <div class="actions"><button type="button" class="btn" data-action="sheet-close">Not now</button><button type="button" class="btn primary" data-action="in-add">${LOCK} Unlock</button></div>`;
   if (f.kind === 'roster') return `${head}${body}
     <div class="field"><label for="in-name">Add as</label><input class="input" id="in-name" data-field="in-name" maxlength="40" autocomplete="off" value="${esc(s.name)}">
       ${clash ? '<small class="muted">You already have someone with this name. Adding replaces their roster with this one.</small>' : ''}${s.err ? `<small class="err">${esc(s.err)}</small>` : ''}</div>
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="in-add">${clash ? 'Replace roster' : 'Add to my rosters'}</button></div>`;
   return `${head}${body}
+    ${!f.web && !Native.plus && n > 1 ? '<p class="hint">Everyone else comes back too, and shows once you unlock Vigilia Plus.</p>' : ''}
     ${isBlank() ? '' : `<p class="hint">${f.web ? 'Importing' : 'Restoring'} replaces everything in Vigilia on this iPhone.</p>`}
     <div class="actions"><button type="button" class="btn" data-action="sheet-close">Cancel</button><button type="button" class="btn primary" data-action="in-replace">${f.web ? 'Import' : 'Restore'}</button></div>`;
 }
@@ -119,7 +143,7 @@ function incomingAdd() {
   if (!name) { s.err = 'Enter a name.'; renderSheet(); return; }
   const d = s.file.data, map = new Map([['off', 'off']]);
   // Reuse a shift type when it matches one you have in every way; otherwise bring it in
-  const same = t => JSON.stringify([t.name.toLowerCase(), t.label, t.color, t.start, t.len, t.off, t.leave, t.rules]);
+  const same = t => JSON.stringify([t.name.toLowerCase(), t.label, t.color, t.start, t.len, t.brk, t.off, t.leave, t.rules]);
   for (const t of d.types) {
     const mine = state.types.find(m => same(m) === same(t));
     if (mine) map.set(t.id, mine.id);
@@ -159,7 +183,8 @@ function incomingReplace() {
     openSheet({ kind: 'confirm', title: 'Replace everything?', yes: 'Replace', done: 'Roster imported', body: 'The rosters, shift types and notes in Vigilia on this iPhone will be replaced with the ones from the web version.', onYes: go });
     return;
   }
-  if (!Native.plus) { needPlus('backup', () => openSheet(s)); return; }
-  openSheet({ kind: 'confirm', title: 'Replace everything?', yes: 'Replace', body: 'The rosters, shift types and notes in Vigilia on this iPhone will be replaced with this backup.',
-    onYes: () => { state = s.file.data; } });
+  const back = () => { state = s.file.data; wearLooks(s.file); };
+  if (isBlank()) { closeSheet(); back(); commit('Backup restored'); return; }
+  openSheet({ kind: 'confirm', title: 'Replace everything?', yes: 'Replace', body: 'The rosters, notes, looks and settings in Vigilia on this iPhone will be replaced with this backup.',
+    onYes: back });
 }

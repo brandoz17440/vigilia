@@ -41,6 +41,10 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         web.isInspectable = true
         #endif
         view.addSubview(web)
+        NotificationCenter.default.addObserver(forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.tell("window.Vigilia.text(n)", ["n": self.textScale])
+        }
         Shop.shared.changed = { [weak self] on in self?.tell("window.Vigilia.plus(on)", ["on": on]) }
         load()
     }
@@ -52,6 +56,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
         var boot: [String: Any] = ["saved": SavedItems.shared.items, "plus": Shop.shared.plus, "version": version, "photo": BackgroundPhoto.stamp, "icon": UIApplication.shared.alternateIconName ?? "", "art": SkyArt.key]
         boot["tester"] = false
+        boot["text"] = textScale
         boot["still"] = still
         #if TESTER
         boot["tester"] = true
@@ -86,6 +91,8 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if self.ready { self.tell(js) } else { self.runWhenReady(js, after: 1) } }
     }
     #endif
+    /// The text size picked in the iPhone's settings, where 1 is the usual one
+    private var textScale: Double { Double(UIFontMetrics(forTextStyle: .body).scaledValue(for: 100) / 100) }
     private func tell(_ code: String, _ args: [String: Any] = [:]) {
         guard ready else { return }
         web.callAsyncJavaScript(code, arguments: args, in: nil, in: .page)
@@ -167,6 +174,14 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         case "settings":
             if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }
             reply(true, nil)
+        case "app-settings":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            reply(true, nil)
+        case "cal-on": RosterCalendar.turnOn { reply($0.rawValue, nil) }
+        case "cal-off": RosterCalendar.turnOff(); reply(true, nil)
+        case "cal":
+            guard let list = m["events"] as? [[String: Any]] else { return reply(RosterCalendar.Answer.fail.rawValue, nil) }
+            RosterCalendar.update(list.compactMap(RosterCalendar.Entry.init)) { reply($0.rawValue, nil) }
         case "icon":
             let n = m["name"] as? String ?? ""
             UIApplication.shared.setAlternateIconName(n.isEmpty ? nil : n) { e in DispatchQueue.main.async { reply(e == nil, nil) } }

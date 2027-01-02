@@ -50,6 +50,7 @@ targets:
               - UISceneConfigurationName: Main
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
         ITSAppUsesNonExemptEncryption: false
+        NSCalendarsFullAccessUsageDescription: Vigilia puts your shifts in a calendar of their own and changes them when your roster changes. It leaves your other calendars alone.
         NSPhotoLibraryAddUsageDescription: Saves the roster pictures you make to your photo library.
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleURLTypes:   # a theme's QR code opens theme.html on the website, which hands it over with this

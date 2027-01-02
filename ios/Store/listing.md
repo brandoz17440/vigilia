@@ -40,6 +40,9 @@ A LOOK THAT KEEPS THE HOURS
 
 ON YOUR IPHONE
 • Reminders before each shift, from 30 minutes to a day ahead
+• Hours worked, by week, month or pay period, less unpaid breaks
+• Back up everything to one file, and restore it, for free
+• Follows the text size set on your iPhone
 • Widgets for the Home Screen and Lock Screen: today, the week, or the whole month
 • Roster pictures: a tidy image of a week, a month, or up to a year to send to anyone
 
@@ -47,7 +50,8 @@ VIGILIA PLUS
 One payment, no subscription.
 • Compare rosters and see every day you’re both off
 • Compare leave
-• Send your roster to someone else’s Vigilia, back up and restore
+• Send your roster to someone else’s Vigilia, and add theirs
+• Your shifts in Apple Calendar, kept up to date, to share with anyone
 • On Duty: a scene for your work, from a patrol car to a hospital ward, that changes with the hour
 • Philosophical: a figure on a summit above rolling fog, from a nurse to a firefighter, ten to choose from
 • Spiritual: a figure of light, floating among the stars
@@ -83,10 +87,10 @@ A vigilia was one of the four watches the Romans split the night into.
 Vigilia Plus
 
 **Description** (45 at most)
-Compare, share, back up and customise.
+Compare, share, customise, Apple Calendar.
 
 **Review notes**
-Unlocks comparing rosters, sharing and backup files, and the Customise screen. To see it, open the Compare tab and tap “Unlock with Vigilia Plus”.
+Unlocks comparing rosters, sharing rosters, Apple Calendar, and the looks marked with a lock under Setup, Appearance. To see it, open the Compare tab and tap “Unlock with Vigilia Plus”.
 
 ## Notes for App Review
 
@@ -94,4 +98,4 @@ No account is needed and the app works offline. Everything is stored on the phon
 
 1. Set up: Calendar tab, “Add name”, then “Add type” (for example Day, 07:00, 8 hours), then “Add pattern” (tap Day, Day, Off, Off, and Save). “Set payday” is optional; “Skip” passes it.
 2. In-app purchase: Compare tab, “Unlock with Vigilia Plus”. Restore is on the same screen, and under Setup, About.
-3. Features that use iPhone frameworks: widgets (Home Screen and Lock Screen), local notifications (Setup, Shift reminders), the share sheet (Picture button), a document type for shared rosters (.vigilia), and alternate icons.
+3. Features that use iPhone frameworks: widgets (Home Screen and Lock Screen), local notifications (Setup, Shift reminders), the share sheet (Picture button), a document type for shared rosters (.vigilia), alternate icons, and EventKit (Setup, Apple Calendar). Full calendar access is needed because Vigilia creates one calendar of its own and updates it when the roster changes. It reads and changes no other calendar.
