@@ -80,12 +80,20 @@ function whoseLook() {
       <p class="hint">${OWN[p] ? `Everything below changes ${name}’s roster only.` : `${name}’s roster wears your look. Give it one of its own to change it.`}</p>` : '<p class="hint">Pick someone else to give their calendar a look of its own. Every other screen, and your widgets, wear yours.</p>'}</section>`;
 }
 const plainCopy = () => !!lookFor && lookFor !== meId() && inCrew(lookFor) && !OWN[lookFor];   // a roster that wears yours: nothing of its own to change
+// Shift colours, beside the preview. Yours change the shift types themselves; a roster with its own look keeps its own
+const toneType = () => state.types.find(t => t.id === toneAtType) || state.types[0];
 function tonesCard() {
-  if (!worn) return '';
-  const list = state.types.filter(t => !t.off || t.leave), t = list.find(x => x.id === toneAtType) || list[0]; if (!t) return '';
-  return `<section class="card"><h3 class="h sm">Shift colours</h3><p class="hint">For this roster only.</p>
-      <div class="picks" role="group" aria-label="Which shift">${list.map(x => `<button type="button" class="chip" data-action="look-tone" data-v="${esc(x.id)}" aria-pressed="${x === t}"><i class="gdot" style="background:${colourOf(x)}"></i>${esc(x.name)}</button>`).join('')}</div>
-      ${colourPicker('tone', colourOf(t), { act: 'look-tone', attr: 'c', own: ['look-tone', `Your own colour for ${esc(t.name)}`] })}</section>`;
+  const t = toneType(); if (!t) return worn ? '' : `<section class="card"><h3 class="h sm">Shift colours</h3><p class="muted">Add your shift types first, then pick their colours here.</p><div><a class="btn sm" href="#set-roster">Rosters and shifts</a></div></section>`;
+  const others = crew().length > 1, who = worn && personById(worn);
+  return `<section class="card" id="tones"><h3 class="h sm">Shift colours</h3>${who ? `<p class="hint">These change on ${esc(who.name)}’s calendar only.</p>` : others ? '<p class="hint">Everyone’s calendar uses these, unless a roster has shift colours of its own.</p>' : ''}
+      <div class="picks" role="group" aria-label="Which shift">${state.types.map(x => { const c = colourOf(x); return `<button type="button" class="chip tone" data-action="look-tone" data-v="${esc(x.id)}" aria-pressed="${x === t}"><i aria-hidden="true" style="background:${c};color:${textOn(c)}">${esc(labelOf(x))}</i>${esc(x.name)}</button>`; }).join('')}</div>
+      ${colourPicker('tone', colourOf(t), { act: 'look-tone', attr: 'c', own: ['look-tone', `Your own colour for ${esc(t.name)}`] })}
+      <div><button type="button" class="tourlink" data-action="edit-type" data-id="${esc(t.id)}">Change ${esc(t.name)}’s label, times or break</button></div></section>`;
+}
+function setTone(c, done) {
+  const t = toneType(); if (!t) return;
+  if (worn) tones[t.id] = c; else { t.color = c; if (done) { undoSnap = null; lastSaved = JSON.stringify(state); persist(); } }
+  const i = $('#tones .tone[aria-pressed="true"] i'); if (i) { i.style.background = c; i.style.color = textOn(c); }
 }
 let toneAtType = '';
 function themesCard() {

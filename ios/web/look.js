@@ -116,12 +116,12 @@ function viewLook() {
     colours: () => `
     <section class="card"><div class="sechead wrap"><h3 class="h sm">Light or dark</h3>
       <span class="segmented" role="group" aria-label="Light or dark">${THEMES.map(([v, l]) => `<button type="button" data-action="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${l}</button>`).join('')}</span></div></section>
-    <section class="card"><div class="sechead"><h3 class="h sm">Colours</h3>${lockTag()}</div>
+    ${tonesCard()}
+    <section class="card"><div class="sechead"><h3 class="h sm">Colour theme</h3>${lockTag()}</div>
       <div class="themes">${LOOKS.map(t => { const c = t[dark ? 'dark' : 'light']; return `<button type="button" class="theme" data-action="look-theme" data-v="${t.id}" aria-pressed="${look.theme === t.id}" style="background:${c.bg};color:${c.ink};border-color:${c.line}">
         <span class="dots"><i style="background:${c.surface};border-color:${c.line}"></i><i style="background:${c.accent}"></i><i style="background:${c.ink}"></i></span>${t.name}</button>`; }).join('')}</div>
       <span class="lbl">Accent colour</span>
-      ${colourPicker('accent', look.accent, { first: ['Suggested', ACCENTS.filter(c => c !== base.accent).map(c => [c, c, `Accent ${c}`])], lead: [['', base.accent, 'Theme colour']], fallback: base.accent, act: 'look-accent', own: ['look-accent', 'Your own accent colour'] })}</section>
-    ${tonesCard()}`,
+      ${colourPicker('accent', look.accent, { first: ['Suggested', ACCENTS.filter(c => c !== base.accent).map(c => [c, c, `Accent ${c}`])], lead: [['', base.accent, 'Theme colour']], fallback: base.accent, act: 'look-accent', own: ['look-accent', 'Your own accent colour'] })}</section>`,
     background: () => `
     <section class="card"><h3 class="h sm">Background</h3>
       <div class="picks" role="group" aria-label="Background">${backs.map(([v, l]) => `<button type="button" class="chip" data-action="bg-mode" data-v="${v}" aria-pressed="${on === v}">${v === 'photo' && !Native.plus ? LOCK : ''}${l}</button>`).join('')}</div>
@@ -185,7 +185,10 @@ let gradAt = 0;
 function previewHTML() {
   const l = shownLook(), kind = backKind(l), pid = meId(), W = Math.min(640, innerWidth), k = 112 / W, pay = state.settings.pay ? payLook(state.settings.pay) : payLook(cleanPay({ every: 7, date: todayKey() }));
   const mineT = t => t.id ? { ...t, color: colourOf(t) } : t, T = (label, color, start, leave) => ({ name: label, label, color, start, rules: [], leave }), work = state.types.filter(t => !t.off), demo = [T('D', '#2563c9', '07:00'), T('A', '#d9911a', '14:00'), T('N', '#6b42b8', '21:00')];
-  const w = [0, 1, 2].map(i => (work[i] && mineT(work[i])) || demo.find(x => !work.some(y => y.color === x.color || labelOf(y) === x.label) && (demo.indexOf(x) >= i)) || demo[i]), al = state.types.find(t => t.leave) || T('AL', '#1f8a52', '', true);
+  let al = state.types.find(t => t.leave) || T('AL', '#1f8a52', '', true);
+  const w = [0, 1, 2].map(i => (work[i] && mineT(work[i])) || demo.find(x => !work.some(y => y.color === x.color || labelOf(y) === x.label) && (demo.indexOf(x) >= i)) || demo[i]), at = lookTab === 'colours' && toneType();
+  if (at && at.leave) al = at; else if (at && !w.some(x => x.id === at.id)) w[1] = mineT(at);   // the shift whose colour is being picked is always in view
+  al = mineT(al);
   const cell = (d, t, o = {}) => { const lab = t ? labelOf(t) : '', st = t && t.start ? fmtTime(t.start) : ''; return `<div class="cell${t ? ' filled' : ' isoff'}${o.today ? ' today' : ''}${o.shared ? ' shared' : ''}${o.glow ? ' glow' : ''}${o.pay ? pay.cls : ''}" style="${t ? `--c:${safeColor(t.color)};--t:${textOn(t.color)};` : ''}${o.glow ? `--g:${o.glow};` : ''}${o.pay ? pay.style : ''}">${o.pay ? pay.mark : ''}<span class="dtop"><span class="dnum">${d}</span></span><span class="lab${lab.length >= 4 ? ' long' : ''}">${esc(lab)}</span><span class="tm">${st || (o.shared ? SHARED_MARK : '')}</span></div>`; };
   const off = glowColour('off');
   const days = [cell(5, w[0]), cell(6, w[1], { today: true, glow: glowColour('today') }), cell(7, w[2]), cell(8, null, { shared: true, glow: glowColour('shared') }), cell(9, null, { glow: off }), cell(10, al, { glow: glowColour('leave') }), cell(11, w[0], { pay: true, glow: pay.glow }), cell(12, null, { glow: off })];
@@ -208,7 +211,6 @@ function playMove(v, box) {
   const mv = moveFrames(v, 1, 'none'); if (!box || !mv || stillness()) return;
   box.animate(mv.out, { duration: mv.ms[0] * 1.6, easing: 'ease-in', fill: 'forwards' }).onfinish = e => { box.animate(mv.in, { duration: mv.ms[1] * 1.4, easing: mv.ease }); e.target.cancel(); };
 }
-const toneType = () => { const list = state.types.filter(t => !t.off || t.leave); return list.find(t => t.id === toneAtType) || list[0]; };
 /* ---------- Text size ---------- */
 // Follows the size picked in the iPhone's own settings. The calendar's squares and the bars have less room to grow, so they're held back in app.css
 function textSize() { const v = Math.min(1.7, Math.max(0.85, Native.text || 1)); document.documentElement.style.setProperty('--tsr', v); document.documentElement.toggleAttribute('data-big', v > 1.25); }
@@ -217,7 +219,7 @@ async function lookAction(a, el) {
   if (a === 'look-theme') { look.theme = v; look.accent = ''; }
   else if (a === 'look-accent') look.accent = v;
   else if (a === 'look-set') look[el.dataset.k] = v;
-  else if (a === 'look-tone') { if (v !== undefined) { toneAtType = v; render(); return; } const t = toneType(); if (t) tones[t.id] = el.dataset.c; }
+  else if (a === 'look-tone') { if (v !== undefined) { toneAtType = v; delete pickedSet.tone; render(); return; } setTone(el.dataset.c, true); }
   else if (a === 'look-flip') look[el.dataset.k] = !look[el.dataset.k];
   else if (a === 'look-reset') { look = { ...PLAIN }; trying = false; if (PAID_HOMES.includes(ui.home)) ui.home = 'first'; ui.bg = copyOf(FREE.bg); ui.glow = { ...FREE.glow }; ui.pace = 'calm'; tones = {}; saveUI(); Native.send({ t: 'tick' }); if (Native.plus && Native.icon) setIcon(''); }
   else if (a === 'look-photo') { needPlus('look', choosePhoto); return; }
@@ -263,7 +265,7 @@ function lookInput(t, done) {
   if (t.id === 'look-ground') ui.bg.colour = v.toLowerCase();
   if (t.id === 'look-glow') ui.glow[glowDay] = v.toLowerCase();
   if (t.id === 'look-grad') ui.bg.grad.cols[gradAt] = v.toLowerCase();
-  if (t.id === 'look-tone') { const x = toneType(); if (x) tones[x.id] = v.toLowerCase(); }
+  if (t.id === 'look-tone') setTone(v.toLowerCase(), done);
   if (t.id === 'look-blur') look.blur = +v;
   if (t.id === 'look-dim') look.dim = +v;
   if (t.id === 'look-emoji') { const e = oneEmoji(v); if (e) { look.emoji = e; if (t.value !== e) t.value = e; saveLook(); } if (!done) return; }

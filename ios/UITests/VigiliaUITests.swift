@@ -185,6 +185,13 @@ final class VigiliaUITests: XCTestCase {
     }
 
     /// A look saved under Themes is still there after a restart
+    func test19ShiftColours() {
+        start("-fresh", "-demo", "one", "-hash", "look/colours"); let night = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS 'Night'")).firstMatch; XCTAssertTrue(night.waitForExistence(timeout: 12)); night.tap(); sleep(1)
+        let pastel = app.webViews.switches["Pastel"].firstMatch; XCTAssertTrue(pastel.waitForExistence(timeout: 8)); for _ in 0..<8 where !(pastel.isHittable && pastel.frame.maxY < app.frame.maxY - 260) { app.swipeUp(velocity: .slow) }
+        pastel.tap(); sleep(1); let rose = app.webViews.switches["Blush"].firstMatch; XCTAssertTrue(rose.waitForExistence(timeout: 8)); rose.tap(); sleep(1); XCTAssertEqual(rose.value as? String, "1"); shot("shift-colours")
+        app.terminate(); app.launchArguments = ["-hash", "look/colours"]; app.launch(); XCTAssertTrue(night.waitForExistence(timeout: 40)); night.tap(); sleep(1)
+        XCTAssertTrue(rose.waitForExistence(timeout: 8)); XCTAssertEqual(rose.value as? String, "1", "a shift’s colour should still be there after a restart"); tab("Calendar"); shot("shift-colours-calendar")
+    }
     func test16ASavedThemeIsKept() {
         start("-fresh", "-demo", "one", "-hash", "look/themes"); tap("Save this look"); let n = app.webViews.textFields["Name"].firstMatch; XCTAssertTrue(n.waitForExistence(timeout: 10)); tap("Save"); sleep(1)
         XCTAssertTrue(button("First Light theme").waitForExistence(timeout: 8)); app.terminate(); app.launchArguments = ["-hash", "look/themes"]; app.launch(); XCTAssertTrue(button("First Light theme").waitForExistence(timeout: 40), "a saved theme should still be there after a restart"); shot("themes-restart")
